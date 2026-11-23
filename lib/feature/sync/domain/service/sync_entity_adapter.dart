@@ -49,6 +49,12 @@ abstract interface class SyncEntityAdapter {
   /// сделанную между push и pull.
   Future<bool> isPending(String id);
 
+  /// Есть ли строка локально и считается ли подтверждённой сервером.
+  ///
+  /// Если сервер такую строку не знает — локальное состояние разошлось с
+  /// сервером, и движок запускает сверку.
+  Future<bool> isSynced(String id);
+
   /// Применить серверный снимок.
   Future<void> applyUpsert(String id, Map<String, dynamic> payload);
 

@@ -111,7 +111,7 @@ class _ProfileTabIcon extends StatelessWidget {
 
 /// Скрытый вход в дебаг-экран: лонг-тап по иконке таба профиля.
 ///
-/// В релизной сборке — обычная иконка без жеста.
+/// Доступен во всех сборках, включая релизную.
 class _DebugEntryPoint extends StatelessWidget {
   final Widget child;
 
@@ -119,8 +119,6 @@ class _DebugEntryPoint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // if (!kDebugMode) return child;
-
     return GestureDetector(
       // Обычный тап должен по-прежнему доходить до NavigationBar.
       behavior: HitTestBehavior.translucent,

@@ -55,6 +55,11 @@ class StatsSyncAdapter implements SyncEntityAdapter {
   @override
   Future<bool> isPending(String id) async => false;
 
+  /// Всегда `false`: id статистики выводится из ключа, сервер ищет строку
+  /// по `questionKey` — «не знает» он её только до первого слияния.
+  @override
+  Future<bool> isSynced(String id) async => false;
+
   @override
   Future<void> applyUpsert(String id, Map<String, dynamic> payload) async {
     final dto = QuestionStatsDto.fromJson(payload);

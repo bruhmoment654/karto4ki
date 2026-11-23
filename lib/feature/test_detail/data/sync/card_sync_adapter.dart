@@ -41,6 +41,13 @@ class CardSyncAdapter implements SyncEntityAdapter {
   }
 
   @override
+  Future<bool> isSynced(String id) async {
+    final row = await _cardsDatabase.getCardByIdRaw(id);
+
+    return row != null && SyncState.fromDb(row.syncState) == SyncState.synced;
+  }
+
+  @override
   Future<void> applyUpsert(String id, Map<String, dynamic> payload) async {
     final dto = CardDto.fromJson(payload);
 

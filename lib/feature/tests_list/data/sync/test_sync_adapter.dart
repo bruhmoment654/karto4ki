@@ -55,6 +55,13 @@ class TestSyncAdapter implements SyncEntityAdapter {
   }
 
   @override
+  Future<bool> isSynced(String id) async {
+    final row = await _testsDatabase.getTestByIdRaw(id);
+
+    return row != null && SyncState.fromDb(row.syncState) == SyncState.synced;
+  }
+
+  @override
   Future<void> applyUpsert(String id, Map<String, dynamic> payload) async {
     final dto = TestDto.fromJson(payload);
 

@@ -46,6 +46,10 @@ class SyncEngine {
   /// правки или переподключения сети.
   static const maxPushBatches = 20;
 
+  /// Максимум проходов за прогон: обычный и, если сервер не узнал
+  /// подтверждённые карточки, — повторный со сверкой.
+  static const maxPasses = 2;
+
   /// Порядок сущностей при отправке: сначала владельцы, потом зависимые.
   ///
   /// Статистика идёт последней: она ни от чего не зависит (сервер находит
@@ -93,12 +97,23 @@ class SyncEngine {
     var answersSent = 0;
 
     try {
-      if (isBootstrap) await _beginReconcile();
-      final pull = await _pull(onProgress: onProgress);
-      pulled = pull.applied;
-      if (pull.isComplete) await _finishReconcile();
-      pushed = await _pushDirty(conflicts);
-      answersSent = await _pushAnswers();
+      for (var pass = 0; pass < maxPasses; pass++) {
+        if (await _syncDatabase.getMeta(SyncMetaKeys.cursor) == null) {
+          await _beginReconcile();
+        }
+        final pull = await _pull(onProgress: onProgress);
+        pulled += pull.applied;
+        if (pull.isComplete) await _finishReconcile();
+        pushed += await _pushDirty(conflicts);
+        final answers = await _pushAnswers();
+        answersSent += answers.sent;
+
+        if (!answers.hasLostCards || pass == maxPasses - 1) break;
+        // Сервер не знает карточек, которые мы считаем отправленными:
+        // курсор от другого сервера, а выхода из аккаунта не было. Читаем
+        // журнал с нуля — сверка дошлёт то, чего у сервера нет.
+        await resetCursor();
+      }
     } on ApiException catch (error, stackTrace) {
       _errorLogger.logError(error, stackTrace);
 
@@ -479,8 +494,11 @@ class SyncEngine {
     return [...upserts, ...deletes.reversed].take(pushBatchLimit).toList();
   }
 
-  Future<int> _pushAnswers() async {
+  /// Отдать журнал ответов. `hasLostCards` — сервер не знает карточку,
+  /// которая локально числится подтверждённой.
+  Future<({int sent, bool hasLostCards})> _pushAnswers() async {
     var total = 0;
+    var hasLostCards = false;
 
     for (var batch = 0; batch < maxPushBatches; batch++) {
       final rows =
@@ -489,6 +507,7 @@ class SyncEngine {
 
       final sent = await _sendAnswersBatch(rows);
       total += sent.applied;
+      hasLostCards = hasLostCards || sent.hasLostCards;
 
       // Ничего не пометили отправленным — весь батч остался в outbox, и
       // следующий заход вычитает те же строки.
@@ -500,10 +519,11 @@ class SyncEngine {
       before: DateTime.now().toUtc().subtract(sentAnswersTtl),
     );
 
-    return total;
+    return (sent: total, hasLostCards: hasLostCards);
   }
 
-  Future<({int applied, bool hasProgress})> _sendAnswersBatch(
+  Future<({int applied, bool hasProgress, bool hasLostCards})>
+      _sendAnswersBatch(
     List<AnswerEventOutboxDatabaseDto> rows,
   ) async {
     final result = await _api.pushAnswers(
@@ -530,7 +550,23 @@ class SyncEngine {
 
     if (sentIds.isNotEmpty) await _syncDatabase.markAnswersSent(sentIds);
 
-    return (applied: result.applied, hasProgress: sentIds.isNotEmpty);
+    return (
+      applied: result.applied,
+      hasProgress: sentIds.isNotEmpty,
+      hasLostCards: await _hasSyncedCard(missing),
+    );
+  }
+
+  /// Числится ли хоть одна из [cardIds] локально подтверждённой.
+  Future<bool> _hasSyncedCard(Set<String> cardIds) async {
+    final cards = _adapters[SyncEntityType.card];
+    if (cards == null) return false;
+
+    for (final id in cardIds) {
+      if (await cards.isSynced(id)) return true;
+    }
+
+    return false;
   }
 
   ChangeEventDto _toDto(SyncDirtyChange change) => ChangeEventDto(

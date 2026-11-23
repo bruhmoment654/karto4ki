@@ -760,6 +760,82 @@ void main() {
       expect(api.pushedBatches, isEmpty);
     });
 
+    test('сервер не знает подтверждённую карточку — сверка в том же прогоне',
+        () async {
+      // Курсор от другого сервера, выхода из аккаунта не было.
+      await database.syncDatabase.setMeta(SyncMetaKeys.cursor, 'c189');
+      await insertTest(id: 'test-1', title: 'С dev', state: SyncState.synced);
+      await database.cardsDatabase.insertCard(
+        CardsCompanion.insert(
+          id: 'card-1',
+          testId: 'test-1',
+          front: 'Вопрос',
+          answers: '["ответ"]',
+          questionKey: 'вопросответ',
+          createdAt: DateTime.utc(2026, 5, 17),
+          updatedAt: DateTime.utc(2026, 5, 17),
+          syncState: Value(SyncState.synced.dbValue),
+        ),
+      );
+      await database.syncDatabase.enqueueAnswers([
+        AnswerEventsOutboxCompanion.insert(
+          cardId: 'card-1',
+          isCorrect: true,
+          answeredAt: DateTime.utc(2026, 5, 17, 10),
+        ),
+      ]);
+      // Сервер знает только карточки, которые ему уже пушнули.
+      api.onPushAnswers = (events) {
+        final known = {
+          for (final change in api.pushedBatches.expand((batch) => batch))
+            if (change.entity == SyncEntityType.card) change.id,
+        };
+        final missing = [
+          for (final event in events)
+            if (!known.contains(event.cardId)) event.cardId,
+        ];
+
+        return BatchAnswerResultDto(
+          applied: events.length - missing.length,
+          notFound: missing,
+        );
+      };
+
+      final result = await engine.sync();
+
+      expect(api.requestedCursors, ['c189', null]);
+      expect(
+        api.pushedBatches.single.map((change) => change.id),
+        ['test-1', 'card-1'],
+      );
+      expect(result.answersSent, 1);
+      expect(await database.syncDatabase.getUnsentAnswers(limit: 10), isEmpty);
+    });
+
+    test('ответ по карточке, которой нет и локально, сверку не запускает',
+        () async {
+      await database.syncDatabase.setMeta(SyncMetaKeys.cursor, 'c1');
+      await database.syncDatabase.enqueueAnswers([
+        AnswerEventsOutboxCompanion.insert(
+          cardId: 'card-missing',
+          isCorrect: true,
+          answeredAt: DateTime.utc(2026, 5, 17, 10),
+        ),
+      ]);
+      api.onPushAnswers = (events) => const BatchAnswerResultDto(
+            applied: 0,
+            notFound: ['card-missing'],
+          );
+
+      await engine.sync();
+
+      expect(api.requestedCursors, ['c1']);
+      expect(
+        await database.syncDatabase.getMeta(SyncMetaKeys.cursor),
+        'c1',
+      );
+    });
+
     test('оборванный pull откладывает сверку до следующего прогона', () async {
       await insertTest(id: 'test-1', title: 'С dev', state: SyncState.synced);
       api.pages.addAll([
