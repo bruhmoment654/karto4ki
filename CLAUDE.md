@@ -65,7 +65,7 @@
 | Исправление бага | [/task-intake](mdc:.claude/skills/task-intake/SKILL.md), [testing](mdc:.cursor/rules/testing.mdc), [/defect-selfcheck](mdc:.claude/skills/defect-selfcheck/SKILL.md) |
 | Новая фича или экран | [feature-structure](mdc:.cursor/rules/feature-structure.mdc), [screen-structure](mdc:.cursor/rules/screen-structure.mdc), [presentation-layer](mdc:.cursor/rules/presentation-layer.mdc), [dependency-injection](mdc:.cursor/rules/dependency-injection.mdc), [bloc-pattern](mdc:.cursor/rules/bloc-pattern.mdc) |
 | Bloc | [bloc-pattern](mdc:.cursor/rules/bloc-pattern.mdc), [bloc-event](mdc:.cursor/rules/bloc-event.mdc), [bloc-state](mdc:.cursor/rules/bloc-state.mdc), [result](mdc:.cursor/rules/result.mdc), [freezed](mdc:.cursor/rules/freezed.mdc) |
-| UI и вёрстка | [uikit-usage](mdc:.cursor/rules/uikit-usage.mdc), [widget-components](mdc:.cursor/rules/widget-components.mdc), [presentation-layer](mdc:.cursor/rules/presentation-layer.mdc), [localization-process](mdc:.cursor/rules/localization-process.mdc) |
+| UI и вёрстка | [/m3-expressive](mdc:.claude/skills/m3-expressive/SKILL.md), [uikit-usage](mdc:.cursor/rules/uikit-usage.mdc), [widget-components](mdc:.cursor/rules/widget-components.mdc), [presentation-layer](mdc:.cursor/rules/presentation-layer.mdc), [localization-process](mdc:.cursor/rules/localization-process.mdc) |
 | API и DTO | [retrofit-api-generation](mdc:.cursor/rules/retrofit-api-generation.mdc), [converter-creation](mdc:.cursor/rules/converter-creation.mdc) |
 | База, хранилище, миграции | [persistence-storage](mdc:.cursor/rules/persistence-storage.mdc), [testing](mdc:.cursor/rules/testing.mdc), [/spec](mdc:.claude/skills/spec/SKILL.md) |
 | Синхронизация, scoring, формат ответов | [/spec](mdc:.claude/skills/spec/SKILL.md), [testing](mdc:.cursor/rules/testing.mdc), документы из «Reference Materials» |
@@ -99,6 +99,7 @@
 - [localize](mdc:.claude/skills/localize/SKILL.md) — добавление локализованных строк в ARB (`lib/l10n/`), затем `fvm flutter gen-l10n`.
 
 ### Дизайн
+- [m3-expressive](mdc:.claude/skills/m3-expressive/SKILL.md) — вёрстка по Material 3 Expressive: без обводок, тональные поверхности, формы, размеры кнопок и icon button, выбор uikit-виджета или компонента пакета, motion, паттерны, анти-паттерны, чек-лист. Читать перед любой вёрсткой и правкой UI.
 - [implement-design](mdc:.claude/skills/implement-design/SKILL.md) — перенос Figma-дизайнов в код с 1:1 fidelity (требует Figma MCP).
 
 ### Поддержка инфраструктуры

@@ -7,6 +7,8 @@ alwaysApply: false
 
 В проекте используется собственная система дизайна, реализованная в директории `lib/uikit/`. Все UI компоненты должны использоваться из этой библиотеки для обеспечения единообразия интерфейса.
 
+Дизайн-правила (без обводок, размеры M3 Expressive, выбор виджета, motion, паттерны) — в скилле [m3-expressive](mdc:.claude/skills/m3-expressive/SKILL.md). Читай его перед вёрсткой.
+
 ## Структура UIKit
 
 - **[buttons/](mdc:lib/uikit/buttons)** - Кнопки всех типов (primary, secondary, cell, checkbox, radio, switch)
