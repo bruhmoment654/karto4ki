@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quizzerg/feature/question_stats/data/service/inverted_stats_merger.dart';
 import 'package:quizzerg/persistence/database/app_database.dart';
 import 'package:sqlite3/sqlite3.dart' as raw;
 
@@ -86,7 +87,13 @@ void main() {
       _originalKey,
       _originalKey,
     ]);
-    expect(merges.single.aliasKey, _invertedKey);
-    expect(merges.single.totalShown, 3);
+    final merge = merges.firstWhere((row) => row.aliasKey == _invertedKey);
+    expect(merge.totalShown, 3);
+    // Момент исправления: после него постоянное слияние новые строки
+    // не трогает.
+    expect(
+      merges.map((row) => row.aliasKey),
+      contains(InvertedStatsMerger.fixAppliedKey),
+    );
   });
 }

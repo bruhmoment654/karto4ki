@@ -40,9 +40,9 @@ class StatsSyncAdapter implements SyncEntityAdapter {
   Future<List<SyncDirtyChange>> collectDirty({required int limit}) async {
     // Push идёт после pull, а pull мог привезти строку-дубль перевёрнутого
     // вопроса: сервер их хранит, и вторая версия приложения на другом
-    // устройстве их ещё пишет. Сливаем до сбора, чтобы наверх уехал уже
-    // оригинал, а дубль не вернулся в статистику.
-    await _invertedStatsMerger.mergeAll();
+    // устройстве их ещё пишет. Убираем до сбора, чтобы дубль не вернулся
+    // в статистику; наверх уезжает оригинал, если в него долит прирост.
+    await _invertedStatsMerger.mergeBeforePush();
 
     final rows = await _questionStatsDatabase.getPendingStats(limit: limit);
 

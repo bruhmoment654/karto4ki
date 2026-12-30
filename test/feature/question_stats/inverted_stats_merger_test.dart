@@ -104,7 +104,7 @@ void main() {
       answeredAt: DateTime.utc(2026, 10, 5),
     );
 
-    expect(await merger.mergeAll(), 1);
+    expect(await merger.mergeExisting(), 1);
 
     final rows = await stats();
     expect(rows.keys, [originalKey]);
@@ -138,11 +138,100 @@ void main() {
       answeredAt: DateTime.utc(2026, 10, 5),
     );
 
-    await merger.mergeAll();
+    await merger.mergeExisting();
     final first = (await stats())[originalKey]!;
 
-    expect(await merger.mergeAll(), 0);
+    expect(await merger.mergeExisting(), 0);
     expect((await stats())[originalKey], first);
+  });
+
+  /// Оригинал 5 верных и дубль 3 верных, оба уже известны серверу.
+  Future<void> seedSynced() async {
+    await insertCard('1', 'cat', ['кот', 'кошка']);
+    await insertStats(
+      originalKey,
+      correct: 5,
+      incorrect: 0,
+      streak: 5,
+      answeredAt: DateTime.utc(2026, 10),
+    );
+    await insertStats(
+      invertedKey,
+      correct: 3,
+      incorrect: 0,
+      streak: 3,
+      answeredAt: DateTime.utc(2026, 10, 5),
+    );
+  }
+
+  test('политика sum: известный серверу дубль прибавляется', () async {
+    await seedSynced();
+
+    await merger.mergeExisting(
+      // Значение названо явно: тест закрепляет поведение политики, а не
+      // то, какая из них сейчас выбрана по умолчанию.
+      // ignore: avoid_redundant_argument_values
+      syncedDuplicates: SyncedDuplicatePolicy.sum,
+    );
+
+    final rows = await stats();
+    expect(rows.keys, [originalKey]);
+    expect(rows[originalKey]!.totalCorrect, 8);
+    expect(rows[originalKey]!.syncState, SyncState.pending.dbValue);
+  });
+
+  test('политика baselineOnly: известный серверу дубль только учтён', () async {
+    await seedSynced();
+
+    await merger.mergeExisting(
+      syncedDuplicates: SyncedDuplicatePolicy.baselineOnly,
+    );
+
+    final rows = await stats();
+    expect(rows.keys, [originalKey]);
+    expect(rows[originalKey]!.totalCorrect, 5);
+    expect(rows[originalKey]!.streak, 5);
+    // Оригинал не менялся — отправлять нечего.
+    expect(rows[originalKey]!.syncState, SyncState.synced.dbValue);
+    final merges = await database
+        .select(database.questionStatsAliasMerges)
+        .get();
+    expect(
+      merges.firstWhere((row) => row.aliasKey == invertedKey).totalCorrect,
+      3,
+    );
+  });
+
+  test('неотправленный дубль прибавляется при любой политике', () async {
+    await insertCard('1', 'cat', ['кот', 'кошка']);
+    await insertStats(
+      originalKey,
+      correct: 5,
+      incorrect: 0,
+      streak: 5,
+      answeredAt: DateTime.utc(2026, 10),
+    );
+    await insertStats(
+      invertedKey,
+      correct: 3,
+      incorrect: 0,
+      streak: 3,
+      answeredAt: DateTime.utc(2026, 10, 5),
+      syncState: SyncState.pending,
+    );
+
+    await merger.mergeExisting(
+      syncedDuplicates: SyncedDuplicatePolicy.baselineOnly,
+    );
+
+    expect((await stats())[originalKey]!.totalCorrect, 8);
+  });
+
+  test('значение политики в миграции — sum (решение В-1 не принято)', () {
+    expect(
+      InvertedStatsMerger.migrationSyncedDuplicates,
+      SyncedDuplicatePolicy.sum,
+    );
   });
 
   test('вопрос проходили только перевёрнутым: создаётся оригинал', () async {
@@ -155,7 +244,7 @@ void main() {
       answeredAt: DateTime.utc(2026, 10, 5),
     );
 
-    await merger.mergeAll();
+    await merger.mergeExisting();
 
     final rows = await stats();
     expect(rows.keys, [originalKey]);
@@ -184,7 +273,7 @@ void main() {
       answeredAt: created,
     );
 
-    expect(await merger.mergeAll(), 0);
+    expect(await merger.mergeExisting(), 0);
     expect((await stats()).keys, unorderedEquals([direct, reverse]));
   });
 
@@ -198,7 +287,7 @@ void main() {
       answeredAt: created,
     );
 
-    expect(await merger.mergeAll(), 0);
+    expect(await merger.mergeExisting(), 0);
     expect((await stats()).keys, ['удалённый вопрос\x1Fответ']);
   });
 
@@ -229,7 +318,7 @@ void main() {
       isEmpty,
     );
 
-    await merger.mergeAll();
+    await merger.mergeExisting();
 
     final answers = await database.select(database.testAttemptAnswers).get();
     expect(answers.single.questionKey, originalKey);
@@ -249,13 +338,13 @@ void main() {
       );
     });
 
-    /// Сервер хранит дубль и присылает его снимок.
-    Future<void> pullInverted({required int correct}) =>
-        adapter.applyUpsert(StatsRemoteId.of(invertedKey), {
-          'id': StatsRemoteId.of(invertedKey),
-          'questionKey': invertedKey,
-          'frontText': 'кошка',
-          'backText': 'cat | кот',
+    /// Сервер присылает снимок строки статистики.
+    Future<void> pull(String key, {required int correct}) =>
+        adapter.applyUpsert(StatsRemoteId.of(key), {
+          'id': StatsRemoteId.of(key),
+          'questionKey': key,
+          'frontText': key,
+          'backText': key,
           'streak': correct,
           'totalCorrect': correct,
           'totalIncorrect': 0,
@@ -264,6 +353,10 @@ void main() {
           'createdAt': '2026-09-01T00:00:00.000Z',
           'updatedAt': '2026-10-05T00:00:00.000Z',
         });
+
+    /// Сервер хранит дубль и присылает его снимок.
+    Future<void> pullInverted({required int correct}) =>
+        pull(invertedKey, correct: correct);
 
     Future<void> seed() async {
       await insertCard('1', 'cat', ['кот', 'кошка']);
@@ -323,5 +416,79 @@ void main() {
       expect(dirty.single.payload!['totalCorrect'], 7);
       expect((await stats()).keys, [originalKey]);
     });
+
+    test('свежая установка: дубль с сервера не доливается заново', () async {
+      // Другое устройство уже влило дубль (5 + 3) и отправило оригинал.
+      // Сервер хранит и оригинал, и строку-дубль.
+      await insertCard('1', 'cat', ['кот', 'кошка']);
+      await pull(originalKey, correct: 8);
+      await pullInverted(correct: 3);
+
+      final dirty = await adapter.collectDirty(limit: 10);
+
+      expect(dirty, isEmpty);
+      final rows = await stats();
+      expect(rows.keys, [originalKey]);
+      expect(rows[originalKey]!.totalCorrect, 8);
+      expect(rows[originalKey]!.syncState, SyncState.synced.dbValue);
+
+      // Дубль вырос на устройстве со старой версией — доливается прирост.
+      await pullInverted(correct: 4);
+      await adapter.collectDirty(limit: 10);
+
+      expect((await stats())[originalKey]!.totalCorrect, 9);
+    });
+
+    test('дубль, созданный до исправления, после него сливается', () async {
+      // Карточки при миграции ещё не было — дубль остался и ждёт push.
+      await insertStats(
+        invertedKey,
+        correct: 2,
+        incorrect: 0,
+        streak: 2,
+        answeredAt: DateTime.utc(2026, 10, 5),
+        syncState: SyncState.pending,
+      );
+      await adapter.collectDirty(limit: 10);
+      await insertCard('1', 'cat', ['кот', 'кошка']);
+
+      final dirty = await adapter.collectDirty(limit: 10);
+
+      expect(dirty.single.payload!['questionKey'], originalKey);
+      expect(dirty.single.payload!['totalCorrect'], 2);
+    });
+
+    test(
+      'вопрос, созданный после исправления, в зеркало не вливается',
+      () async {
+        // «cat → кот» и «кот → cat» — два разных вопроса.
+        await insertCard('1', 'cat', ['кот']);
+        await insertCard('2', 'кот', ['cat']);
+        final direct = QuestionKeyNormalizer.normalize('cat', ['кот']);
+        final reverse = QuestionKeyNormalizer.normalize('кот', ['cat']);
+        // Первый прогон фиксирует момент исправления.
+        await adapter.collectDirty(limit: 10);
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        for (final key in [direct, reverse]) {
+          await database.questionStatsDatabase.upsertStat(
+            questionKey: key,
+            frontText: key,
+            backText: key,
+            isCorrect: true,
+          );
+        }
+
+        // Тест с обратной карточкой удалён, её статистика осталась.
+        await (database.delete(
+          database.cards,
+        )..where((card) => card.id.equals('2'))).go();
+        await adapter.collectDirty(limit: 10);
+
+        final rows = await stats();
+        expect(rows.keys, unorderedEquals([direct, reverse]));
+        expect(rows[direct]!.totalCorrect, 1);
+        expect(rows[reverse]!.totalCorrect, 1);
+      },
+    );
   });
 }

@@ -158,7 +158,7 @@ class AppDatabase extends _$AppDatabase {
     ).getSingleOrNull();
     if (exists == null) await migrator.createTable(questionStatsAliasMerges);
 
-    await InvertedStatsMerger(this).mergeAll();
+    await InvertedStatsMerger(this).mergeExisting();
   }
 
   /// Схема 10 → 11: история прохождений тестов.
