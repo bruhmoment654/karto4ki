@@ -32,7 +32,7 @@ class SeedPalette extends AppPalette {
   }
 
   @override
-  AppColors appColors(ColorScheme scheme) {
+  AppColors appColors(ColorScheme scheme, {Color? accent}) {
     final isDark = scheme.brightness == Brightness.dark;
     final success = isDark ? const Color(0xFF7CD992) : const Color(0xFF146C2E);
     final warning = isDark ? const Color(0xFFF6C45A) : const Color(0xFF7E5700);
@@ -49,6 +49,8 @@ class SeedPalette extends AppPalette {
       accuracyHigh: isDark ? success : const Color(0xFF15A34A),
       accuracyMid: isDark ? warning : const Color(0xFFF59E0B),
       accuracyLow: isDark ? scheme.error : const Color(0xFFE5342B),
+      heroContainer: scheme.primaryContainer,
+      onHeroContainer: scheme.onPrimaryContainer,
     );
   }
 }

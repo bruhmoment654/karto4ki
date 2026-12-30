@@ -34,8 +34,9 @@ class ProfileStatsCalculator {
 
     final answersTotal = correctTotal + incorrectTotal;
     final totalCards = stats.length;
-    final activeDaysSet = _normalizedSet(activeDates);
-    final today0 = _normalize(today);
+    final activeDays = activeDates.map(_dayNumber).toSet();
+    final todayNumber = _dayNumber(today);
+    final todayWeekdayIndex = today.weekday - DateTime.monday;
 
     return ProfileSummaryEntity(
       answersTotal: answersTotal,
@@ -47,47 +48,45 @@ class ProfileStatsCalculator {
       flawlessCount: flawlessCount,
       flawlessPercent: _percent(flawlessCount, totalCards),
       weakCardsCount: weakCardsCount,
-      currentStreak: _currentStreak(activeDaysSet, today0),
-      bestStreak: _bestStreak(activeDaysSet),
-      activeDaysCount: activeDaysSet.length,
+      currentStreak: _currentStreak(activeDays, todayNumber),
+      bestStreak: _bestStreak(activeDays),
+      activeDaysCount: activeDays.length,
       avgAnswersPerDay:
-          activeDaysSet.isEmpty ? 0 : answersTotal / activeDaysSet.length,
-      weekActivity: _weekActivity(activeDaysSet, today0),
+          activeDays.isEmpty ? 0 : answersTotal / activeDays.length,
+      weekActivity: _weekActivity(
+        activeDays,
+        monday: todayNumber - todayWeekdayIndex,
+      ),
+      todayWeekdayIndex: todayWeekdayIndex,
       groupsCount: groupsCount,
       testsCount: testsCount,
     );
   }
 
   /// Текущая серия: если сегодня нет в множестве, допускаем вчерашний день
-  /// (сегодняшний мог ещё не начаться). Затем шагаем назад, пока даты идут
+  /// (сегодняшний мог ещё не начаться). Затем шагаем назад, пока дни идут
   /// подряд.
-  static int _currentStreak(Set<DateTime> days, DateTime today) {
-    if (days.isEmpty) return 0;
-
+  static int _currentStreak(Set<int> days, int today) {
     var cursor = today;
-    if (!days.contains(cursor)) {
-      cursor = cursor.subtract(const Duration(days: 1));
-      if (!days.contains(cursor)) return 0;
-    }
+    if (!days.contains(cursor)) cursor--;
 
     var streak = 0;
     while (days.contains(cursor)) {
       streak++;
-      cursor = cursor.subtract(const Duration(days: 1));
+      cursor--;
     }
     return streak;
   }
 
-  /// Лучшая серия: максимум подряд идущих дат (разница ровно 1 день).
-  static int _bestStreak(Set<DateTime> days) {
+  /// Лучшая серия: максимум подряд идущих дней.
+  static int _bestStreak(Set<int> days) {
     if (days.isEmpty) return 0;
 
     final sorted = days.toList()..sort();
     var best = 1;
     var current = 1;
     for (var i = 1; i < sorted.length; i++) {
-      final diff = sorted[i].difference(sorted[i - 1]).inDays;
-      if (diff == 1) {
+      if (sorted[i] - sorted[i - 1] == 1) {
         current++;
         if (current > best) best = current;
       } else {
@@ -97,21 +96,19 @@ class ProfileStatsCalculator {
     return best;
   }
 
-  /// Активность по дням текущей недели: понедельник + 7 дней, для каждого —
-  /// есть ли он в множестве активных дат.
-  static List<bool> _weekActivity(Set<DateTime> days, DateTime today) {
-    final monday = today.subtract(Duration(days: today.weekday - 1));
-    return List<bool>.generate(
-      7,
-      (index) => days.contains(monday.add(Duration(days: index))),
-    );
-  }
+  /// Активность по дням недели, начинающейся в день [monday]: для каждого из
+  /// 7 дней — есть ли он в множестве активных.
+  static List<bool> _weekActivity(Set<int> days, {required int monday}) =>
+      List<bool>.generate(7, (index) => days.contains(monday + index));
 
-  static Set<DateTime> _normalizedSet(List<DateTime> dates) =>
-      dates.map(_normalize).toSet();
-
-  static DateTime _normalize(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
+  /// Номер календарного дня в местном времени.
+  ///
+  /// Дни считаются по календарю, а не сдвигом на 24 часа: в сутки перевода
+  /// часов местный день длится 23 или 25 часов, и `subtract(days: 1)` от
+  /// полуночи попадал бы не в полночь соседнего дня.
+  static int _dayNumber(DateTime date) =>
+      DateTime.utc(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
 
   static int _percent(int value, int total) =>
       total == 0 ? 0 : (value / total * 100).round();

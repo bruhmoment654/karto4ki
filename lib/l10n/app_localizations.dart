@@ -1043,8 +1043,14 @@ abstract class AppLocalizations {
   /// No description provided for @profileStreakDaysSuffix.
   ///
   /// In en, this message translates to:
-  /// **'day streak'**
-  String get profileStreakDaysSuffix;
+  /// **'{count, plural, one{day streak} other{day streak}}'**
+  String profileStreakDaysSuffix(int count);
+
+  /// No description provided for @profileStreakWeekSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with a completed test this week: {count} of 7'**
+  String profileStreakWeekSemantics(int count);
 
   /// No description provided for @profileStreakBest.
   ///

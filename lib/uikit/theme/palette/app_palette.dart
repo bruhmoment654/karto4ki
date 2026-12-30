@@ -16,5 +16,8 @@ abstract class AppPalette {
   });
 
   /// Цвета сверх ролей M3 для схемы, построенной этой палитрой.
-  AppColors appColors(ColorScheme scheme);
+  ///
+  /// [accent] — тот же seed, из которого построена [scheme]. Без него
+  /// (тема собрана не через `AppTheme`) палитра берёт `scheme.primary`.
+  AppColors appColors(ColorScheme scheme, {Color? accent});
 }

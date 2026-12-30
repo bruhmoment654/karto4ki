@@ -356,7 +356,22 @@
   "profileRingAccuracy": "Accuracy",
   "profileRingMastered": "Mastered",
   "profileRingFlawless": "Flawless",
-  "profileStreakDaysSuffix": "day streak",
+  "profileStreakDaysSuffix": "{count, plural, one{day streak} other{day streak}}",
+  "@profileStreakDaysSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStreakWeekSemantics": "Days with a completed test this week: {count} of 7",
+  "@profileStreakWeekSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileStreakBest": "Best streak: {count, plural, one{{count} day} other{{count} days}}",
   "@profileStreakBest": {
     "placeholders": {

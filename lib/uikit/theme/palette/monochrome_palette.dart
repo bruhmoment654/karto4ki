@@ -5,7 +5,8 @@ import 'package:quizzerg/uikit/theme/palette/app_palette.dart';
 /// «Монохром» — шкала серого и один акцент из слайдера.
 ///
 /// Акцент только на главном: filled-кнопки, FAB, активный переключатель,
-/// прогресс. Контейнеры, карточки групп, навбар и чипы — серые. `error`
+/// прогресс, шапка деталки теста (`AppColors.heroContainer`). Контейнеры,
+/// карточки групп, навбар и чипы — серые. `error`
 /// остаётся красным, чтобы ошибки не терялись; `success`, `warning` и
 /// `info` сведены к нейтральным тонам.
 class MonochromePalette extends AppPalette {
@@ -16,13 +17,7 @@ class MonochromePalette extends AppPalette {
     required Brightness brightness,
     required Color accent,
   }) {
-    // vibrant — акцент должен выделяться на сером, приглушённый tonalSpot
-    // теряется.
-    final accentScheme = ColorScheme.fromSeed(
-      seedColor: accent,
-      brightness: brightness,
-      dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
-    );
+    final accentScheme = _accentScheme(accent, brightness);
     final base = brightness == Brightness.dark ? _dark : _light;
 
     return base.copyWith(
@@ -33,8 +28,15 @@ class MonochromePalette extends AppPalette {
   }
 
   @override
-  AppColors appColors(ColorScheme scheme) {
+  AppColors appColors(ColorScheme scheme, {Color? accent}) {
     final isDark = scheme.brightness == Brightness.dark;
+    // Шапка — тот же тональный контейнер, что в цветном стиле (tonalSpot):
+    // vibrant-контейнер на тёмном фоне кричит.
+    final heroScheme = _seedScheme(
+      accent ?? scheme.primary,
+      scheme.brightness,
+      DynamicSchemeVariant.tonalSpot,
+    );
     final neutral = isDark ? const Color(0xFFE3E3E5) : const Color(0xFF2A2A2C);
 
     return AppColors(
@@ -48,7 +50,37 @@ class MonochromePalette extends AppPalette {
       accuracyMid: scheme.onSurfaceVariant,
       accuracyLow: scheme.error,
       cardInk: scheme.primary,
+      heroContainer: heroScheme.primaryContainer,
+      onHeroContainer: heroScheme.onPrimaryContainer,
     );
+  }
+
+  /// Последние схемы по seed: тема пересобирается с тем же акцентом, а
+  /// схема по seed дорогая.
+  static final _seedSchemes =
+      <(Brightness, DynamicSchemeVariant), (Color, ColorScheme)>{};
+
+  /// vibrant — акцент должен выделяться на сером, приглушённый tonalSpot
+  /// теряется.
+  static ColorScheme _accentScheme(Color accent, Brightness brightness) =>
+      _seedScheme(accent, brightness, DynamicSchemeVariant.vibrant);
+
+  static ColorScheme _seedScheme(
+    Color seed,
+    Brightness brightness,
+    DynamicSchemeVariant variant,
+  ) {
+    final cached = _seedSchemes[(brightness, variant)];
+    if (cached != null && cached.$1 == seed) return cached.$2;
+
+    final scheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+      dynamicSchemeVariant: variant,
+    );
+    _seedSchemes[(brightness, variant)] = (seed, scheme);
+
+    return scheme;
   }
 
   /// `primary`, `onPrimary` и `inversePrimary` заменяются акцентом.
@@ -95,15 +127,15 @@ class MonochromePalette extends AppPalette {
     brightness: Brightness.light,
     primary: Color(0xFF5B3FD0),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFEEEEEF),
+    primaryContainer: Color(0xFFF3F3F4),
     onPrimaryContainer: Color(0xFF1A1A1B),
     secondary: Color(0xFF5E5E62),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFE2E2E4),
+    secondaryContainer: Color(0xFFEAEAEC),
     onSecondaryContainer: Color(0xFF1A1A1B),
     tertiary: Color(0xFF4A4A4E),
     onTertiary: Color(0xFFFFFFFF),
-    tertiaryContainer: Color(0xFFE8E8EA),
+    tertiaryContainer: Color(0xFFEFEFF0),
     onTertiaryContainer: Color(0xFF1A1A1B),
     error: Color(0xFFC62828),
     onError: Color(0xFFFFFFFF),
@@ -112,15 +144,15 @@ class MonochromePalette extends AppPalette {
     surface: Color(0xFFFFFFFF),
     onSurface: Color(0xFF1A1A1B),
     onSurfaceVariant: Color(0xFF5E5E62),
-    surfaceDim: Color(0xFFDCDCDE),
+    surfaceDim: Color(0xFFE2E2E4),
     surfaceBright: Color(0xFFFFFFFF),
     surfaceContainerLowest: Color(0xFFFFFFFF),
-    surfaceContainerLow: Color(0xFFF7F7F8),
-    surfaceContainer: Color(0xFFF2F2F3),
-    surfaceContainerHigh: Color(0xFFEBEBEC),
-    surfaceContainerHighest: Color(0xFFE4E4E6),
+    surfaceContainerLow: Color(0xFFF9F9FA),
+    surfaceContainer: Color(0xFFF5F5F6),
+    surfaceContainerHigh: Color(0xFFEEEEF0),
+    surfaceContainerHighest: Color(0xFFE8E8EA),
     outline: Color(0xFF7A7A7E),
-    outlineVariant: Color(0xFFD4D4D6),
+    outlineVariant: Color(0xFFDCDCDE),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
     inverseSurface: Color(0xFF2A2A2C),

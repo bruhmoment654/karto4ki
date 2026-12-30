@@ -15,7 +15,7 @@ import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/motion/count_up_text.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
-import 'package:quizzerg/uikit/progress/streak_week_progress.dart';
+import 'package:quizzerg/uikit/progress/streak_week_days.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -194,7 +194,11 @@ class _StreakCard extends StatelessWidget {
                           ),
                           const Width(4),
                           Flexible(
-                            child: Text(context.l10n.profileStreakDaysSuffix),
+                            child: Text(
+                              context.l10n.profileStreakDaysSuffix(
+                                summary.currentStreak,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -211,10 +215,14 @@ class _StreakCard extends StatelessWidget {
               ),
             ],
           ),
-          const Height(14),
-          StreakWeekProgress(
+          const Height(16),
+          StreakWeekDays(
             activity: summary.weekActivity,
+            todayIndex: summary.todayWeekdayIndex,
             dayLabels: _weekdayLabels(context),
+            semanticsLabel: context.l10n.profileStreakWeekSemantics(
+              summary.weekActivity.where((isActive) => isActive).length,
+            ),
           ),
         ],
       ),

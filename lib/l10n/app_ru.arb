@@ -794,7 +794,22 @@
   "profileRingAccuracy": "Точность",
   "profileRingMastered": "Изучено",
   "profileRingFlawless": "Без ошибок",
-  "profileStreakDaysSuffix": "дней подряд",
+  "profileStreakDaysSuffix": "{count, plural, one{день подряд} few{дня подряд} many{дней подряд} other{дней подряд}}",
+  "@profileStreakDaysSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStreakWeekSemantics": "Дней с прохождением на этой неделе: {count} из 7",
+  "@profileStreakWeekSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileStreakBest": "Лучшая серия: {count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дней}}",
   "@profileStreakBest": {
     "placeholders": {

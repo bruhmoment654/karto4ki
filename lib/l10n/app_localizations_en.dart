@@ -544,7 +544,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRingFlawless => 'Flawless';
 
   @override
-  String get profileStreakDaysSuffix => 'day streak';
+  String profileStreakDaysSuffix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'day streak',
+      one: 'day streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStreakWeekSemantics(int count) {
+    return 'Days with a completed test this week: $count of 7';
+  }
 
   @override
   String profileStreakBest(int count) {

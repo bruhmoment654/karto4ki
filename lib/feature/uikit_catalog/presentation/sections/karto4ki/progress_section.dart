@@ -7,7 +7,7 @@ import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
 import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
 import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
 import 'package:quizzerg/uikit/progress/liquid_score_ring.dart';
-import 'package:quizzerg/uikit/progress/streak_week_progress.dart';
+import 'package:quizzerg/uikit/progress/streak_week_days.dart';
 import 'package:quizzerg/uikit/progress/wave_fill_bar.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/slider/app_slider.dart';
@@ -110,9 +110,11 @@ class ProgressSection extends StatelessWidget {
         CatalogItem(
           title: 'ShapePlate',
           description: 'Плашки-фигуры Material Shapes, фон медленно вращается',
-          child: Row(
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
             children: [
-              for (final kind in ShapePlateKind.values) ...[
+              for (final kind in ShapePlateKind.values)
                 ShapePlate(
                   kind: kind,
                   size: 48,
@@ -124,8 +126,6 @@ class ProgressSection extends StatelessWidget {
                     color: colorScheme.onTertiaryContainer,
                   ),
                 ),
-                const Width(12),
-              ],
             ],
           ),
         ),
@@ -145,10 +145,25 @@ class ProgressSection extends StatelessWidget {
           ),
         ),
         CatalogItem(
-          title: 'StreakWeekProgress',
-          child: StreakWeekProgress(
-            activity: const [true, true, false, true, true, true, false],
+          title: 'StreakWeekDays',
+          description:
+              'Пн, Вт, Чт — с прохождением, Ср — пропущен, Пт — сегодня, '
+              'Сб и Вс ещё не наступили',
+          child: StreakWeekDays(
+            activity: const [true, true, false, true, false, false, false],
+            todayIndex: 4,
             dayLabels: const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+            semanticsLabel: 'Дней с прохождением на этой неделе: 3 из 7',
+          ),
+        ),
+        CatalogItem(
+          title: 'StreakWeekDays',
+          description: 'Воскресенье: сегодня засчитан, понедельник пропущен',
+          child: StreakWeekDays(
+            activity: const [false, true, true, true, true, true, true],
+            todayIndex: 6,
+            dayLabels: const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+            semanticsLabel: 'Дней с прохождением на этой неделе: 6 из 7',
           ),
         ),
       ],

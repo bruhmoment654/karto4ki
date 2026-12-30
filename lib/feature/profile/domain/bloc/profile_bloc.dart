@@ -28,6 +28,10 @@ final class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
 
   StreamSubscription<void>? _changesSubscription;
 
+  /// Пересчёт в местную полночь: «сегодня», неделя и серия зависят от даты,
+  /// а экран профиля живёт всю сессию.
+  Timer? _midnightTimer;
+
   ProfileBloc({
     required IQuestionStatsRepository questionStatsRepository,
     required IGroupsListRepository groupsListRepository,
@@ -55,6 +59,7 @@ final class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
 
   @override
   Future<void> close() async {
+    _midnightTimer?.cancel();
     await _changesSubscription?.cancel();
 
     return super.close();
@@ -80,15 +85,17 @@ final class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           ResultOk(data: final groups),
           ResultOk(data: final tests),
         ):
+        final now = DateTime.now();
         emit(ProfileState.loaded(
           summary: ProfileStatsCalculator.calculate(
             stats: stats,
             activeDates: dates,
-            today: DateTime.now(),
+            today: now,
             groupsCount: groups.length,
             testsCount: tests.length,
           ),
         ));
+        _scheduleMidnightRefresh(now);
       case _:
         emit(ProfileState.error(
           failure: _firstFailure([
@@ -99,6 +106,15 @@ final class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           ]),
         ));
     }
+  }
+
+  void _scheduleMidnightRefresh(DateTime now) {
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+
+    _midnightTimer?.cancel();
+    _midnightTimer = Timer(nextMidnight.difference(now), () {
+      if (!isClosed) add(const ProfileEvent.started());
+    });
   }
 
   Failure _firstFailure(List<Result<Object?, Object>> results) {

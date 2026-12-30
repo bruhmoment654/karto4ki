@@ -34,6 +34,13 @@ class AppColors extends ThemeExtension<AppColors> {
   /// серые, и статистика выделяется акцентом.
   final Color? cardInk;
 
+  /// Контейнер цветной шапки экрана (деталка теста). Цветной и в монохроме:
+  /// там это тональный контейнер акцента, а не серый `primaryContainer`.
+  final Color heroContainer;
+
+  // ignore: prefer-correct-callback-field-name
+  final Color onHeroContainer;
+
   const AppColors({
     required this.success,
     required this.onSuccess,
@@ -44,6 +51,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.accuracyHigh,
     required this.accuracyMid,
     required this.accuracyLow,
+    required this.heroContainer,
+    required this.onHeroContainer,
     this.cardInk,
   });
 
@@ -66,6 +75,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? accuracyMid,
     Color? accuracyLow,
     Color? cardInk,
+    Color? heroContainer,
+    Color? onHeroContainer,
   }) {
     return AppColors(
       success: success ?? this.success,
@@ -78,6 +89,8 @@ class AppColors extends ThemeExtension<AppColors> {
       accuracyMid: accuracyMid ?? this.accuracyMid,
       accuracyLow: accuracyLow ?? this.accuracyLow,
       cardInk: cardInk ?? this.cardInk,
+      heroContainer: heroContainer ?? this.heroContainer,
+      onHeroContainer: onHeroContainer ?? this.onHeroContainer,
     );
   }
 
@@ -96,6 +109,8 @@ class AppColors extends ThemeExtension<AppColors> {
       accuracyMid: _lerp(accuracyMid, other.accuracyMid, t),
       accuracyLow: _lerp(accuracyLow, other.accuracyLow, t),
       cardInk: Color.lerp(cardInk, other.cardInk, t),
+      heroContainer: _lerp(heroContainer, other.heroContainer, t),
+      onHeroContainer: _lerp(onHeroContainer, other.onHeroContainer, t),
     );
   }
 
@@ -112,7 +127,9 @@ class AppColors extends ThemeExtension<AppColors> {
           accuracyHigh == other.accuracyHigh &&
           accuracyMid == other.accuracyMid &&
           accuracyLow == other.accuracyLow &&
-          cardInk == other.cardInk;
+          cardInk == other.cardInk &&
+          heroContainer == other.heroContainer &&
+          onHeroContainer == other.onHeroContainer;
 
   @override
   int get hashCode => Object.hash(
@@ -126,6 +143,8 @@ class AppColors extends ThemeExtension<AppColors> {
     accuracyMid,
     accuracyLow,
     cardInk,
+    heroContainer,
+    onHeroContainer,
   );
 }
 

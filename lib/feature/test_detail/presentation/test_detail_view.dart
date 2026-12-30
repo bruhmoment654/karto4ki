@@ -16,6 +16,7 @@ import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/theme/app_colors.dart';
 
 /// UI layer for test detail screen.
 ///
@@ -206,9 +207,10 @@ class _TestDetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final onContainer = colorScheme.onPrimaryContainer;
+    // Шапка цветная во всех палитрах: в монохроме primaryContainer серый.
+    final colors = AppColors.of(context);
+    final onContainer = colors.onHeroContainer;
     final topInset = MediaQuery.of(context).padding.top;
 
     return SliverAppBar(
@@ -222,7 +224,7 @@ class _TestDetailHeader extends StatelessWidget {
       flexibleSpace: FlexibleSpaceBar(
         background: DecoratedBox(
           decoration: BoxDecoration(
-            color: colorScheme.primaryContainer,
+            color: colors.heroContainer,
             borderRadius: const BorderRadius.vertical(
               bottom: Radius.circular(AppDimens.radius28),
             ),

@@ -28,7 +28,9 @@ mixin _$ProfileSummaryEntity {
  int get bestStreak;/// Всего дней активности.
  int get activeDaysCount;/// Среднее число ответов в день активности (0 если дней нет).
  double get avgAnswersPerDay;/// Активность по дням текущей недели: 7 значений Пн..Вс.
- List<bool> get weekActivity;/// Количество групп — для карточки-идентичности.
+ List<bool> get weekActivity;/// Индекс сегодняшнего дня в [weekActivity]: 0 — понедельник, 6 —
+/// воскресенье. Дни правее ещё не наступили.
+ int get todayWeekdayIndex;/// Количество групп — для карточки-идентичности.
  int get groupsCount;/// Количество тестов — для карточки-идентичности.
  int get testsCount;
 /// Create a copy of ProfileSummaryEntity
@@ -41,16 +43,16 @@ $ProfileSummaryEntityCopyWith<ProfileSummaryEntity> get copyWith => _$ProfileSum
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileSummaryEntity&&(identical(other.answersTotal, answersTotal) || other.answersTotal == answersTotal)&&(identical(other.correctTotal, correctTotal) || other.correctTotal == correctTotal)&&(identical(other.accuracyPercent, accuracyPercent) || other.accuracyPercent == accuracyPercent)&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.masteredCount, masteredCount) || other.masteredCount == masteredCount)&&(identical(other.masteredPercent, masteredPercent) || other.masteredPercent == masteredPercent)&&(identical(other.flawlessCount, flawlessCount) || other.flawlessCount == flawlessCount)&&(identical(other.flawlessPercent, flawlessPercent) || other.flawlessPercent == flawlessPercent)&&(identical(other.weakCardsCount, weakCardsCount) || other.weakCardsCount == weakCardsCount)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.bestStreak, bestStreak) || other.bestStreak == bestStreak)&&(identical(other.activeDaysCount, activeDaysCount) || other.activeDaysCount == activeDaysCount)&&(identical(other.avgAnswersPerDay, avgAnswersPerDay) || other.avgAnswersPerDay == avgAnswersPerDay)&&const DeepCollectionEquality().equals(other.weekActivity, weekActivity)&&(identical(other.groupsCount, groupsCount) || other.groupsCount == groupsCount)&&(identical(other.testsCount, testsCount) || other.testsCount == testsCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileSummaryEntity&&(identical(other.answersTotal, answersTotal) || other.answersTotal == answersTotal)&&(identical(other.correctTotal, correctTotal) || other.correctTotal == correctTotal)&&(identical(other.accuracyPercent, accuracyPercent) || other.accuracyPercent == accuracyPercent)&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.masteredCount, masteredCount) || other.masteredCount == masteredCount)&&(identical(other.masteredPercent, masteredPercent) || other.masteredPercent == masteredPercent)&&(identical(other.flawlessCount, flawlessCount) || other.flawlessCount == flawlessCount)&&(identical(other.flawlessPercent, flawlessPercent) || other.flawlessPercent == flawlessPercent)&&(identical(other.weakCardsCount, weakCardsCount) || other.weakCardsCount == weakCardsCount)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.bestStreak, bestStreak) || other.bestStreak == bestStreak)&&(identical(other.activeDaysCount, activeDaysCount) || other.activeDaysCount == activeDaysCount)&&(identical(other.avgAnswersPerDay, avgAnswersPerDay) || other.avgAnswersPerDay == avgAnswersPerDay)&&const DeepCollectionEquality().equals(other.weekActivity, weekActivity)&&(identical(other.todayWeekdayIndex, todayWeekdayIndex) || other.todayWeekdayIndex == todayWeekdayIndex)&&(identical(other.groupsCount, groupsCount) || other.groupsCount == groupsCount)&&(identical(other.testsCount, testsCount) || other.testsCount == testsCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,answersTotal,correctTotal,accuracyPercent,totalCards,masteredCount,masteredPercent,flawlessCount,flawlessPercent,weakCardsCount,currentStreak,bestStreak,activeDaysCount,avgAnswersPerDay,const DeepCollectionEquality().hash(weekActivity),groupsCount,testsCount);
+int get hashCode => Object.hash(runtimeType,answersTotal,correctTotal,accuracyPercent,totalCards,masteredCount,masteredPercent,flawlessCount,flawlessPercent,weakCardsCount,currentStreak,bestStreak,activeDaysCount,avgAnswersPerDay,const DeepCollectionEquality().hash(weekActivity),todayWeekdayIndex,groupsCount,testsCount);
 
 @override
 String toString() {
-  return 'ProfileSummaryEntity(answersTotal: $answersTotal, correctTotal: $correctTotal, accuracyPercent: $accuracyPercent, totalCards: $totalCards, masteredCount: $masteredCount, masteredPercent: $masteredPercent, flawlessCount: $flawlessCount, flawlessPercent: $flawlessPercent, weakCardsCount: $weakCardsCount, currentStreak: $currentStreak, bestStreak: $bestStreak, activeDaysCount: $activeDaysCount, avgAnswersPerDay: $avgAnswersPerDay, weekActivity: $weekActivity, groupsCount: $groupsCount, testsCount: $testsCount)';
+  return 'ProfileSummaryEntity(answersTotal: $answersTotal, correctTotal: $correctTotal, accuracyPercent: $accuracyPercent, totalCards: $totalCards, masteredCount: $masteredCount, masteredPercent: $masteredPercent, flawlessCount: $flawlessCount, flawlessPercent: $flawlessPercent, weakCardsCount: $weakCardsCount, currentStreak: $currentStreak, bestStreak: $bestStreak, activeDaysCount: $activeDaysCount, avgAnswersPerDay: $avgAnswersPerDay, weekActivity: $weekActivity, todayWeekdayIndex: $todayWeekdayIndex, groupsCount: $groupsCount, testsCount: $testsCount)';
 }
 
 
@@ -61,7 +63,7 @@ abstract mixin class $ProfileSummaryEntityCopyWith<$Res>  {
   factory $ProfileSummaryEntityCopyWith(ProfileSummaryEntity value, $Res Function(ProfileSummaryEntity) _then) = _$ProfileSummaryEntityCopyWithImpl;
 @useResult
 $Res call({
- int answersTotal, int correctTotal, int accuracyPercent, int totalCards, int masteredCount, int masteredPercent, int flawlessCount, int flawlessPercent, int weakCardsCount, int currentStreak, int bestStreak, int activeDaysCount, double avgAnswersPerDay, List<bool> weekActivity, int groupsCount, int testsCount
+ int answersTotal, int correctTotal, int accuracyPercent, int totalCards, int masteredCount, int masteredPercent, int flawlessCount, int flawlessPercent, int weakCardsCount, int currentStreak, int bestStreak, int activeDaysCount, double avgAnswersPerDay, List<bool> weekActivity, int todayWeekdayIndex, int groupsCount, int testsCount
 });
 
 
@@ -78,7 +80,7 @@ class _$ProfileSummaryEntityCopyWithImpl<$Res>
 
 /// Create a copy of ProfileSummaryEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? answersTotal = null,Object? correctTotal = null,Object? accuracyPercent = null,Object? totalCards = null,Object? masteredCount = null,Object? masteredPercent = null,Object? flawlessCount = null,Object? flawlessPercent = null,Object? weakCardsCount = null,Object? currentStreak = null,Object? bestStreak = null,Object? activeDaysCount = null,Object? avgAnswersPerDay = null,Object? weekActivity = null,Object? groupsCount = null,Object? testsCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? answersTotal = null,Object? correctTotal = null,Object? accuracyPercent = null,Object? totalCards = null,Object? masteredCount = null,Object? masteredPercent = null,Object? flawlessCount = null,Object? flawlessPercent = null,Object? weakCardsCount = null,Object? currentStreak = null,Object? bestStreak = null,Object? activeDaysCount = null,Object? avgAnswersPerDay = null,Object? weekActivity = null,Object? todayWeekdayIndex = null,Object? groupsCount = null,Object? testsCount = null,}) {
   return _then(_self.copyWith(
 answersTotal: null == answersTotal ? _self.answersTotal : answersTotal // ignore: cast_nullable_to_non_nullable
 as int,correctTotal: null == correctTotal ? _self.correctTotal : correctTotal // ignore: cast_nullable_to_non_nullable
@@ -94,7 +96,8 @@ as int,bestStreak: null == bestStreak ? _self.bestStreak : bestStreak // ignore:
 as int,activeDaysCount: null == activeDaysCount ? _self.activeDaysCount : activeDaysCount // ignore: cast_nullable_to_non_nullable
 as int,avgAnswersPerDay: null == avgAnswersPerDay ? _self.avgAnswersPerDay : avgAnswersPerDay // ignore: cast_nullable_to_non_nullable
 as double,weekActivity: null == weekActivity ? _self.weekActivity : weekActivity // ignore: cast_nullable_to_non_nullable
-as List<bool>,groupsCount: null == groupsCount ? _self.groupsCount : groupsCount // ignore: cast_nullable_to_non_nullable
+as List<bool>,todayWeekdayIndex: null == todayWeekdayIndex ? _self.todayWeekdayIndex : todayWeekdayIndex // ignore: cast_nullable_to_non_nullable
+as int,groupsCount: null == groupsCount ? _self.groupsCount : groupsCount // ignore: cast_nullable_to_non_nullable
 as int,testsCount: null == testsCount ? _self.testsCount : testsCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -178,10 +181,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int answersTotal,  int correctTotal,  int accuracyPercent,  int totalCards,  int masteredCount,  int masteredPercent,  int flawlessCount,  int flawlessPercent,  int weakCardsCount,  int currentStreak,  int bestStreak,  int activeDaysCount,  double avgAnswersPerDay,  List<bool> weekActivity,  int groupsCount,  int testsCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int answersTotal,  int correctTotal,  int accuracyPercent,  int totalCards,  int masteredCount,  int masteredPercent,  int flawlessCount,  int flawlessPercent,  int weakCardsCount,  int currentStreak,  int bestStreak,  int activeDaysCount,  double avgAnswersPerDay,  List<bool> weekActivity,  int todayWeekdayIndex,  int groupsCount,  int testsCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProfileSummaryEntity() when $default != null:
-return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_that.totalCards,_that.masteredCount,_that.masteredPercent,_that.flawlessCount,_that.flawlessPercent,_that.weakCardsCount,_that.currentStreak,_that.bestStreak,_that.activeDaysCount,_that.avgAnswersPerDay,_that.weekActivity,_that.groupsCount,_that.testsCount);case _:
+return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_that.totalCards,_that.masteredCount,_that.masteredPercent,_that.flawlessCount,_that.flawlessPercent,_that.weakCardsCount,_that.currentStreak,_that.bestStreak,_that.activeDaysCount,_that.avgAnswersPerDay,_that.weekActivity,_that.todayWeekdayIndex,_that.groupsCount,_that.testsCount);case _:
   return orElse();
 
 }
@@ -199,10 +202,10 @@ return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int answersTotal,  int correctTotal,  int accuracyPercent,  int totalCards,  int masteredCount,  int masteredPercent,  int flawlessCount,  int flawlessPercent,  int weakCardsCount,  int currentStreak,  int bestStreak,  int activeDaysCount,  double avgAnswersPerDay,  List<bool> weekActivity,  int groupsCount,  int testsCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int answersTotal,  int correctTotal,  int accuracyPercent,  int totalCards,  int masteredCount,  int masteredPercent,  int flawlessCount,  int flawlessPercent,  int weakCardsCount,  int currentStreak,  int bestStreak,  int activeDaysCount,  double avgAnswersPerDay,  List<bool> weekActivity,  int todayWeekdayIndex,  int groupsCount,  int testsCount)  $default,) {final _that = this;
 switch (_that) {
 case _ProfileSummaryEntity():
-return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_that.totalCards,_that.masteredCount,_that.masteredPercent,_that.flawlessCount,_that.flawlessPercent,_that.weakCardsCount,_that.currentStreak,_that.bestStreak,_that.activeDaysCount,_that.avgAnswersPerDay,_that.weekActivity,_that.groupsCount,_that.testsCount);}
+return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_that.totalCards,_that.masteredCount,_that.masteredPercent,_that.flawlessCount,_that.flawlessPercent,_that.weakCardsCount,_that.currentStreak,_that.bestStreak,_that.activeDaysCount,_that.avgAnswersPerDay,_that.weekActivity,_that.todayWeekdayIndex,_that.groupsCount,_that.testsCount);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -216,10 +219,10 @@ return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int answersTotal,  int correctTotal,  int accuracyPercent,  int totalCards,  int masteredCount,  int masteredPercent,  int flawlessCount,  int flawlessPercent,  int weakCardsCount,  int currentStreak,  int bestStreak,  int activeDaysCount,  double avgAnswersPerDay,  List<bool> weekActivity,  int groupsCount,  int testsCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int answersTotal,  int correctTotal,  int accuracyPercent,  int totalCards,  int masteredCount,  int masteredPercent,  int flawlessCount,  int flawlessPercent,  int weakCardsCount,  int currentStreak,  int bestStreak,  int activeDaysCount,  double avgAnswersPerDay,  List<bool> weekActivity,  int todayWeekdayIndex,  int groupsCount,  int testsCount)?  $default,) {final _that = this;
 switch (_that) {
 case _ProfileSummaryEntity() when $default != null:
-return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_that.totalCards,_that.masteredCount,_that.masteredPercent,_that.flawlessCount,_that.flawlessPercent,_that.weakCardsCount,_that.currentStreak,_that.bestStreak,_that.activeDaysCount,_that.avgAnswersPerDay,_that.weekActivity,_that.groupsCount,_that.testsCount);case _:
+return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_that.totalCards,_that.masteredCount,_that.masteredPercent,_that.flawlessCount,_that.flawlessPercent,_that.weakCardsCount,_that.currentStreak,_that.bestStreak,_that.activeDaysCount,_that.avgAnswersPerDay,_that.weekActivity,_that.todayWeekdayIndex,_that.groupsCount,_that.testsCount);case _:
   return null;
 
 }
@@ -231,7 +234,7 @@ return $default(_that.answersTotal,_that.correctTotal,_that.accuracyPercent,_tha
 
 
 class _ProfileSummaryEntity implements ProfileSummaryEntity {
-  const _ProfileSummaryEntity({required this.answersTotal, required this.correctTotal, required this.accuracyPercent, required this.totalCards, required this.masteredCount, required this.masteredPercent, required this.flawlessCount, required this.flawlessPercent, required this.weakCardsCount, required this.currentStreak, required this.bestStreak, required this.activeDaysCount, required this.avgAnswersPerDay, required final  List<bool> weekActivity, required this.groupsCount, required this.testsCount}): _weekActivity = weekActivity;
+  const _ProfileSummaryEntity({required this.answersTotal, required this.correctTotal, required this.accuracyPercent, required this.totalCards, required this.masteredCount, required this.masteredPercent, required this.flawlessCount, required this.flawlessPercent, required this.weakCardsCount, required this.currentStreak, required this.bestStreak, required this.activeDaysCount, required this.avgAnswersPerDay, required final  List<bool> weekActivity, required this.todayWeekdayIndex, required this.groupsCount, required this.testsCount}): _weekActivity = weekActivity;
   
 
 /// Всего ответов: сумма верных и неверных по всем карточкам.
@@ -269,6 +272,9 @@ class _ProfileSummaryEntity implements ProfileSummaryEntity {
   return EqualUnmodifiableListView(_weekActivity);
 }
 
+/// Индекс сегодняшнего дня в [weekActivity]: 0 — понедельник, 6 —
+/// воскресенье. Дни правее ещё не наступили.
+@override final  int todayWeekdayIndex;
 /// Количество групп — для карточки-идентичности.
 @override final  int groupsCount;
 /// Количество тестов — для карточки-идентичности.
@@ -284,16 +290,16 @@ _$ProfileSummaryEntityCopyWith<_ProfileSummaryEntity> get copyWith => __$Profile
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileSummaryEntity&&(identical(other.answersTotal, answersTotal) || other.answersTotal == answersTotal)&&(identical(other.correctTotal, correctTotal) || other.correctTotal == correctTotal)&&(identical(other.accuracyPercent, accuracyPercent) || other.accuracyPercent == accuracyPercent)&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.masteredCount, masteredCount) || other.masteredCount == masteredCount)&&(identical(other.masteredPercent, masteredPercent) || other.masteredPercent == masteredPercent)&&(identical(other.flawlessCount, flawlessCount) || other.flawlessCount == flawlessCount)&&(identical(other.flawlessPercent, flawlessPercent) || other.flawlessPercent == flawlessPercent)&&(identical(other.weakCardsCount, weakCardsCount) || other.weakCardsCount == weakCardsCount)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.bestStreak, bestStreak) || other.bestStreak == bestStreak)&&(identical(other.activeDaysCount, activeDaysCount) || other.activeDaysCount == activeDaysCount)&&(identical(other.avgAnswersPerDay, avgAnswersPerDay) || other.avgAnswersPerDay == avgAnswersPerDay)&&const DeepCollectionEquality().equals(other._weekActivity, _weekActivity)&&(identical(other.groupsCount, groupsCount) || other.groupsCount == groupsCount)&&(identical(other.testsCount, testsCount) || other.testsCount == testsCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProfileSummaryEntity&&(identical(other.answersTotal, answersTotal) || other.answersTotal == answersTotal)&&(identical(other.correctTotal, correctTotal) || other.correctTotal == correctTotal)&&(identical(other.accuracyPercent, accuracyPercent) || other.accuracyPercent == accuracyPercent)&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.masteredCount, masteredCount) || other.masteredCount == masteredCount)&&(identical(other.masteredPercent, masteredPercent) || other.masteredPercent == masteredPercent)&&(identical(other.flawlessCount, flawlessCount) || other.flawlessCount == flawlessCount)&&(identical(other.flawlessPercent, flawlessPercent) || other.flawlessPercent == flawlessPercent)&&(identical(other.weakCardsCount, weakCardsCount) || other.weakCardsCount == weakCardsCount)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.bestStreak, bestStreak) || other.bestStreak == bestStreak)&&(identical(other.activeDaysCount, activeDaysCount) || other.activeDaysCount == activeDaysCount)&&(identical(other.avgAnswersPerDay, avgAnswersPerDay) || other.avgAnswersPerDay == avgAnswersPerDay)&&const DeepCollectionEquality().equals(other._weekActivity, _weekActivity)&&(identical(other.todayWeekdayIndex, todayWeekdayIndex) || other.todayWeekdayIndex == todayWeekdayIndex)&&(identical(other.groupsCount, groupsCount) || other.groupsCount == groupsCount)&&(identical(other.testsCount, testsCount) || other.testsCount == testsCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,answersTotal,correctTotal,accuracyPercent,totalCards,masteredCount,masteredPercent,flawlessCount,flawlessPercent,weakCardsCount,currentStreak,bestStreak,activeDaysCount,avgAnswersPerDay,const DeepCollectionEquality().hash(_weekActivity),groupsCount,testsCount);
+int get hashCode => Object.hash(runtimeType,answersTotal,correctTotal,accuracyPercent,totalCards,masteredCount,masteredPercent,flawlessCount,flawlessPercent,weakCardsCount,currentStreak,bestStreak,activeDaysCount,avgAnswersPerDay,const DeepCollectionEquality().hash(_weekActivity),todayWeekdayIndex,groupsCount,testsCount);
 
 @override
 String toString() {
-  return 'ProfileSummaryEntity(answersTotal: $answersTotal, correctTotal: $correctTotal, accuracyPercent: $accuracyPercent, totalCards: $totalCards, masteredCount: $masteredCount, masteredPercent: $masteredPercent, flawlessCount: $flawlessCount, flawlessPercent: $flawlessPercent, weakCardsCount: $weakCardsCount, currentStreak: $currentStreak, bestStreak: $bestStreak, activeDaysCount: $activeDaysCount, avgAnswersPerDay: $avgAnswersPerDay, weekActivity: $weekActivity, groupsCount: $groupsCount, testsCount: $testsCount)';
+  return 'ProfileSummaryEntity(answersTotal: $answersTotal, correctTotal: $correctTotal, accuracyPercent: $accuracyPercent, totalCards: $totalCards, masteredCount: $masteredCount, masteredPercent: $masteredPercent, flawlessCount: $flawlessCount, flawlessPercent: $flawlessPercent, weakCardsCount: $weakCardsCount, currentStreak: $currentStreak, bestStreak: $bestStreak, activeDaysCount: $activeDaysCount, avgAnswersPerDay: $avgAnswersPerDay, weekActivity: $weekActivity, todayWeekdayIndex: $todayWeekdayIndex, groupsCount: $groupsCount, testsCount: $testsCount)';
 }
 
 
@@ -304,7 +310,7 @@ abstract mixin class _$ProfileSummaryEntityCopyWith<$Res> implements $ProfileSum
   factory _$ProfileSummaryEntityCopyWith(_ProfileSummaryEntity value, $Res Function(_ProfileSummaryEntity) _then) = __$ProfileSummaryEntityCopyWithImpl;
 @override @useResult
 $Res call({
- int answersTotal, int correctTotal, int accuracyPercent, int totalCards, int masteredCount, int masteredPercent, int flawlessCount, int flawlessPercent, int weakCardsCount, int currentStreak, int bestStreak, int activeDaysCount, double avgAnswersPerDay, List<bool> weekActivity, int groupsCount, int testsCount
+ int answersTotal, int correctTotal, int accuracyPercent, int totalCards, int masteredCount, int masteredPercent, int flawlessCount, int flawlessPercent, int weakCardsCount, int currentStreak, int bestStreak, int activeDaysCount, double avgAnswersPerDay, List<bool> weekActivity, int todayWeekdayIndex, int groupsCount, int testsCount
 });
 
 
@@ -321,7 +327,7 @@ class __$ProfileSummaryEntityCopyWithImpl<$Res>
 
 /// Create a copy of ProfileSummaryEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? answersTotal = null,Object? correctTotal = null,Object? accuracyPercent = null,Object? totalCards = null,Object? masteredCount = null,Object? masteredPercent = null,Object? flawlessCount = null,Object? flawlessPercent = null,Object? weakCardsCount = null,Object? currentStreak = null,Object? bestStreak = null,Object? activeDaysCount = null,Object? avgAnswersPerDay = null,Object? weekActivity = null,Object? groupsCount = null,Object? testsCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? answersTotal = null,Object? correctTotal = null,Object? accuracyPercent = null,Object? totalCards = null,Object? masteredCount = null,Object? masteredPercent = null,Object? flawlessCount = null,Object? flawlessPercent = null,Object? weakCardsCount = null,Object? currentStreak = null,Object? bestStreak = null,Object? activeDaysCount = null,Object? avgAnswersPerDay = null,Object? weekActivity = null,Object? todayWeekdayIndex = null,Object? groupsCount = null,Object? testsCount = null,}) {
   return _then(_ProfileSummaryEntity(
 answersTotal: null == answersTotal ? _self.answersTotal : answersTotal // ignore: cast_nullable_to_non_nullable
 as int,correctTotal: null == correctTotal ? _self.correctTotal : correctTotal // ignore: cast_nullable_to_non_nullable
@@ -337,7 +343,8 @@ as int,bestStreak: null == bestStreak ? _self.bestStreak : bestStreak // ignore:
 as int,activeDaysCount: null == activeDaysCount ? _self.activeDaysCount : activeDaysCount // ignore: cast_nullable_to_non_nullable
 as int,avgAnswersPerDay: null == avgAnswersPerDay ? _self.avgAnswersPerDay : avgAnswersPerDay // ignore: cast_nullable_to_non_nullable
 as double,weekActivity: null == weekActivity ? _self._weekActivity : weekActivity // ignore: cast_nullable_to_non_nullable
-as List<bool>,groupsCount: null == groupsCount ? _self.groupsCount : groupsCount // ignore: cast_nullable_to_non_nullable
+as List<bool>,todayWeekdayIndex: null == todayWeekdayIndex ? _self.todayWeekdayIndex : todayWeekdayIndex // ignore: cast_nullable_to_non_nullable
+as int,groupsCount: null == groupsCount ? _self.groupsCount : groupsCount // ignore: cast_nullable_to_non_nullable
 as int,testsCount: null == testsCount ? _self.testsCount : testsCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));

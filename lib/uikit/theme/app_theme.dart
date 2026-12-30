@@ -70,7 +70,7 @@ class AppTheme {
   }) {
     final cs = palette.colorScheme(brightness: brightness, accent: accent);
 
-    return _build(cs, palette.appColors(cs));
+    return _build(cs, palette.appColors(cs, accent: accent));
   }
 
   /// Статус-бар контрастный теме: тёмные иконки на светлой, светлые на

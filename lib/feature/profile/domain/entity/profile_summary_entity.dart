@@ -57,6 +57,10 @@ sealed class ProfileSummaryEntity with _$ProfileSummaryEntity {
     /// Активность по дням текущей недели: 7 значений Пн..Вс.
     required List<bool> weekActivity,
 
+    /// Индекс сегодняшнего дня в [weekActivity]: 0 — понедельник, 6 —
+    /// воскресенье. Дни правее ещё не наступили.
+    required int todayWeekdayIndex,
+
     /// Количество групп — для карточки-идентичности.
     required int groupsCount,
 

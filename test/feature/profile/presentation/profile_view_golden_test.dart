@@ -81,7 +81,8 @@ const _summary = ProfileSummaryEntity(
   bestStreak: 21,
   activeDaysCount: 34,
   avgAnswersPerDay: 8.2,
-  weekActivity: [true, true, true, true, true, false, false],
+  weekActivity: [true, true, false, true, true, false, false],
+  todayWeekdayIndex: 4,
   groupsCount: 3,
   testsCount: 19,
 );
@@ -101,6 +102,7 @@ const _emptySummary = ProfileSummaryEntity(
   activeDaysCount: 0,
   avgAnswersPerDay: 0,
   weekActivity: [false, false, false, false, false, false, false],
+  todayWeekdayIndex: 2,
   groupsCount: 0,
   testsCount: 0,
 );

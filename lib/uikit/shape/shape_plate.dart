@@ -7,7 +7,9 @@ import 'package:quizzerg/uikit/motion/app_motion.dart';
 enum ShapePlateKind {
   cookie4Sided(M3EShapeKind.cookie4Sided),
   pentagon(M3EShapeKind.pentagon),
-  cookie7Sided(M3EShapeKind.cookie7Sided);
+  cookie7Sided(M3EShapeKind.cookie7Sided),
+  softBurst(M3EShapeKind.softBurst),
+  circle(M3EShapeKind.circle);
 
   const ShapePlateKind(this._m3eKind);
 

@@ -194,6 +194,84 @@ void main() {
         );
       });
 
+      // Таблица: «сегодня» → активные даты → неделя Пн..Вс, индекс
+      // сегодняшнего дня, текущая серия.
+      final cases = <(String, DateTime, List<DateTime>, List<bool>, int, int)>[
+        (
+          'понедельник: неделя начинается сегодня, вчерашнее воскресенье — '
+              'прошлая неделя, но серию продолжает',
+          DateTime(2026, 6, 8, 9),
+          [DateTime(2026, 6, 6), DateTime(2026, 6, 7), DateTime(2026, 6, 8)],
+          [true, false, false, false, false, false, false],
+          0,
+          3,
+        ),
+        (
+          'воскресенье: неделя заканчивается сегодня',
+          DateTime(2026, 6, 7, 21),
+          [DateTime(2026, 6), DateTime(2026, 6, 7), DateTime(2026, 6, 8)],
+          [true, false, false, false, false, false, true],
+          6,
+          1,
+        ),
+        (
+          'первая минута понедельника: ответ в 23:59 воскресенья остался '
+              'в прошлой неделе',
+          DateTime(2026, 6, 8, 0, 0, 30),
+          [DateTime(2026, 6, 7, 23, 59)],
+          List.filled(7, false),
+          0,
+          1,
+        ),
+        (
+          'последняя минута воскресенья: ответ в 00:01 понедельника этой '
+              'недели засчитан',
+          DateTime(2026, 6, 7, 23, 59, 59),
+          [DateTime(2026, 6, 1, 0, 1)],
+          [true, false, false, false, false, false, false],
+          6,
+          0,
+        ),
+        (
+          'неделя через границу года',
+          DateTime(2027, 1, 1, 12),
+          [DateTime(2026, 12, 28), DateTime(2026, 12, 31), DateTime(2027)],
+          [true, false, false, true, true, false, false],
+          4,
+          2,
+        ),
+        (
+          'неделя перевода часов (последнее воскресенье марта в Европе)',
+          DateTime(2026, 3, 30, 0, 30),
+          [
+            DateTime(2026, 3, 27),
+            DateTime(2026, 3, 28),
+            DateTime(2026, 3, 29),
+            DateTime(2026, 3, 30),
+          ],
+          [true, false, false, false, false, false, false],
+          0,
+          4,
+        ),
+      ];
+
+      for (final (name, now, dates, week, todayIndex, streak) in cases) {
+        test(name, () {
+          final summary = ProfileStatsCalculator.calculate(
+            stats: const [],
+            activeDates: dates,
+            today: now,
+            groupsCount: 0,
+            testsCount: 0,
+          );
+
+          expect(summary.weekActivity, week);
+          expect(summary.todayWeekdayIndex, todayIndex);
+          expect(summary.currentStreak, streak);
+          expect(summary.bestStreak, greaterThanOrEqualTo(streak));
+        });
+      }
+
       test('avgAnswersPerDay = ответы / дни активности', () {
         final summary = ProfileStatsCalculator.calculate(
           stats: [

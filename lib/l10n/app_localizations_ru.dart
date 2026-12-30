@@ -549,7 +549,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileRingFlawless => 'Без ошибок';
 
   @override
-  String get profileStreakDaysSuffix => 'дней подряд';
+  String profileStreakDaysSuffix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'дней подряд',
+      many: 'дней подряд',
+      few: 'дня подряд',
+      one: 'день подряд',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStreakWeekSemantics(int count) {
+    return 'Дней с прохождением на этой неделе: $count из 7';
+  }
 
   @override
   String profileStreakBest(int count) {

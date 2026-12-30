@@ -19,6 +19,22 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen>
     implements IProfileViewModel {
+  /// Приложение могло пролежать в фоне через полночь: таймеры там стоят,
+  /// а «сегодня» и неделя стрика зависят от даты.
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(onResume: onRetryTap);
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
   @override
   StateStreamable<ProfileState> get profileState => context.read<ProfileBloc>();
 
