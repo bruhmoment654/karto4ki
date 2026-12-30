@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
 import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
@@ -10,7 +9,8 @@ import 'package:quizzerg/feature/groups_list/presentation/groups_list_screen.dar
 import 'package:quizzerg/feature/groups_list/presentation/widget/active_session_card.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/group_card.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/groups_list_skeleton.dart';
-import 'package:quizzerg/feature/groups_list/presentation/widget/reorder_drag_handle.dart';
+import 'package:quizzerg/feature/groups_list/presentation/widget/reorder_toggle_button.dart';
+import 'package:quizzerg/feature/groups_list/presentation/widget/reorderable_cards_sliver.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_reauth_banner.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_badge.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/active_session_bloc.dart';
@@ -21,7 +21,6 @@ import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
-import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/sliver_height.dart';
 
@@ -123,19 +122,13 @@ class _GroupsHeaderActions extends StatelessWidget {
               syncState: viewModel.syncState,
               onTap: viewModel.onSyncBadgeTap,
             ),
-            if (isReordering)
-              IconButton.filled(
-                key: const ValueKey('groups_reorder_done'),
-                onPressed: viewModel.onReorderDonePressed,
-                tooltip: context.l10n.commonReorderDone,
-                icon: const Icon(Icons.check_rounded),
-              )
-            else if (state.groupsOrEmpty.length > 1)
-              IconButton(
-                key: const ValueKey('groups_reorder'),
-                onPressed: viewModel.onReorderPressed,
-                tooltip: context.l10n.groupsListReorderButton,
-                icon: const Icon(Icons.swap_vert_rounded),
+            if (isReordering || state.groupsOrEmpty.length > 1)
+              ReorderToggleButton(
+                isReordering: isReordering,
+                reorderTooltip: context.l10n.groupsListReorderButton,
+                reorderIcon: Icons.swap_vert_rounded,
+                onReorderPressed: viewModel.onReorderPressed,
+                onDonePressed: viewModel.onReorderDonePressed,
               ),
           ],
         );
@@ -230,39 +223,22 @@ class _GroupsBody extends StatelessWidget {
             _ActiveSessionSliver(viewModel: viewModel, groups: groups),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              // Список один в обоих режимах: смена виджета пересоздала бы
-              // карточки и заново проиграла их появление. Вне режима ручек
-              // нет, поэтому перетаскивание не начинается.
-              sliver: SliverReorderableList(
-                itemCount: groups.length,
-                proxyDecorator: ReorderDragHandle.proxyDecorator,
-                onReorderStart: (_) => HapticFeedback.mediumImpact(),
-                onReorderItem: (oldIndex, newIndex) => viewModel.onGroupsReordered(
-                  ReorderDragHandle.movedIds(
-                    [for (final group in groups) group.id],
-                    oldIndex,
-                    newIndex,
-                  ),
-                ),
-                itemBuilder: (context, index) {
-                  final group = groups[index];
+              sliver: ReorderableCardsSliver(
+                ids: [for (final group in groups) group.id],
+                isReordering: isReordering,
+                spacing: 16,
+                onReordered: viewModel.onGroupsReordered,
+                itemBuilder: (context, slot) {
+                  final group = groups[slot.index];
 
-                  return Padding(
-                    key: ValueKey(group.id),
-                    padding: EdgeInsets.only(
-                      bottom: index == groups.length - 1 ? 0 : 16,
-                    ),
-                    child: StaggeredAppear(
-                      position: index,
-                      child: GroupCard(
-                        group: group,
-                        index: index,
-                        onTap: () => viewModel.onGroupTapped(group),
-                        onLongPress: () => viewModel.onGroupLongPressed(group),
-                        dragHandle:
-                            isReordering ? ReorderDragHandle(index: index) : null,
-                      ),
-                    ),
+                  return GroupCard(
+                    group: group,
+                    // Цвет берётся по позиции; пока порядок расставляют, он
+                    // остаётся тем, с каким карточка вошла в режим.
+                    index: slot.stableIndex,
+                    onTap: () => viewModel.onGroupTapped(group),
+                    onLongPress: () => viewModel.onGroupLongPressed(group),
+                    dragHandle: slot.dragHandle,
                   );
                 },
               ),

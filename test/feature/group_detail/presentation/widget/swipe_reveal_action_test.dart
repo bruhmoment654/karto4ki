@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
@@ -149,6 +151,52 @@ void main() {
 
     expect(find.byKey(SwipeRevealAction.actionKey), findsNothing);
     expect(tester.getTopLeft(card('a')).dx, 0);
+  });
+
+  testWidgets('кнопка растёт вместе со смещением, иконка не меняется', (
+    tester,
+  ) async {
+    await pumpList(tester);
+    final button = find.byKey(SwipeRevealAction.actionKey);
+    final icon = find.byIcon(Icons.delete_outline_rounded);
+    final iconRects = <Rect>{};
+
+    final gesture = await tester.startGesture(tester.getCenter(card('a')));
+    // Первые 20 пикселей уходят на распознавание смаха.
+    await gesture.moveBy(const Offset(-20, 0));
+    for (var offset = 4.0; offset <= _revealExtent; offset += 4) {
+      await gesture.moveBy(const Offset(-4, 0));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getTopLeft(card('a')).dx, closeTo(-offset, 0.001));
+      // Контейнер занимает открывшееся место без зазора у карточки.
+      expect(
+        tester.getSize(button).width,
+        closeTo(math.max(0, offset - 8), 0.001),
+      );
+      expect(tester.getTopRight(button).dx, 800);
+      if (icon.evaluate().isNotEmpty) {
+        final rect = tester.getRect(icon);
+        iconRects.add(
+          Rect.fromLTWH(
+            rect.left.roundToDouble(),
+            rect.top.roundToDouble(),
+            rect.width,
+            rect.height,
+          ),
+        );
+      }
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    iconRects.add(tester.getRect(icon));
+
+    // Иконка одна и та же на всех смещениях: размер и место не менялись.
+    expect(iconRects, hasLength(1));
+    expect(iconRects.single.size, const Size.square(24));
+    expect(iconRects.single.center.dx, 800 - 72 / 2);
+    expect(find.byType(Opacity), findsNothing);
   });
 
   group('с нажимаемой карточкой', () {

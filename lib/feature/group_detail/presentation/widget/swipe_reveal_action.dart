@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
 
@@ -171,20 +173,20 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
               children: [
                 // Кнопка строится, только пока карточка сдвинута: иначе она
                 // просвечивала бы под карточкой во время её появления.
+                // Её контейнер занимает ровно открывшееся место и растёт
+                // вместе со смещением карточки.
                 if (isRevealed)
                   Positioned(
                     top: 0,
                     right: 0,
                     bottom: 0,
-                    width: _actionWidth,
-                    child: Opacity(
-                      opacity: progress,
-                      child: _ActionButton(
-                        icon: widget.icon,
-                        label: widget.actionLabel,
-                        borderRadius: widget.borderRadius,
-                        onPressed: _onActionPressed,
-                      ),
+                    width: math.max(0, _extent * progress - _gap),
+                    child: _ActionButton(
+                      fullWidth: _actionWidth,
+                      icon: widget.icon,
+                      label: widget.actionLabel,
+                      borderRadius: widget.borderRadius,
+                      onPressed: _onActionPressed,
                     ),
                   ),
                 Transform.translate(
@@ -206,13 +208,20 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
   }
 }
 
+/// Кнопка действия: контейнер растягивается от нуля до [fullWidth], иконка
+/// в растяжении не участвует.
 class _ActionButton extends StatelessWidget {
+  static const _iconSize = 24.0;
+
+  /// Ширина полностью открытой кнопки.
+  final double fullWidth;
   final IconData icon;
   final String label;
   final BorderRadius borderRadius;
   final VoidCallback onPressed;
 
   const _ActionButton({
+    required this.fullWidth,
     required this.icon,
     required this.label,
     required this.borderRadius,
@@ -233,7 +242,30 @@ class _ActionButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
-          child: Icon(icon, color: colorScheme.onErrorContainer),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Иконка стоит там же, где в полностью открытой кнопке, и
+              // появляется целиком, когда контейнер до неё дорос: её не
+              // сжимает и не двигает растущая ширина.
+              final iconLeftInset = (fullWidth + _iconSize) / 2;
+              if (constraints.maxWidth < iconLeftInset) {
+                return const SizedBox.expand();
+              }
+
+              return OverflowBox(
+                alignment: Alignment.centerRight,
+                minWidth: fullWidth,
+                maxWidth: fullWidth,
+                child: Center(
+                  child: Icon(
+                    icon,
+                    size: _iconSize,
+                    color: colorScheme.onErrorContainer,
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

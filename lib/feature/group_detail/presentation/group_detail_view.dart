@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
 import 'package:quizzerg/feature/group_detail/domain/bloc/group_detail_bloc.dart';
@@ -8,7 +7,8 @@ import 'package:quizzerg/feature/group_detail/presentation/widget/group_summary_
 import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
 import 'package:quizzerg/feature/group_detail/presentation/widget/test_stats_card.dart';
 import 'package:quizzerg/feature/groups_list/domain/entity/test_group_entity.dart';
-import 'package:quizzerg/feature/groups_list/presentation/widget/reorder_drag_handle.dart';
+import 'package:quizzerg/feature/groups_list/presentation/widget/reorder_toggle_button.dart';
+import 'package:quizzerg/feature/groups_list/presentation/widget/reorderable_cards_sliver.dart';
 import 'package:quizzerg/feature/question_stats/presentation/study_progress_format.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
@@ -16,7 +16,6 @@ import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
-import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 
@@ -209,18 +208,13 @@ class _GroupDetailHeaderAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return StateStreamableBuilder<GroupDetailState>(
       bloc: viewModel.groupDetailState,
-      builder: (context, state) => state.isReorderingOrFalse
-          ? IconButton.filled(
-              key: const ValueKey('group_reorder_done'),
-              onPressed: viewModel.onReorderDonePressed,
-              tooltip: context.l10n.commonReorderDone,
-              icon: const Icon(Icons.check_rounded),
-            )
-          : IconButton(
-              onPressed: viewModel.onSettingsPressed,
-              tooltip: context.l10n.groupDetailSettingsButton,
-              icon: const Icon(Icons.tune_rounded),
-            ),
+      builder: (context, state) => ReorderToggleButton(
+        isReordering: state.isReorderingOrFalse,
+        reorderTooltip: context.l10n.groupDetailSettingsButton,
+        reorderIcon: Icons.tune_rounded,
+        onReorderPressed: viewModel.onSettingsPressed,
+        onDonePressed: viewModel.onReorderDonePressed,
+      ),
     );
   }
 }
@@ -256,39 +250,20 @@ class _TestListSliver extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      // Список один в обоих режимах: смена виджета пересоздала бы карточки
-      // и заново проиграла их появление. Вне режима ручек нет, поэтому
-      // перетаскивание не начинается.
-      sliver: SliverReorderableList(
-        itemCount: tests.length,
-        proxyDecorator: ReorderDragHandle.proxyDecorator,
-        onReorderStart: (_) => HapticFeedback.mediumImpact(),
-        onReorderItem: (oldIndex, newIndex) => viewModel.onTestsReordered(
-          ReorderDragHandle.movedIds(
-            [for (final test in tests) test.id],
-            oldIndex,
-            newIndex,
-          ),
-        ),
-        itemBuilder: (context, index) {
-          final test = tests[index];
+      sliver: ReorderableCardsSliver(
+        ids: [for (final test in tests) test.id],
+        isReordering: isReordering,
+        spacing: 10,
+        onReordered: viewModel.onTestsReordered,
+        itemBuilder: (context, slot) {
+          final test = tests[slot.index];
 
-          return Padding(
-            key: ValueKey(test.id),
-            padding: EdgeInsets.only(
-              bottom: index == tests.length - 1 ? 0 : 10,
-            ),
-            child: StaggeredAppear(
-              position: index,
-              child: _TestListItem(
-                test: test,
-                dragHandle:
-                    isReordering ? ReorderDragHandle(index: index) : null,
-                onTap: () => viewModel.onTestTapped(test),
-                onLongPress: () => viewModel.onTestLongPressed(test),
-                onRemovePressed: () => viewModel.onTestRemovePressed(test),
-              ),
-            ),
+          return _TestListItem(
+            test: test,
+            dragHandle: slot.dragHandle,
+            onTap: () => viewModel.onTestTapped(test),
+            onLongPress: () => viewModel.onTestLongPressed(test),
+            onRemovePressed: () => viewModel.onTestRemovePressed(test),
           );
         },
       ),
