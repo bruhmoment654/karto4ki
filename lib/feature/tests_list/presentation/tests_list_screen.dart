@@ -7,9 +7,10 @@ import 'package:quizzerg/feature/tests_list/domain/bloc/tests_list_bloc.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/feature/tests_list/presentation/tests_list_view.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 
 /// Tests list screen.
 ///
@@ -59,7 +60,8 @@ class _TestsListScreenState extends State<TestsListScreen>
       context: context,
       builder: (dialogContext) => AppDialog(
         title: Text(test.title),
-        content: ScalePressable(
+        content: ShapePressable(
+          borderRadius: BorderRadius.circular(AppDimens.radius8),
           onTap: () async {
             Navigator.of(dialogContext).pop();
             final result = await context.router.push(

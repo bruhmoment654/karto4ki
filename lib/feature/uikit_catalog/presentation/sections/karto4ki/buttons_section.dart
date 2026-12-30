@@ -4,7 +4,7 @@ import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/buttons/app_glow_button.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/snackbars/snack_controller.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 
@@ -44,8 +44,8 @@ class ButtonsSection extends StatelessWidget {
           ),
         ),
         const CatalogItem(
-          title: 'ScalePressable',
-          description: 'Сжимается при нажатии',
+          title: 'ShapePressable',
+          description: 'Ripple по форме и уменьшение радиуса при зажатии',
           child: _PressableDemo(),
         ),
       ],
@@ -124,15 +124,17 @@ class _PressableDemoState extends State<_PressableDemo> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return ScalePressable(
+    return ShapePressable.builder(
       onTap: () => setState(() => _taps++),
       onLongPress: () => setState(() => _taps = 0),
-      child: Container(
+      borderRadius: BorderRadius.circular(AppDimens.radius20),
+      stateLayerColor: theme.colorScheme.onPrimaryContainer,
+      builder: (context, borderRadius) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: theme.colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(AppDimens.radius20),
+          borderRadius: borderRadius,
         ),
         child: Text(
           'Нажатий: $_taps · лонг-тап сбрасывает',

@@ -9,11 +9,12 @@ import 'package:quizzerg/feature/groups_list/domain/entity/test_group_entity.dar
 import 'package:quizzerg/feature/question_stats/presentation/study_progress_format.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 
@@ -254,10 +255,15 @@ class _TestListItem extends StatelessWidget {
         color: colorScheme.onSurface,
       ),
       onDismissed: (_) => onDismissed(),
-      child: ScalePressable(
+      child: ShapePressable.builder(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: TestStatsCard(test: test, onAddCardsPressed: onTap),
+        borderRadius: BorderRadius.circular(AppDimens.radius16),
+        builder: (context, borderRadius) => TestStatsCard(
+          test: test,
+          onAddCardsPressed: onTap,
+          borderRadius: borderRadius,
+        ),
       ),
     );
   }

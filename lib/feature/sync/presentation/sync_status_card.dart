@@ -6,11 +6,12 @@ import 'package:quizzerg/feature/sync/domain/bloc/sync_bloc.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_status_visual.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_glyph.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/motion/app_animated_size.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
@@ -105,9 +106,11 @@ class SyncStatusCardView extends StatelessWidget {
     return Semantics(
       label: visual.title,
       button: true,
-      child: ScalePressable(
+      child: ShapePressable.builder(
         onTap: onCardTap,
-        child: ContentCard(
+        borderRadius: BorderRadius.circular(AppDimens.radius28),
+        builder: (context, borderRadius) => ContentCard(
+          borderRadius: borderRadius,
           padding: const EdgeInsets.all(16),
           type: ContentCardType.large,
           // Смена состояния: подписи и содержимое кнопки сменяются

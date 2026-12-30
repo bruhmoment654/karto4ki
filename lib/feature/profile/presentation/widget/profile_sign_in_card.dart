@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 
@@ -22,9 +23,12 @@ class ProfileSignInCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
 
-    return ScalePressable(
+    return ShapePressable.builder(
       onTap: onTap,
-      child: ContentCard(
+      borderRadius: BorderRadius.circular(AppDimens.radius28),
+      stateLayerColor: colorScheme.onPrimaryContainer,
+      builder: (context, borderRadius) => ContentCard(
+        borderRadius: borderRadius,
         type: ContentCardType.large,
         padding: const EdgeInsets.all(18),
         backgroundColor: colorScheme.primaryContainer,

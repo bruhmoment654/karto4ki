@@ -14,6 +14,13 @@ class AppMotion {
   /// Пружина с лёгким overshoot — для «выскакивающих» элементов (FAB и т.п.).
   static const spring = Cubic(0.05, 0.7, 0.1, 1);
 
+  /// Пружина M3 Expressive «fast spatial» — морфинг формы при нажатии.
+  static final shapeSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 1400,
+    ratio: 0.9,
+  );
+
   static const fast = Duration(milliseconds: 220);
   static const medium = Duration(milliseconds: 440);
   static const fill = Duration(milliseconds: 900);

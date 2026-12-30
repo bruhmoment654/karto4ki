@@ -8,7 +8,7 @@ import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/chip/app_stat_chip.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/app_accuracy_ring.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
@@ -42,13 +42,15 @@ class GroupCard extends StatelessWidget {
     final ink = AppColors.of(context).inkOn(foreground);
     final progress = group.progress;
 
-    return ScalePressable(
+    return ShapePressable.builder(
       onTap: onTap,
-      child: GestureDetector(
+      borderRadius: BorderRadius.circular(AppDimens.radius28),
+      stateLayerColor: foreground,
+      builder: (context, borderRadius) => GestureDetector(
         onLongPress: onLongPress,
         child: ContentCard(
           backgroundColor: background,
-          borderRadius: BorderRadius.circular(AppDimens.radius28),
+          borderRadius: borderRadius,
           padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
           child: Row(
             children: [

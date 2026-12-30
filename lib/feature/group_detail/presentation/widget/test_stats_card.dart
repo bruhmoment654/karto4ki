@@ -18,9 +18,13 @@ class TestStatsCard extends StatelessWidget {
   final TestEntity test;
   final VoidCallback onAddCardsPressed;
 
+  /// По умолчанию r16; нажимаемая обёртка передаёт сюда анимируемый радиус.
+  final BorderRadius? borderRadius;
+
   const TestStatsCard({
     required this.test,
     required this.onAddCardsPressed,
+    this.borderRadius,
     super.key,
   });
 
@@ -39,7 +43,8 @@ class TestStatsCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppDimens.radius16),
+        borderRadius:
+            borderRadius ?? BorderRadius.circular(AppDimens.radius16),
       ),
       child: Row(
         children: [

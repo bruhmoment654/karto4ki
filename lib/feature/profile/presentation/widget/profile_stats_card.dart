@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:quizzerg/feature/profile/domain/entity/profile_summary_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/motion/count_up_text.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/animated_circular_progress.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -36,9 +37,11 @@ class ProfileStatsCard extends StatelessWidget {
     final colors = AppColors.of(context);
     final l10n = context.l10n;
 
-    return ScalePressable(
+    return ShapePressable.builder(
       onTap: onTap,
-      child: ContentCard(
+      borderRadius: BorderRadius.circular(AppDimens.radius28),
+      builder: (context, borderRadius) => ContentCard(
+        borderRadius: borderRadius,
         type: ContentCardType.large,
         padding: const EdgeInsets.all(20),
         child: Column(

@@ -4,7 +4,7 @@ import 'package:quizzerg/feature/test_execution/domain/entity/active_test_sessio
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
@@ -36,11 +36,12 @@ class ActiveSessionCard extends StatelessWidget {
     final current = session.session.currentIndex.clamp(0, total);
     final groupTitle = this.groupTitle;
 
-    return ScalePressable(
+    return ShapePressable.builder(
       onTap: onResume,
-      child: ContentCard(
+      borderRadius: BorderRadius.circular(AppDimens.radius28),
+      builder: (context, borderRadius) => ContentCard(
         backgroundColor: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppDimens.radius28),
+        borderRadius: borderRadius,
         padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:quizzerg/uikit/pressable/scale_pressable.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 class AppDropdown extends StatefulWidget {
@@ -32,8 +33,9 @@ class _AppDropdownState extends State<AppDropdown> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScalePressable(
+        ShapePressable(
           onTap: () => setState(() => _isExpanded = !_isExpanded),
+          borderRadius: BorderRadius.circular(AppDimens.radius12),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: SizedBox(
