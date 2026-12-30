@@ -88,6 +88,10 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
   static const _gap = 8.0;
   static const _extent = _actionWidth + _gap;
 
+  /// Доля ширины кнопки, на которую иконка отстоит от своего места, пока
+  /// кнопка закрыта: задаёт, насколько иконка медленнее края контейнера.
+  static const _parallaxFactor = 0.3;
+
   /// Скорость смаха, после которой карточка доезжает в сторону жеста,
   /// даже если не пройдена половина пути.
   static const _flingVelocity = 300.0;
@@ -183,6 +187,12 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
                     width: math.max(0, _extent * progress - _gap),
                     child: _ActionButton(
                       isActive: progress >= 1,
+                      // Иконка едет к центру кнопки вслед за краем
+                      // контейнера, но медленнее него. Привязана к пальцу,
+                      // своей анимации у неё нет.
+                      parallaxOffset: AppMotion.reduced(context)
+                          ? 0
+                          : (1 - progress) * _actionWidth * _parallaxFactor,
                       fullWidth: _actionWidth,
                       icon: widget.icon,
                       label: widget.actionLabel,
@@ -210,8 +220,8 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
 }
 
 /// Кнопка действия: контейнер растягивается от нуля до [fullWidth] и
-/// обрезает неподвижную иконку — открыта половина контейнера, видна половина
-/// иконки.
+/// обрезает иконку своей формой; иконка в растяжении не участвует и лишь
+/// сдвигается на [parallaxOffset].
 class _ActionButton extends StatelessWidget {
   static const _iconSize = 24.0;
 
@@ -225,8 +235,13 @@ class _ActionButton extends StatelessWidget {
   /// Нажимается только полностью открытая кнопка.
   final bool isActive;
 
+  /// Сдвиг иконки от её конечного места к краю, от которого растёт
+  /// контейнер.
+  final double parallaxOffset;
+
   const _ActionButton({
     required this.isActive,
+    required this.parallaxOffset,
     required this.fullWidth,
     required this.icon,
     required this.label,
@@ -249,18 +264,20 @@ class _ActionButton extends StatelessWidget {
         child: InkWell(
           onTap: isActive ? onPressed : null,
           // Содержимое свёрстано в полную ширину кнопки и прижато к правому
-          // краю, от которого контейнер растёт. Иконка всегда стоит на своём
-          // месте — контейнер просто обрезает её своей формой, пока до неё
-          // не дорос.
+          // краю, от которого контейнер растёт. Иконка есть всегда —
+          // контейнер обрезает её своей формой, пока до неё не дорос.
           child: OverflowBox(
             alignment: Alignment.centerRight,
             minWidth: fullWidth,
             maxWidth: fullWidth,
             child: Center(
-              child: Icon(
-                icon,
-                size: _iconSize,
-                color: colorScheme.onErrorContainer,
+              child: Transform.translate(
+                offset: Offset(parallaxOffset, 0),
+                child: Icon(
+                  icon,
+                  size: _iconSize,
+                  color: colorScheme.onErrorContainer,
+                ),
               ),
             ),
           ),

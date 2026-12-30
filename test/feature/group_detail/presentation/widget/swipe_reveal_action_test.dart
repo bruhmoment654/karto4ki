@@ -6,13 +6,26 @@ import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 /// Ширина кнопки вместе с зазором: дальше карточка не сдвигается.
 const _revealExtent = 80.0;
 
+/// Доля ширины кнопки, на которую иконка отстаёт, пока кнопка закрыта.
+const _parallaxFactor = 0.3;
+
 void main() {
   late List<String> removed;
   late List<String> tapped;
 
-  Future<void> pumpList(WidgetTester tester, {bool enabled = true}) {
+  Future<void> pumpList(
+    WidgetTester tester, {
+    bool enabled = true,
+    bool disableAnimations = false,
+  }) {
     return tester.pumpWidget(
       MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: disableAnimations),
+          child: child!,
+        ),
         home: Scaffold(
           body: SwipeRevealScope(
             child: ListView(
@@ -151,7 +164,9 @@ void main() {
     expect(tester.getTopLeft(card('a')).dx, 0);
   });
 
-  testWidgets('контейнер кнопки обрезает неподвижную иконку', (tester) async {
+  testWidgets('контейнер кнопки обрезает иконку, иконка едет с параллаксом', (
+    tester,
+  ) async {
     await pumpList(tester);
     final button = find.byKey(SwipeRevealAction.actionKey);
     final icon = find.byIcon(Icons.delete_outline_rounded);
@@ -182,18 +197,63 @@ void main() {
     await tester.pumpAndSettle();
     iconRects.add(tester.getRect(icon));
 
-    // Иконка неподвижна: то же место и размер, что в открытой кнопке.
-    for (final rect in iconRects) {
+    // Иконка не сжимается и едет к центру кнопки медленнее края контейнера:
+    // отстаёт от своего места на долю оставшегося пути.
+    const restCenter = 800 - 72 / 2;
+    final progresses = [for (final width in widths) (width + 8) / 80, 1.0];
+    for (final (index, rect) in iconRects.indexed) {
       expect(rect.size, const Size.square(24));
-      expect(rect.center.dx, closeTo(800 - 72 / 2, 0.001));
+      expect(
+        rect.center.dx,
+        closeTo(
+          restCenter + (1 - progresses[index]) * 72 * _parallaxFactor,
+          0.001,
+        ),
+      );
       expect(rect.center.dy, closeTo(iconRects.last.center.dy, 0.001));
     }
+    expect(iconRects.last.center.dx, closeTo(restCenter, 0.001));
     // Обрезает её форма контейнера, а не прозрачность или масштаб.
     expect(tester.widget<Material>(button).clipBehavior, Clip.antiAlias);
     expect(
       find.descendant(of: button, matching: find.byType(Opacity)),
       findsNothing,
     );
+  });
+
+  testWidgets('на половине пути иконка сдвинута на половину параллакса', (
+    tester,
+  ) async {
+    await pumpList(tester);
+    final icon = find.byIcon(Icons.delete_outline_rounded);
+
+    final gesture = await tester.startGesture(tester.getCenter(card('a')));
+    await gesture.moveBy(const Offset(-20, 0));
+    await gesture.moveBy(const Offset(-_revealExtent / 2, 0));
+    await tester.pump();
+    final halfway = tester.getCenter(icon).dx;
+    await gesture.up();
+    await tester.pumpAndSettle();
+    final rest = tester.getCenter(icon).dx;
+
+    expect(rest, closeTo(800 - 72 / 2, 0.001));
+    expect(halfway - rest, closeTo(0.5 * 72 * _parallaxFactor, 0.001));
+  });
+
+  testWidgets('при отключённых анимациях иконка стоит на месте', (
+    tester,
+  ) async {
+    await pumpList(tester, disableAnimations: true);
+    final icon = find.byIcon(Icons.delete_outline_rounded);
+
+    final gesture = await tester.startGesture(tester.getCenter(card('a')));
+    await gesture.moveBy(const Offset(-20, 0));
+    await gesture.moveBy(const Offset(-_revealExtent / 2, 0));
+    await tester.pump();
+
+    expect(tester.getCenter(icon).dx, closeTo(800 - 72 / 2, 0.001));
+    await gesture.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('кнопка нажимается только полностью открытой', (tester) async {
