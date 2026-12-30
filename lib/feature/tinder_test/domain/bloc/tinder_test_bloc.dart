@@ -111,6 +111,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
             mainCards: cards,
             mixupMin: _mixupMin,
             mixupMax: _mixupMax,
+            groupId: _groupId,
           );
           cards = [...cards, ...mixupCards];
         }

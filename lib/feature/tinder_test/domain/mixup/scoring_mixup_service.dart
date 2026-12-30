@@ -26,10 +26,12 @@ class ScoringMixupService implements IQuestionMixupService {
     required List<CardEntity> mainCards,
     required int mixupMin,
     required int mixupMax,
+    String? groupId,
   }) async {
     final result = await _candidateLoader.loadCandidates(
       testId: testId,
       mainCards: mainCards,
+      groupId: groupId,
     );
 
     if (result.cards.isEmpty) return [];

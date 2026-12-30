@@ -40,16 +40,25 @@ class MixupCandidateLoader {
         _questionStatsRepository = questionStatsRepository,
         _questionStatsDatabase = questionStatsDatabase;
 
+  /// Кандидаты на подмешивание к тесту [testId].
+  ///
+  /// [groupId] — группа, из которой запущен тест: кандидаты берутся только
+  /// из её тестов. Без группы (`null`) и когда теста в ней уже нет, кандидаты
+  /// берутся из всех групп теста.
   Future<MixupCandidates> loadCandidates({
     required String testId,
     required List<CardEntity> mainCards,
+    String? groupId,
   }) async {
     final activeDates = (await _questionStatsDatabase.getActiveDates()).toSet();
 
-    final groupIds = await _groupsDatabase.getGroupIdsByTestId(testId);
-    if (groupIds.isEmpty) {
+    final testGroupIds = await _groupsDatabase.getGroupIdsByTestId(testId);
+    if (testGroupIds.isEmpty) {
       return const MixupCandidates.empty();
     }
+    final groupIds = groupId != null && testGroupIds.contains(groupId)
+        ? [groupId]
+        : testGroupIds;
 
     final otherTestIds = <String>{};
     for (final groupId in groupIds) {
