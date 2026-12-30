@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:quizzerg/network/api/auth_token_provider.dart';
 import 'package:quizzerg/network/api/interceptor/auth_interceptor.dart';
 import 'package:quizzerg/network/api/interceptor/refresh_interceptor.dart';
+import 'package:quizzerg/network/error/api_exception.dart';
 
 import 'scripted_adapter.dart';
 
@@ -12,6 +13,9 @@ class _FakeTokenProvider implements IAuthTokenProvider {
   bool refreshSucceeds;
   int refreshCalls = 0;
   int sessionExpiredCalls = 0;
+
+  /// Временный сбой refresh: провайдер бросает его, а не возвращает `false`.
+  ApiException? refreshError;
 
   /// Задержка внутри refresh — нужна, чтобы поймать гонку двух 401.
   static const refreshDelay = Duration(milliseconds: 20);
@@ -25,6 +29,8 @@ class _FakeTokenProvider implements IAuthTokenProvider {
   Future<bool> refreshTokens() async {
     refreshCalls++;
     await Future<void>.delayed(refreshDelay);
+    final error = refreshError;
+    if (error != null) throw error;
     if (refreshSucceeds) token = 'fresh';
 
     return refreshSucceeds;
@@ -97,6 +103,31 @@ void main() {
         throwsA(isA<DioException>()),
       );
       expect(provider.sessionExpiredCalls, 1);
+      expect(adapter.requests.length, 1);
+    });
+
+    test('временный сбой refresh — сессия цела, наружу уходит его ошибка',
+        () async {
+      // Регресс: раньше всё, кроме NetworkUnavailable, звало onSessionExpired,
+      // и рестарт сервера или 429 во время refresh разлогинивал пользователя.
+      final provider = _FakeTokenProvider()
+        ..refreshError = const ApiServerError(statusCode: 503);
+      final adapter = ScriptedAdapter([
+        const ScriptedResponse(401, {'code': 'auth.invalid_token'}),
+      ]);
+
+      await expectLater(
+        _dio(adapter, provider).get<Object?>('/me'),
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.error,
+            'error',
+            isA<ApiServerError>(),
+          ),
+        ),
+      );
+      expect(provider.sessionExpiredCalls, 0);
+      expect(provider.token, 'stale');
       expect(adapter.requests.length, 1);
     });
 

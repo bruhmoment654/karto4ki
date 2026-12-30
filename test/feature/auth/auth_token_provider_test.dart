@@ -83,6 +83,19 @@ void main() {
       expect(storage.pair, isNotNull);
     });
 
+    test('5xx и 429 не терминальны и уходят наружу', () async {
+      // `false` здесь означает разлогин, так что сбой сервера — исключение.
+      for (final error in const <ApiException>[
+        ApiServerError(statusCode: 503),
+        RateLimited(statusCode: 429),
+      ]) {
+        api.refreshError = error;
+
+        await expectLater(provider.refreshTokens(), throwsA(error));
+        expect(storage.pair?.refreshToken, 'old-refresh');
+      }
+    });
+
     test('без refresh-токена обновлять нечего', () async {
       await storage.clear();
 

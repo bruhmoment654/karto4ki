@@ -1,5 +1,6 @@
 import 'package:quizzerg/core/logger/error_logger.dart';
 import 'package:quizzerg/feature/auth/data/dto/auth_dto.dart';
+import 'package:quizzerg/feature/auth/domain/entity/auth_status.dart';
 import 'package:quizzerg/feature/auth/domain/entity/auth_token_pair.dart';
 import 'package:quizzerg/feature/auth/domain/repository/i_auth_api_repository.dart';
 import 'package:quizzerg/feature/auth/domain/repository/i_auth_status_repository.dart';
@@ -45,18 +46,25 @@ class AuthTokenProvider implements IAuthTokenProvider {
   /// Второй важен отдельно: по общему правилу проекта 409 значит
   /// «конфликт, разберись и повтори», а здесь это разлогин.
   ///
-  /// Сетевая ошибка терминальной не считается и уходит наружу: сессия
-  /// в порядке, просто сейчас нет связи.
+  /// Всё остальное — сеть, 5xx, 429 — терминальным не считается и уходит
+  /// наружу исключением: сессия в порядке, просто сейчас не получилось.
+  /// `false` здесь означает разлогин, поэтому возвращать его «на всякий
+  /// случай» нельзя.
   @override
   Future<bool> refreshTokens() async {
     final refresh = (await _authStatus.tokens())?.refreshToken;
     if (refresh == null) return false;
 
     final api = _api;
-    if (api == null) return false;
+    if (api == null) throw StateError('AuthTokenProvider: attach() не вызван');
 
     try {
-      await _save(await api.refresh(refresh));
+      final pair = await api.refresh(refresh);
+      // Пока шёл запрос, пользователь вышел из аккаунта. Сохранить пару —
+      // значит молча вернуть его в сессию, из которой он только что вышел.
+      if (_authStatus.status == AuthStatus.unauthorized) return false;
+
+      await _save(pair);
 
       return true;
     } on AuthInvalidToken catch (error, stackTrace) {
