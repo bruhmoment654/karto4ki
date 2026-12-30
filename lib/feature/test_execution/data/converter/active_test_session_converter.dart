@@ -6,6 +6,7 @@ import 'package:quizzerg/feature/test_execution/data/dto/launch_params_dto.dart'
 import 'package:quizzerg/feature/test_execution/domain/entity/active_session_launch_params.dart';
 import 'package:quizzerg/feature/test_execution/domain/entity/active_test_session.dart';
 import 'package:quizzerg/feature/tinder_test/domain/entity/card_result.dart';
+import 'package:quizzerg/feature/tinder_test/domain/entity/card_sides.dart';
 import 'package:quizzerg/feature/tinder_test/domain/entity/test_session.dart';
 
 /// Конвертер DTO ↔ Entity для активной сессии теста.
@@ -15,7 +16,19 @@ import 'package:quizzerg/feature/tinder_test/domain/entity/test_session.dart';
 /// и (в будущем) SP-имплементацией.
 abstract final class ActiveTestSessionConverter {
   static ActiveTestSession fromDto(ActiveTestSessionDto dto) {
-    final cards = dto.cards.map(_cardFromDto).toList();
+    final answerIndex = dto.launchParams.answerIndex;
+    final swappedCardIds = dto.swappedCardIds;
+    // Старая версия при инверсии сохраняла карточки уже перевёрнутыми.
+    // Возвращаем оригинал, иначе ответы уйдут в статистику под чужим ключом.
+    final isLegacySwapped =
+        swappedCardIds == null && dto.launchParams.swapSides;
+    final cards = [
+      for (final card in dto.cards.map(_cardFromDto))
+        if (isLegacySwapped)
+          CardSides.restore(card, answerIndex: answerIndex)
+        else
+          card,
+    ];
     final results = dto.results.map(_resultFromDto).toList();
     final session = TestSession(
       testId: dto.testId,
@@ -23,6 +36,10 @@ abstract final class ActiveTestSessionConverter {
       currentIndex: dto.currentIndex,
       results: results,
       startedAt: dto.startedAt,
+      swappedCardIds: isLegacySwapped
+          ? {for (final card in cards) card.id}
+          : {...?swappedCardIds},
+      answerIndex: answerIndex,
     );
     return ActiveTestSession(
       session: session,
@@ -42,6 +59,7 @@ abstract final class ActiveTestSessionConverter {
       cards: entity.session.cards.map(_cardToDto).toList(),
       results: entity.session.results.map(_resultToDto).toList(),
       launchParams: _paramsToDto(entity.params),
+      swappedCardIds: entity.session.swappedCardIds.toList(),
     );
   }
 
@@ -86,6 +104,7 @@ abstract final class ActiveTestSessionConverter {
         mixupMax: dto.mixupMax,
         algorithm: dto.algorithm,
         groupId: dto.groupId,
+        chaosSides: dto.chaosSides,
       );
 
   static LaunchParamsDto _paramsToDto(ActiveSessionLaunchParams entity) =>
@@ -97,5 +116,6 @@ abstract final class ActiveTestSessionConverter {
         mixupMax: entity.mixupMax,
         algorithm: entity.algorithm,
         groupId: entity.groupId,
+        chaosSides: entity.chaosSides,
       );
 }

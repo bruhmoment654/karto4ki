@@ -18,6 +18,10 @@ class LaunchParamsDto {
   /// поля, и у тестов, запущенных не из группы.
   final String? groupId;
 
+  /// «Хаос»: сторона выбирается случайно на каждый вопрос. Нет у сессий,
+  /// сохранённых до появления поля.
+  final bool chaosSides;
+
   const LaunchParamsDto({
     required this.swapSides,
     required this.answerIndex,
@@ -26,6 +30,7 @@ class LaunchParamsDto {
     required this.mixupMax,
     required this.algorithm,
     this.groupId,
+    this.chaosSides = false,
   });
 
   factory LaunchParamsDto.fromJson(Map<String, dynamic> json) =>

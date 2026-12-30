@@ -49,7 +49,7 @@ class _TestDetailScreenState extends State<TestDetailScreen>
     implements ITestDetailViewModel {
   /// Как показывать карточку в прохождении. Ни на что на этом экране не
   /// влияет — уходит параметром в маршрут теста.
-  bool _swapSides = false;
+  TestSidesMode _sidesMode = TestSidesMode.direct;
   int _answerIndex = 0;
 
   /// Импорт по [TestDetailScreen.openImport] открывается один раз.
@@ -319,8 +319,9 @@ class _TestDetailScreenState extends State<TestDetailScreen>
         context.router.push(
           TinderTestRoute(
             testId: testId,
-            swapSides: _swapSides,
+            swapSides: _sidesMode == TestSidesMode.swapped,
             answerIndex: _answerIndex,
+            chaosSides: _sidesMode == TestSidesMode.chaos,
             mixup: widget.mixup,
             mixupMin: widget.mixupMin,
             mixupMax: widget.mixupMax,
@@ -342,14 +343,14 @@ class _TestDetailScreenState extends State<TestDetailScreen>
     showDialog<TestSettingsResult>(
       context: context,
       builder: (_) => TestSettingsDialog(
-        swapSides: _swapSides,
+        sidesMode: _sidesMode,
         answerIndex: _answerIndex,
         maxAnswerVariants: maxVariants,
       ),
     ).then((result) {
       if (result == null) return;
       // Экран этих значений не показывает, перерисовка не нужна.
-      _swapSides = result.swapSides;
+      _sidesMode = result.sidesMode;
       _answerIndex = result.answerIndex;
     });
   }

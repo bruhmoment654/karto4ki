@@ -19,6 +19,7 @@ LaunchParamsDto _$LaunchParamsDtoFromJson(Map<String, dynamic> json) =>
           (v) => $enumDecode(_$MixupAlgorithmEnumMap, v),
         ),
         groupId: $checkedConvert('groupId', (v) => v as String?),
+        chaosSides: $checkedConvert('chaosSides', (v) => v as bool? ?? false),
       );
       return val;
     });
@@ -32,6 +33,7 @@ Map<String, dynamic> _$LaunchParamsDtoToJson(LaunchParamsDto instance) =>
       'mixupMax': instance.mixupMax,
       'algorithm': _$MixupAlgorithmEnumMap[instance.algorithm]!,
       'groupId': instance.groupId,
+      'chaosSides': instance.chaosSides,
     };
 
 const _$MixupAlgorithmEnumMap = {

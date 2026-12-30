@@ -25,7 +25,9 @@ abstract final class AttemptSummaryBuilder {
       final previous = previousAnswers[questionKeyOf(card)] ?? const [];
       questions.add(
         QuestionResult(
-          card: card,
+          // Показываем той стороной, которой вопрос был задан; история
+          // и тренд — по оригиналу.
+          card: session.shown(card),
           isCorrect: result.isCorrect,
           history: [
             ..._takeLast(previous, AttemptSummary.historyLength - 1),

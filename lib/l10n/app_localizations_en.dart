@@ -304,10 +304,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testSettingsTitle => 'Test settings';
 
   @override
-  String get testSettingsSwapSides => 'Invert sides';
+  String get testSettingsSides => 'Question side';
+
+  @override
+  String get testSettingsSidesDirect => 'Original';
+
+  @override
+  String get testSettingsSidesSwapped => 'Inverted';
+
+  @override
+  String get testSettingsSidesChaos => 'Chaos';
+
+  @override
+  String get testSettingsSidesDirectSubtitle =>
+      'Question and answer as on the card';
 
   @override
   String get testSettingsSwapSidesSubtitle => 'Swap question and answer';
+
+  @override
+  String get testSettingsSidesChaosSubtitle =>
+      'The side is picked at random for every question';
 
   @override
   String get testSettingsAnswerVariant => 'Answer variant';

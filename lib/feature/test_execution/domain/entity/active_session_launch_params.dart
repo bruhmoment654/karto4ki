@@ -20,5 +20,8 @@ sealed class ActiveSessionLaunchParams with _$ActiveSessionLaunchParams {
 
     /// Группа, из которой запущен тест; `null` — запущен не из группы.
     String? groupId,
+
+    /// «Хаос»: сторона выбирается случайно на каждый вопрос.
+    @Default(false) bool chaosSides,
   }) = _ActiveSessionLaunchParams;
 }

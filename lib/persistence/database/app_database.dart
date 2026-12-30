@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'package:quizzerg/feature/groups_list/data/database/groups_database.dart';
 import 'package:quizzerg/feature/question_stats/data/database/question_stats_database.dart';
+import 'package:quizzerg/feature/question_stats/data/service/inverted_stats_merger.dart';
 import 'package:quizzerg/feature/sync/data/database/sync_database.dart';
 import 'package:quizzerg/feature/test_detail/data/database/cards_database.dart';
 import 'package:quizzerg/feature/test_execution/data/database/active_sessions_database.dart';
@@ -40,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration {
@@ -103,6 +104,9 @@ class AppDatabase extends _$AppDatabase {
         if (from < 11) {
           await _createTestAttemptTables(m);
         }
+        if (from < 12) {
+          await _mergeInvertedStats(m);
+        }
       },
     );
   }
@@ -138,6 +142,23 @@ class AppDatabase extends _$AppDatabase {
       'ALTER TABLE question_stats '
       "ADD COLUMN sync_state TEXT NOT NULL DEFAULT 'pending'",
     );
+  }
+
+  /// Схема 11 → 12: статистика перевёрнутых вопросов вливается в оригиналы.
+  ///
+  /// Инвертированные прохождения писали вопрос под ключом перевёрнутой
+  /// карточки — в статистике он жил второй строкой. Таблица
+  /// `question_stats_alias_merges` помнит, сколько уже влито, поэтому шаг
+  /// можно повторять. На пути с ранних схем таблицу уже создал `createAll`
+  /// из миграции 8 → 9.
+  Future<void> _mergeInvertedStats(Migrator migrator) async {
+    final exists = await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(questionStatsAliasMerges.actualTableName)],
+    ).getSingleOrNull();
+    if (exists == null) await migrator.createTable(questionStatsAliasMerges);
+
+    await InvertedStatsMerger(this).mergeAll();
   }
 
   /// Схема 10 → 11: история прохождений тестов.

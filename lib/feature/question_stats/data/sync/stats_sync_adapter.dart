@@ -1,5 +1,6 @@
 import 'package:quizzerg/feature/question_stats/data/database/question_stats_database.dart';
 import 'package:quizzerg/feature/question_stats/data/dto/question_stats_dto.dart';
+import 'package:quizzerg/feature/question_stats/data/service/inverted_stats_merger.dart';
 import 'package:quizzerg/feature/question_stats/domain/util/stats_remote_id.dart';
 import 'package:quizzerg/feature/sync/domain/entity/sync_entity_type.dart';
 import 'package:quizzerg/feature/sync/domain/entity/sync_state.dart';
@@ -16,6 +17,7 @@ import 'package:quizzerg/persistence/database/app_database.dart';
 /// событий за неё не существует, есть только агрегат.
 class StatsSyncAdapter implements SyncEntityAdapter {
   final QuestionStatsDatabase _questionStatsDatabase;
+  final InvertedStatsMerger _invertedStatsMerger;
 
   /// `id` → `questionKey` для строк, отданных последним [collectDirty].
   ///
@@ -26,13 +28,22 @@ class StatsSyncAdapter implements SyncEntityAdapter {
 
   StatsSyncAdapter({
     required QuestionStatsDatabase questionStatsDatabase,
-  }) : _questionStatsDatabase = questionStatsDatabase;
+  })  : _questionStatsDatabase = questionStatsDatabase,
+        _invertedStatsMerger = InvertedStatsMerger(
+          questionStatsDatabase.attachedDatabase,
+        );
 
   @override
   SyncEntityType get entity => SyncEntityType.stats;
 
   @override
   Future<List<SyncDirtyChange>> collectDirty({required int limit}) async {
+    // Push идёт после pull, а pull мог привезти строку-дубль перевёрнутого
+    // вопроса: сервер их хранит, и вторая версия приложения на другом
+    // устройстве их ещё пишет. Сливаем до сбора, чтобы наверх уехал уже
+    // оригинал, а дубль не вернулся в статистику.
+    await _invertedStatsMerger.mergeAll();
+
     final rows = await _questionStatsDatabase.getPendingStats(limit: limit);
 
     _pushedKeys

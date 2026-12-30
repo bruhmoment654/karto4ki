@@ -407,6 +407,7 @@ class TinderTestRoute extends PageRouteInfo<TinderTestRouteArgs> {
     int mixupMax = 5,
     bool resume = false,
     String? groupId,
+    bool chaosSides = false,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -420,6 +421,7 @@ class TinderTestRoute extends PageRouteInfo<TinderTestRouteArgs> {
            mixupMax: mixupMax,
            resume: resume,
            groupId: groupId,
+           chaosSides: chaosSides,
            key: key,
          ),
          rawPathParams: {'testId': testId},
@@ -446,6 +448,7 @@ class TinderTestRoute extends PageRouteInfo<TinderTestRouteArgs> {
           mixupMax: args.mixupMax,
           resume: args.resume,
           groupId: args.groupId,
+          chaosSides: args.chaosSides,
           key: args.key,
         ),
       );
@@ -463,6 +466,7 @@ class TinderTestRouteArgs {
     this.mixupMax = 5,
     this.resume = false,
     this.groupId,
+    this.chaosSides = false,
     this.key,
   });
 
@@ -482,11 +486,13 @@ class TinderTestRouteArgs {
 
   final String? groupId;
 
+  final bool chaosSides;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'TinderTestRouteArgs{testId: $testId, swapSides: $swapSides, answerIndex: $answerIndex, mixup: $mixup, mixupMin: $mixupMin, mixupMax: $mixupMax, resume: $resume, groupId: $groupId, key: $key}';
+    return 'TinderTestRouteArgs{testId: $testId, swapSides: $swapSides, answerIndex: $answerIndex, mixup: $mixup, mixupMin: $mixupMin, mixupMax: $mixupMax, resume: $resume, groupId: $groupId, chaosSides: $chaosSides, key: $key}';
   }
 
   @override
@@ -501,6 +507,7 @@ class TinderTestRouteArgs {
         mixupMax == other.mixupMax &&
         resume == other.resume &&
         groupId == other.groupId &&
+        chaosSides == other.chaosSides &&
         key == other.key;
   }
 
@@ -514,6 +521,7 @@ class TinderTestRouteArgs {
       mixupMax.hashCode ^
       resume.hashCode ^
       groupId.hashCode ^
+      chaosSides.hashCode ^
       key.hashCode;
 }
 

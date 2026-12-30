@@ -131,10 +131,10 @@ return restarted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String testId,  bool swapSides,  int answerIndex,  bool mixup,  int mixupMin,  int mixupMax,  bool resume,  String? groupId)?  started,TResult Function( String cardId)?  swipedLeft,TResult Function( String cardId)?  swipedRight,TResult Function()?  completed,TResult Function()?  discard,TResult Function()?  restarted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String testId,  bool swapSides,  int answerIndex,  bool chaosSides,  bool mixup,  int mixupMin,  int mixupMax,  bool resume,  String? groupId)?  started,TResult Function( String cardId)?  swipedLeft,TResult Function( String cardId)?  swipedRight,TResult Function()?  completed,TResult Function()?  discard,TResult Function()?  restarted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TinderTestEvent$Started() when started != null:
-return started(_that.testId,_that.swapSides,_that.answerIndex,_that.mixup,_that.mixupMin,_that.mixupMax,_that.resume,_that.groupId);case _TinderTestEvent$SwipedLeft() when swipedLeft != null:
+return started(_that.testId,_that.swapSides,_that.answerIndex,_that.chaosSides,_that.mixup,_that.mixupMin,_that.mixupMax,_that.resume,_that.groupId);case _TinderTestEvent$SwipedLeft() when swipedLeft != null:
 return swipedLeft(_that.cardId);case _TinderTestEvent$SwipedRight() when swipedRight != null:
 return swipedRight(_that.cardId);case _TinderTestEvent$Completed() when completed != null:
 return completed();case _TinderTestEvent$Discard() when discard != null:
@@ -157,10 +157,10 @@ return restarted();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String testId,  bool swapSides,  int answerIndex,  bool mixup,  int mixupMin,  int mixupMax,  bool resume,  String? groupId)  started,required TResult Function( String cardId)  swipedLeft,required TResult Function( String cardId)  swipedRight,required TResult Function()  completed,required TResult Function()  discard,required TResult Function()  restarted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String testId,  bool swapSides,  int answerIndex,  bool chaosSides,  bool mixup,  int mixupMin,  int mixupMax,  bool resume,  String? groupId)  started,required TResult Function( String cardId)  swipedLeft,required TResult Function( String cardId)  swipedRight,required TResult Function()  completed,required TResult Function()  discard,required TResult Function()  restarted,}) {final _that = this;
 switch (_that) {
 case _TinderTestEvent$Started():
-return started(_that.testId,_that.swapSides,_that.answerIndex,_that.mixup,_that.mixupMin,_that.mixupMax,_that.resume,_that.groupId);case _TinderTestEvent$SwipedLeft():
+return started(_that.testId,_that.swapSides,_that.answerIndex,_that.chaosSides,_that.mixup,_that.mixupMin,_that.mixupMax,_that.resume,_that.groupId);case _TinderTestEvent$SwipedLeft():
 return swipedLeft(_that.cardId);case _TinderTestEvent$SwipedRight():
 return swipedRight(_that.cardId);case _TinderTestEvent$Completed():
 return completed();case _TinderTestEvent$Discard():
@@ -179,10 +179,10 @@ return restarted();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String testId,  bool swapSides,  int answerIndex,  bool mixup,  int mixupMin,  int mixupMax,  bool resume,  String? groupId)?  started,TResult? Function( String cardId)?  swipedLeft,TResult? Function( String cardId)?  swipedRight,TResult? Function()?  completed,TResult? Function()?  discard,TResult? Function()?  restarted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String testId,  bool swapSides,  int answerIndex,  bool chaosSides,  bool mixup,  int mixupMin,  int mixupMax,  bool resume,  String? groupId)?  started,TResult? Function( String cardId)?  swipedLeft,TResult? Function( String cardId)?  swipedRight,TResult? Function()?  completed,TResult? Function()?  discard,TResult? Function()?  restarted,}) {final _that = this;
 switch (_that) {
 case _TinderTestEvent$Started() when started != null:
-return started(_that.testId,_that.swapSides,_that.answerIndex,_that.mixup,_that.mixupMin,_that.mixupMax,_that.resume,_that.groupId);case _TinderTestEvent$SwipedLeft() when swipedLeft != null:
+return started(_that.testId,_that.swapSides,_that.answerIndex,_that.chaosSides,_that.mixup,_that.mixupMin,_that.mixupMax,_that.resume,_that.groupId);case _TinderTestEvent$SwipedLeft() when swipedLeft != null:
 return swipedLeft(_that.cardId);case _TinderTestEvent$SwipedRight() when swipedRight != null:
 return swipedRight(_that.cardId);case _TinderTestEvent$Completed() when completed != null:
 return completed();case _TinderTestEvent$Discard() when discard != null:
@@ -199,12 +199,15 @@ return restarted();case _:
 
 
 class _TinderTestEvent$Started implements TinderTestEvent {
-  const _TinderTestEvent$Started({required this.testId, this.swapSides = false, this.answerIndex = 0, this.mixup = false, this.mixupMin = 1, this.mixupMax = 5, this.resume = false, this.groupId});
+  const _TinderTestEvent$Started({required this.testId, this.swapSides = false, this.answerIndex = 0, this.chaosSides = false, this.mixup = false, this.mixupMin = 1, this.mixupMax = 5, this.resume = false, this.groupId});
   
 
  final  String testId;
 @JsonKey() final  bool swapSides;
 @JsonKey() final  int answerIndex;
+/// «Хаос»: сторона выбирается случайно на каждый вопрос.
+/// Сильнее, чем [swapSides].
+@JsonKey() final  bool chaosSides;
 @JsonKey() final  bool mixup;
 @JsonKey() final  int mixupMin;
 @JsonKey() final  int mixupMax;
@@ -221,16 +224,16 @@ _$TinderTestEvent$StartedCopyWith<_TinderTestEvent$Started> get copyWith => __$T
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TinderTestEvent$Started&&(identical(other.testId, testId) || other.testId == testId)&&(identical(other.swapSides, swapSides) || other.swapSides == swapSides)&&(identical(other.answerIndex, answerIndex) || other.answerIndex == answerIndex)&&(identical(other.mixup, mixup) || other.mixup == mixup)&&(identical(other.mixupMin, mixupMin) || other.mixupMin == mixupMin)&&(identical(other.mixupMax, mixupMax) || other.mixupMax == mixupMax)&&(identical(other.resume, resume) || other.resume == resume)&&(identical(other.groupId, groupId) || other.groupId == groupId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TinderTestEvent$Started&&(identical(other.testId, testId) || other.testId == testId)&&(identical(other.swapSides, swapSides) || other.swapSides == swapSides)&&(identical(other.answerIndex, answerIndex) || other.answerIndex == answerIndex)&&(identical(other.chaosSides, chaosSides) || other.chaosSides == chaosSides)&&(identical(other.mixup, mixup) || other.mixup == mixup)&&(identical(other.mixupMin, mixupMin) || other.mixupMin == mixupMin)&&(identical(other.mixupMax, mixupMax) || other.mixupMax == mixupMax)&&(identical(other.resume, resume) || other.resume == resume)&&(identical(other.groupId, groupId) || other.groupId == groupId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,testId,swapSides,answerIndex,mixup,mixupMin,mixupMax,resume,groupId);
+int get hashCode => Object.hash(runtimeType,testId,swapSides,answerIndex,chaosSides,mixup,mixupMin,mixupMax,resume,groupId);
 
 @override
 String toString() {
-  return 'TinderTestEvent.started(testId: $testId, swapSides: $swapSides, answerIndex: $answerIndex, mixup: $mixup, mixupMin: $mixupMin, mixupMax: $mixupMax, resume: $resume, groupId: $groupId)';
+  return 'TinderTestEvent.started(testId: $testId, swapSides: $swapSides, answerIndex: $answerIndex, chaosSides: $chaosSides, mixup: $mixup, mixupMin: $mixupMin, mixupMax: $mixupMax, resume: $resume, groupId: $groupId)';
 }
 
 
@@ -241,7 +244,7 @@ abstract mixin class _$TinderTestEvent$StartedCopyWith<$Res> implements $TinderT
   factory _$TinderTestEvent$StartedCopyWith(_TinderTestEvent$Started value, $Res Function(_TinderTestEvent$Started) _then) = __$TinderTestEvent$StartedCopyWithImpl;
 @useResult
 $Res call({
- String testId, bool swapSides, int answerIndex, bool mixup, int mixupMin, int mixupMax, bool resume, String? groupId
+ String testId, bool swapSides, int answerIndex, bool chaosSides, bool mixup, int mixupMin, int mixupMax, bool resume, String? groupId
 });
 
 
@@ -258,12 +261,13 @@ class __$TinderTestEvent$StartedCopyWithImpl<$Res>
 
 /// Create a copy of TinderTestEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? testId = null,Object? swapSides = null,Object? answerIndex = null,Object? mixup = null,Object? mixupMin = null,Object? mixupMax = null,Object? resume = null,Object? groupId = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? testId = null,Object? swapSides = null,Object? answerIndex = null,Object? chaosSides = null,Object? mixup = null,Object? mixupMin = null,Object? mixupMax = null,Object? resume = null,Object? groupId = freezed,}) {
   return _then(_TinderTestEvent$Started(
 testId: null == testId ? _self.testId : testId // ignore: cast_nullable_to_non_nullable
 as String,swapSides: null == swapSides ? _self.swapSides : swapSides // ignore: cast_nullable_to_non_nullable
 as bool,answerIndex: null == answerIndex ? _self.answerIndex : answerIndex // ignore: cast_nullable_to_non_nullable
-as int,mixup: null == mixup ? _self.mixup : mixup // ignore: cast_nullable_to_non_nullable
+as int,chaosSides: null == chaosSides ? _self.chaosSides : chaosSides // ignore: cast_nullable_to_non_nullable
+as bool,mixup: null == mixup ? _self.mixup : mixup // ignore: cast_nullable_to_non_nullable
 as bool,mixupMin: null == mixupMin ? _self.mixupMin : mixupMin // ignore: cast_nullable_to_non_nullable
 as int,mixupMax: null == mixupMax ? _self.mixupMax : mixupMax // ignore: cast_nullable_to_non_nullable
 as int,resume: null == resume ? _self.resume : resume // ignore: cast_nullable_to_non_nullable

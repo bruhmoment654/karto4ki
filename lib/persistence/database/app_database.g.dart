@@ -3814,6 +3814,452 @@ class QuestionStatsCompanion extends UpdateCompanion<QuestionStatsDatabaseDto> {
   }
 }
 
+class QuestionStatsAliasMerges extends Table
+    with
+        TableInfo<
+          QuestionStatsAliasMerges,
+          QuestionStatsAliasMergeDatabaseDto
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  QuestionStatsAliasMerges(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _aliasKeyMeta = const VerificationMeta(
+    'aliasKey',
+  );
+  late final GeneratedColumn<String> aliasKey = GeneratedColumn<String>(
+    'alias_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _canonicalKeyMeta = const VerificationMeta(
+    'canonicalKey',
+  );
+  late final GeneratedColumn<String> canonicalKey = GeneratedColumn<String>(
+    'canonical_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _totalCorrectMeta = const VerificationMeta(
+    'totalCorrect',
+  );
+  late final GeneratedColumn<int> totalCorrect = GeneratedColumn<int>(
+    'total_correct',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _totalIncorrectMeta = const VerificationMeta(
+    'totalIncorrect',
+  );
+  late final GeneratedColumn<int> totalIncorrect = GeneratedColumn<int>(
+    'total_incorrect',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _totalShownMeta = const VerificationMeta(
+    'totalShown',
+  );
+  late final GeneratedColumn<int> totalShown = GeneratedColumn<int>(
+    'total_shown',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _mergedAtMeta = const VerificationMeta(
+    'mergedAt',
+  );
+  late final GeneratedColumn<DateTime> mergedAt = GeneratedColumn<DateTime>(
+    'merged_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    aliasKey,
+    canonicalKey,
+    totalCorrect,
+    totalIncorrect,
+    totalShown,
+    mergedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'question_stats_alias_merges';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestionStatsAliasMergeDatabaseDto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('alias_key')) {
+      context.handle(
+        _aliasKeyMeta,
+        aliasKey.isAcceptableOrUnknown(data['alias_key']!, _aliasKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_aliasKeyMeta);
+    }
+    if (data.containsKey('canonical_key')) {
+      context.handle(
+        _canonicalKeyMeta,
+        canonicalKey.isAcceptableOrUnknown(
+          data['canonical_key']!,
+          _canonicalKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_canonicalKeyMeta);
+    }
+    if (data.containsKey('total_correct')) {
+      context.handle(
+        _totalCorrectMeta,
+        totalCorrect.isAcceptableOrUnknown(
+          data['total_correct']!,
+          _totalCorrectMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_incorrect')) {
+      context.handle(
+        _totalIncorrectMeta,
+        totalIncorrect.isAcceptableOrUnknown(
+          data['total_incorrect']!,
+          _totalIncorrectMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_shown')) {
+      context.handle(
+        _totalShownMeta,
+        totalShown.isAcceptableOrUnknown(data['total_shown']!, _totalShownMeta),
+      );
+    }
+    if (data.containsKey('merged_at')) {
+      context.handle(
+        _mergedAtMeta,
+        mergedAt.isAcceptableOrUnknown(data['merged_at']!, _mergedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mergedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {aliasKey};
+  @override
+  QuestionStatsAliasMergeDatabaseDto map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestionStatsAliasMergeDatabaseDto(
+      aliasKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alias_key'],
+      )!,
+      canonicalKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canonical_key'],
+      )!,
+      totalCorrect: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_correct'],
+      )!,
+      totalIncorrect: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_incorrect'],
+      )!,
+      totalShown: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_shown'],
+      )!,
+      mergedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}merged_at'],
+      )!,
+    );
+  }
+
+  @override
+  QuestionStatsAliasMerges createAlias(String alias) {
+    return QuestionStatsAliasMerges(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class QuestionStatsAliasMergeDatabaseDto extends DataClass
+    implements Insertable<QuestionStatsAliasMergeDatabaseDto> {
+  final String aliasKey;
+  final String canonicalKey;
+  final int totalCorrect;
+  final int totalIncorrect;
+  final int totalShown;
+  final DateTime mergedAt;
+  const QuestionStatsAliasMergeDatabaseDto({
+    required this.aliasKey,
+    required this.canonicalKey,
+    required this.totalCorrect,
+    required this.totalIncorrect,
+    required this.totalShown,
+    required this.mergedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['alias_key'] = Variable<String>(aliasKey);
+    map['canonical_key'] = Variable<String>(canonicalKey);
+    map['total_correct'] = Variable<int>(totalCorrect);
+    map['total_incorrect'] = Variable<int>(totalIncorrect);
+    map['total_shown'] = Variable<int>(totalShown);
+    map['merged_at'] = Variable<DateTime>(mergedAt);
+    return map;
+  }
+
+  QuestionStatsAliasMergesCompanion toCompanion(bool nullToAbsent) {
+    return QuestionStatsAliasMergesCompanion(
+      aliasKey: Value(aliasKey),
+      canonicalKey: Value(canonicalKey),
+      totalCorrect: Value(totalCorrect),
+      totalIncorrect: Value(totalIncorrect),
+      totalShown: Value(totalShown),
+      mergedAt: Value(mergedAt),
+    );
+  }
+
+  factory QuestionStatsAliasMergeDatabaseDto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestionStatsAliasMergeDatabaseDto(
+      aliasKey: serializer.fromJson<String>(json['alias_key']),
+      canonicalKey: serializer.fromJson<String>(json['canonical_key']),
+      totalCorrect: serializer.fromJson<int>(json['total_correct']),
+      totalIncorrect: serializer.fromJson<int>(json['total_incorrect']),
+      totalShown: serializer.fromJson<int>(json['total_shown']),
+      mergedAt: serializer.fromJson<DateTime>(json['merged_at']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'alias_key': serializer.toJson<String>(aliasKey),
+      'canonical_key': serializer.toJson<String>(canonicalKey),
+      'total_correct': serializer.toJson<int>(totalCorrect),
+      'total_incorrect': serializer.toJson<int>(totalIncorrect),
+      'total_shown': serializer.toJson<int>(totalShown),
+      'merged_at': serializer.toJson<DateTime>(mergedAt),
+    };
+  }
+
+  QuestionStatsAliasMergeDatabaseDto copyWith({
+    String? aliasKey,
+    String? canonicalKey,
+    int? totalCorrect,
+    int? totalIncorrect,
+    int? totalShown,
+    DateTime? mergedAt,
+  }) => QuestionStatsAliasMergeDatabaseDto(
+    aliasKey: aliasKey ?? this.aliasKey,
+    canonicalKey: canonicalKey ?? this.canonicalKey,
+    totalCorrect: totalCorrect ?? this.totalCorrect,
+    totalIncorrect: totalIncorrect ?? this.totalIncorrect,
+    totalShown: totalShown ?? this.totalShown,
+    mergedAt: mergedAt ?? this.mergedAt,
+  );
+  QuestionStatsAliasMergeDatabaseDto copyWithCompanion(
+    QuestionStatsAliasMergesCompanion data,
+  ) {
+    return QuestionStatsAliasMergeDatabaseDto(
+      aliasKey: data.aliasKey.present ? data.aliasKey.value : this.aliasKey,
+      canonicalKey: data.canonicalKey.present
+          ? data.canonicalKey.value
+          : this.canonicalKey,
+      totalCorrect: data.totalCorrect.present
+          ? data.totalCorrect.value
+          : this.totalCorrect,
+      totalIncorrect: data.totalIncorrect.present
+          ? data.totalIncorrect.value
+          : this.totalIncorrect,
+      totalShown: data.totalShown.present
+          ? data.totalShown.value
+          : this.totalShown,
+      mergedAt: data.mergedAt.present ? data.mergedAt.value : this.mergedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionStatsAliasMergeDatabaseDto(')
+          ..write('aliasKey: $aliasKey, ')
+          ..write('canonicalKey: $canonicalKey, ')
+          ..write('totalCorrect: $totalCorrect, ')
+          ..write('totalIncorrect: $totalIncorrect, ')
+          ..write('totalShown: $totalShown, ')
+          ..write('mergedAt: $mergedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    aliasKey,
+    canonicalKey,
+    totalCorrect,
+    totalIncorrect,
+    totalShown,
+    mergedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestionStatsAliasMergeDatabaseDto &&
+          other.aliasKey == this.aliasKey &&
+          other.canonicalKey == this.canonicalKey &&
+          other.totalCorrect == this.totalCorrect &&
+          other.totalIncorrect == this.totalIncorrect &&
+          other.totalShown == this.totalShown &&
+          other.mergedAt == this.mergedAt);
+}
+
+class QuestionStatsAliasMergesCompanion
+    extends UpdateCompanion<QuestionStatsAliasMergeDatabaseDto> {
+  final Value<String> aliasKey;
+  final Value<String> canonicalKey;
+  final Value<int> totalCorrect;
+  final Value<int> totalIncorrect;
+  final Value<int> totalShown;
+  final Value<DateTime> mergedAt;
+  final Value<int> rowid;
+  const QuestionStatsAliasMergesCompanion({
+    this.aliasKey = const Value.absent(),
+    this.canonicalKey = const Value.absent(),
+    this.totalCorrect = const Value.absent(),
+    this.totalIncorrect = const Value.absent(),
+    this.totalShown = const Value.absent(),
+    this.mergedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuestionStatsAliasMergesCompanion.insert({
+    required String aliasKey,
+    required String canonicalKey,
+    this.totalCorrect = const Value.absent(),
+    this.totalIncorrect = const Value.absent(),
+    this.totalShown = const Value.absent(),
+    required DateTime mergedAt,
+    this.rowid = const Value.absent(),
+  }) : aliasKey = Value(aliasKey),
+       canonicalKey = Value(canonicalKey),
+       mergedAt = Value(mergedAt);
+  static Insertable<QuestionStatsAliasMergeDatabaseDto> custom({
+    Expression<String>? aliasKey,
+    Expression<String>? canonicalKey,
+    Expression<int>? totalCorrect,
+    Expression<int>? totalIncorrect,
+    Expression<int>? totalShown,
+    Expression<DateTime>? mergedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (aliasKey != null) 'alias_key': aliasKey,
+      if (canonicalKey != null) 'canonical_key': canonicalKey,
+      if (totalCorrect != null) 'total_correct': totalCorrect,
+      if (totalIncorrect != null) 'total_incorrect': totalIncorrect,
+      if (totalShown != null) 'total_shown': totalShown,
+      if (mergedAt != null) 'merged_at': mergedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuestionStatsAliasMergesCompanion copyWith({
+    Value<String>? aliasKey,
+    Value<String>? canonicalKey,
+    Value<int>? totalCorrect,
+    Value<int>? totalIncorrect,
+    Value<int>? totalShown,
+    Value<DateTime>? mergedAt,
+    Value<int>? rowid,
+  }) {
+    return QuestionStatsAliasMergesCompanion(
+      aliasKey: aliasKey ?? this.aliasKey,
+      canonicalKey: canonicalKey ?? this.canonicalKey,
+      totalCorrect: totalCorrect ?? this.totalCorrect,
+      totalIncorrect: totalIncorrect ?? this.totalIncorrect,
+      totalShown: totalShown ?? this.totalShown,
+      mergedAt: mergedAt ?? this.mergedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (aliasKey.present) {
+      map['alias_key'] = Variable<String>(aliasKey.value);
+    }
+    if (canonicalKey.present) {
+      map['canonical_key'] = Variable<String>(canonicalKey.value);
+    }
+    if (totalCorrect.present) {
+      map['total_correct'] = Variable<int>(totalCorrect.value);
+    }
+    if (totalIncorrect.present) {
+      map['total_incorrect'] = Variable<int>(totalIncorrect.value);
+    }
+    if (totalShown.present) {
+      map['total_shown'] = Variable<int>(totalShown.value);
+    }
+    if (mergedAt.present) {
+      map['merged_at'] = Variable<DateTime>(mergedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestionStatsAliasMergesCompanion(')
+          ..write('aliasKey: $aliasKey, ')
+          ..write('canonicalKey: $canonicalKey, ')
+          ..write('totalCorrect: $totalCorrect, ')
+          ..write('totalIncorrect: $totalIncorrect, ')
+          ..write('totalShown: $totalShown, ')
+          ..write('mergedAt: $mergedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Cards extends Table with TableInfo<Cards, CardDatabaseDto> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -4522,6 +4968,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_question_stats_sync_state',
     'CREATE INDEX IF NOT EXISTS idx_question_stats_sync_state ON question_stats (sync_state)',
   );
+  late final QuestionStatsAliasMerges questionStatsAliasMerges =
+      QuestionStatsAliasMerges(this);
   late final Cards cards = Cards(this);
   late final Index idxCardsTestId = Index(
     'idx_cards_test_id',
@@ -4567,6 +5015,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxTestGroupsSyncState,
     questionStats,
     idxQuestionStatsSyncState,
+    questionStatsAliasMerges,
     cards,
     idxCardsTestId,
     idxCardsSyncState,
@@ -7098,6 +7547,246 @@ typedef $QuestionStatsProcessedTableManager =
       QuestionStatsDatabaseDto,
       PrefetchHooks Function()
     >;
+typedef $QuestionStatsAliasMergesCreateCompanionBuilder =
+    QuestionStatsAliasMergesCompanion Function({
+      required String aliasKey,
+      required String canonicalKey,
+      Value<int> totalCorrect,
+      Value<int> totalIncorrect,
+      Value<int> totalShown,
+      required DateTime mergedAt,
+      Value<int> rowid,
+    });
+typedef $QuestionStatsAliasMergesUpdateCompanionBuilder =
+    QuestionStatsAliasMergesCompanion Function({
+      Value<String> aliasKey,
+      Value<String> canonicalKey,
+      Value<int> totalCorrect,
+      Value<int> totalIncorrect,
+      Value<int> totalShown,
+      Value<DateTime> mergedAt,
+      Value<int> rowid,
+    });
+
+class $QuestionStatsAliasMergesFilterComposer
+    extends Composer<_$AppDatabase, QuestionStatsAliasMerges> {
+  $QuestionStatsAliasMergesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get aliasKey => $composableBuilder(
+    column: $table.aliasKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalCorrect => $composableBuilder(
+    column: $table.totalCorrect,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalIncorrect => $composableBuilder(
+    column: $table.totalIncorrect,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalShown => $composableBuilder(
+    column: $table.totalShown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get mergedAt => $composableBuilder(
+    column: $table.mergedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $QuestionStatsAliasMergesOrderingComposer
+    extends Composer<_$AppDatabase, QuestionStatsAliasMerges> {
+  $QuestionStatsAliasMergesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get aliasKey => $composableBuilder(
+    column: $table.aliasKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalCorrect => $composableBuilder(
+    column: $table.totalCorrect,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalIncorrect => $composableBuilder(
+    column: $table.totalIncorrect,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalShown => $composableBuilder(
+    column: $table.totalShown,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get mergedAt => $composableBuilder(
+    column: $table.mergedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $QuestionStatsAliasMergesAnnotationComposer
+    extends Composer<_$AppDatabase, QuestionStatsAliasMerges> {
+  $QuestionStatsAliasMergesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get aliasKey =>
+      $composableBuilder(column: $table.aliasKey, builder: (column) => column);
+
+  GeneratedColumn<String> get canonicalKey => $composableBuilder(
+    column: $table.canonicalKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalCorrect => $composableBuilder(
+    column: $table.totalCorrect,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalIncorrect => $composableBuilder(
+    column: $table.totalIncorrect,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalShown => $composableBuilder(
+    column: $table.totalShown,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get mergedAt =>
+      $composableBuilder(column: $table.mergedAt, builder: (column) => column);
+}
+
+class $QuestionStatsAliasMergesTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          QuestionStatsAliasMerges,
+          QuestionStatsAliasMergeDatabaseDto,
+          $QuestionStatsAliasMergesFilterComposer,
+          $QuestionStatsAliasMergesOrderingComposer,
+          $QuestionStatsAliasMergesAnnotationComposer,
+          $QuestionStatsAliasMergesCreateCompanionBuilder,
+          $QuestionStatsAliasMergesUpdateCompanionBuilder,
+          (
+            QuestionStatsAliasMergeDatabaseDto,
+            BaseReferences<
+              _$AppDatabase,
+              QuestionStatsAliasMerges,
+              QuestionStatsAliasMergeDatabaseDto
+            >,
+          ),
+          QuestionStatsAliasMergeDatabaseDto,
+          PrefetchHooks Function()
+        > {
+  $QuestionStatsAliasMergesTableManager(
+    _$AppDatabase db,
+    QuestionStatsAliasMerges table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $QuestionStatsAliasMergesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $QuestionStatsAliasMergesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $QuestionStatsAliasMergesAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> aliasKey = const Value.absent(),
+                Value<String> canonicalKey = const Value.absent(),
+                Value<int> totalCorrect = const Value.absent(),
+                Value<int> totalIncorrect = const Value.absent(),
+                Value<int> totalShown = const Value.absent(),
+                Value<DateTime> mergedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionStatsAliasMergesCompanion(
+                aliasKey: aliasKey,
+                canonicalKey: canonicalKey,
+                totalCorrect: totalCorrect,
+                totalIncorrect: totalIncorrect,
+                totalShown: totalShown,
+                mergedAt: mergedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String aliasKey,
+                required String canonicalKey,
+                Value<int> totalCorrect = const Value.absent(),
+                Value<int> totalIncorrect = const Value.absent(),
+                Value<int> totalShown = const Value.absent(),
+                required DateTime mergedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => QuestionStatsAliasMergesCompanion.insert(
+                aliasKey: aliasKey,
+                canonicalKey: canonicalKey,
+                totalCorrect: totalCorrect,
+                totalIncorrect: totalIncorrect,
+                totalShown: totalShown,
+                mergedAt: mergedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $QuestionStatsAliasMergesProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      QuestionStatsAliasMerges,
+      QuestionStatsAliasMergeDatabaseDto,
+      $QuestionStatsAliasMergesFilterComposer,
+      $QuestionStatsAliasMergesOrderingComposer,
+      $QuestionStatsAliasMergesAnnotationComposer,
+      $QuestionStatsAliasMergesCreateCompanionBuilder,
+      $QuestionStatsAliasMergesUpdateCompanionBuilder,
+      (
+        QuestionStatsAliasMergeDatabaseDto,
+        BaseReferences<
+          _$AppDatabase,
+          QuestionStatsAliasMerges,
+          QuestionStatsAliasMergeDatabaseDto
+        >,
+      ),
+      QuestionStatsAliasMergeDatabaseDto,
+      PrefetchHooks Function()
+    >;
 typedef $CardsCreateCompanionBuilder =
     CardsCompanion Function({
       required String id,
@@ -7549,5 +8238,7 @@ class $AppDatabaseManager {
       $TestGroupEntriesTableManager(_db, _db.testGroupEntries);
   $QuestionStatsTableManager get questionStats =>
       $QuestionStatsTableManager(_db, _db.questionStats);
+  $QuestionStatsAliasMergesTableManager get questionStatsAliasMerges =>
+      $QuestionStatsAliasMergesTableManager(_db, _db.questionStatsAliasMerges);
   $CardsTableManager get cards => $CardsTableManager(_db, _db.cards);
 }

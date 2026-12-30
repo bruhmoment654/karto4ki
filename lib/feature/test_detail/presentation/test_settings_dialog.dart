@@ -3,25 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
-import 'package:quizzerg/uikit/switch/app_switch.dart' show AppSwitch;
+
+/// С какой стороны показывать вопросы теста.
+enum TestSidesMode {
+  /// Как в карточке: вопрос → ответ.
+  direct,
+
+  /// Все вопросы перевёрнуты: ответ → вопрос.
+  swapped,
+
+  /// Сторона выбирается случайно на каждый вопрос.
+  chaos,
+}
 
 class TestSettingsResult {
-  final bool swapSides;
+  final TestSidesMode sidesMode;
   final int answerIndex;
 
   const TestSettingsResult({
-    required this.swapSides,
+    required this.sidesMode,
     required this.answerIndex,
   });
 }
 
 class TestSettingsDialog extends StatefulWidget {
-  final bool swapSides;
+  final TestSidesMode sidesMode;
   final int answerIndex;
   final int maxAnswerVariants;
 
   const TestSettingsDialog({
-    required this.swapSides,
+    required this.sidesMode,
     required this.answerIndex,
     required this.maxAnswerVariants,
     super.key,
@@ -34,7 +45,7 @@ class TestSettingsDialog extends StatefulWidget {
 class _TestSettingsDialogState extends State<TestSettingsDialog> {
   late final ValueNotifier<TestSettingsResult> _settings = ValueNotifier(
     TestSettingsResult(
-      swapSides: widget.swapSides,
+      sidesMode: widget.sidesMode,
       answerIndex: widget.answerIndex,
     ),
   );
@@ -45,17 +56,19 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
     super.dispose();
   }
 
-  void _onSwapSidesChanged({required bool value}) {
+  void _onSidesModeChanged(TestSidesMode mode) {
     _settings.value = TestSettingsResult(
-      swapSides: value,
+      sidesMode: mode,
       // Прямой порядок вариант ответа не выбирает — сбрасываем на первый.
-      answerIndex: value ? _settings.value.answerIndex : 0,
+      answerIndex: mode == TestSidesMode.direct
+          ? 0
+          : _settings.value.answerIndex,
     );
   }
 
   void _onAnswerIndexChanged(int index) {
     _settings.value = TestSettingsResult(
-      swapSides: _settings.value.swapSides,
+      sidesMode: _settings.value.sidesMode,
       answerIndex: index,
     );
   }
@@ -64,43 +77,54 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return ValueListenableBuilder<TestSettingsResult>(
       valueListenable: _settings,
       builder: (context, settings, child) => AppDialog(
         title: Text(
-          context.l10n.testSettingsTitle,
+          l10n.testSettingsTitle,
           style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.testSettingsSwapSides,
-                        style: textTheme.titleMedium,
-                      ),
-                      const Height(2),
-                      Text(
-                        context.l10n.testSettingsSwapSidesSubtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+            Text(l10n.testSettingsSides, style: textTheme.titleMedium),
+            const Height(8),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<TestSidesMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: TestSidesMode.direct,
+                    label: Text(l10n.testSettingsSidesDirect),
                   ),
-                ),
-                const SizedBox(width: 14),
-                AppSwitch(
-                  value: settings.swapSides,
-                  onChanged: (value) => _onSwapSidesChanged(value: value),
-                ),
-              ],
+                  ButtonSegment(
+                    value: TestSidesMode.swapped,
+                    label: Text(l10n.testSettingsSidesSwapped),
+                  ),
+                  ButtonSegment(
+                    value: TestSidesMode.chaos,
+                    label: Text(l10n.testSettingsSidesChaos),
+                  ),
+                ],
+                selected: {settings.sidesMode},
+                onSelectionChanged: (selection) =>
+                    _onSidesModeChanged(selection.first),
+              ),
+            ),
+            const Height(8),
+            Text(
+              switch (settings.sidesMode) {
+                TestSidesMode.direct => l10n.testSettingsSidesDirectSubtitle,
+                TestSidesMode.swapped => l10n.testSettingsSwapSidesSubtitle,
+                TestSidesMode.chaos => l10n.testSettingsSidesChaosSubtitle,
+              },
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             AnimatedCrossFade(
               firstChild: widget.maxAnswerVariants > 1
@@ -114,9 +138,11 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
                     )
                   : const SizedBox(width: double.infinity),
               secondChild: const SizedBox(width: double.infinity),
-              crossFadeState: settings.swapSides
-                  ? CrossFadeState.showFirst
-                  : CrossFadeState.showSecond,
+              // Вариант для вопроса нужен везде, где есть перевёрнутые
+              // карточки, — и в «Хаосе» тоже.
+              crossFadeState: settings.sidesMode == TestSidesMode.direct
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
               sizeCurve: Curves.fastEaseInToSlowEaseOut,
               duration: const Duration(milliseconds: 200),
             ),
@@ -125,11 +151,11 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.commonCancel),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(settings),
-            child: Text(context.l10n.testSettingsApply),
+            child: Text(l10n.testSettingsApply),
           ),
         ],
       ),

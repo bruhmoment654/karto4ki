@@ -626,17 +626,47 @@ abstract class AppLocalizations {
   /// **'Test settings'**
   String get testSettingsTitle;
 
-  /// No description provided for @testSettingsSwapSides.
+  /// No description provided for @testSettingsSides.
   ///
   /// In en, this message translates to:
-  /// **'Invert sides'**
-  String get testSettingsSwapSides;
+  /// **'Question side'**
+  String get testSettingsSides;
+
+  /// No description provided for @testSettingsSidesDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get testSettingsSidesDirect;
+
+  /// No description provided for @testSettingsSidesSwapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Inverted'**
+  String get testSettingsSidesSwapped;
+
+  /// No description provided for @testSettingsSidesChaos.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos'**
+  String get testSettingsSidesChaos;
+
+  /// No description provided for @testSettingsSidesDirectSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Question and answer as on the card'**
+  String get testSettingsSidesDirectSubtitle;
 
   /// No description provided for @testSettingsSwapSidesSubtitle.
   ///
   /// In en, this message translates to:
   /// **'Swap question and answer'**
   String get testSettingsSwapSidesSubtitle;
+
+  /// No description provided for @testSettingsSidesChaosSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The side is picked at random for every question'**
+  String get testSettingsSidesChaosSubtitle;
 
   /// No description provided for @testSettingsAnswerVariant.
   ///

@@ -306,10 +306,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get testSettingsTitle => 'Настройка теста';
 
   @override
-  String get testSettingsSwapSides => 'Инвертировать стороны';
+  String get testSettingsSides => 'Стороны вопроса';
+
+  @override
+  String get testSettingsSidesDirect => 'Оригинал';
+
+  @override
+  String get testSettingsSidesSwapped => 'Инверсия';
+
+  @override
+  String get testSettingsSidesChaos => 'Хаос';
+
+  @override
+  String get testSettingsSidesDirectSubtitle => 'Вопрос и ответ как в карточке';
 
   @override
   String get testSettingsSwapSidesSubtitle => 'Поменять вопрос и ответ местами';
+
+  @override
+  String get testSettingsSidesChaosSubtitle =>
+      'Сторона выбирается случайно для каждого вопроса';
 
   @override
   String get testSettingsAnswerVariant => 'Вариант для вопроса';

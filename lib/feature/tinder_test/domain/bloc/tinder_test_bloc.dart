@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -35,7 +36,9 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
   final ITestAttemptRepository _testAttemptRepository;
   final ITestsListRepository _testsListRepository;
   final MixupAlgorithm _algorithm;
+  final Random _random;
   bool _swapSides = false;
+  bool _chaosSides = false;
   int _answerIndex = 0;
   bool _mixup = false;
   int _mixupMin = 1;
@@ -53,7 +56,11 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
     required MixupAlgorithm algorithm,
     required ISyncSignalRepository syncSignal,
     IQuestionMixupService? mixupService,
+
+    /// Источник случайности: порядок карточек и выбор стороны в «Хаосе».
+    Random? random,
   })  : _cardRepository = cardRepository,
+        _random = random ?? Random(),
         _syncSignal = syncSignal,
         _questionStatsRepository = questionStatsRepository,
         _mixupService = mixupService,
@@ -87,6 +94,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
 
     _groupId = event.groupId;
     _swapSides = event.swapSides;
+    _chaosSides = event.chaosSides;
     _answerIndex = event.answerIndex;
     _mixup = event.mixup;
     _mixupMin = event.mixupMin;
@@ -116,23 +124,10 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
           cards = [...cards, ...mixupCards];
         }
 
-        if (_swapSides) {
-          cards = cards.map((card) {
-            final idx = _answerIndex.clamp(0, card.answers.length - 1);
-            final newFront = card.answers[idx];
-            final remainingAnswers = [
-              card.front,
-              for (var i = 0; i < card.answers.length; i++)
-                if (i != idx) card.answers[i],
-            ];
-            return card.copyWith(front: newFront, answers: remainingAnswers);
-          }).toList();
-        }
-
         final session = _createSession(event.testId, cards);
         emit(TinderTestState.inProgress(
           session: session,
-          currentCard: session.currentCard!,
+          currentCard: session.currentShownCard!,
         ));
         unawaited(_persistSession(session));
       case ResultFailed():
@@ -159,6 +154,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
     if (active.session.testId != testId) return false;
 
     _swapSides = active.params.swapSides;
+    _chaosSides = active.params.chaosSides;
     _answerIndex = active.params.answerIndex;
     _mixup = active.params.mixup;
     _mixupMin = active.params.mixupMin;
@@ -174,7 +170,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
       return true;
     }
 
-    final currentCard = active.session.currentCard;
+    final currentCard = active.session.currentShownCard;
     if (currentCard == null) {
       emit(const TinderTestState.empty());
       return true;
@@ -188,14 +184,33 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
   }
 
   TestSession _createSession(String testId, List<CardEntity> cards) {
-    final shuffledCards = List<CardEntity>.from(cards)..shuffle();
+    final shuffledCards = List<CardEntity>.from(cards)..shuffle(_random);
     return TestSession(
       testId: testId,
       cards: shuffledCards,
       currentIndex: 0,
       results: const [],
       startedAt: DateTime.now(),
+      swappedCardIds: _pickSwappedCardIds(shuffledCards),
+      answerIndex: _answerIndex,
     );
+  }
+
+  /// Какие карточки показать обратной стороной.
+  ///
+  /// В «Хаосе» сторона выбирается на каждую карточку независимо. Выбор
+  /// делается один раз при старте и живёт в сессии, поэтому отмена ответа
+  /// и возобновление показывают вопрос той же стороной.
+  Set<String> _pickSwappedCardIds(List<CardEntity> cards) {
+    if (_chaosSides) {
+      return {
+        for (final card in cards)
+          if (_random.nextBool()) card.id,
+      };
+    }
+    if (_swapSides) return {for (final card in cards) card.id};
+
+    return const {};
   }
 
   Future<void> _onSwipedLeft(
@@ -241,7 +256,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
     } else {
       emit(TinderTestState.inProgress(
         session: updatedSession,
-        currentCard: updatedSession.currentCard!,
+        currentCard: updatedSession.currentShownCard!,
       ));
       unawaited(_persistSession(updatedSession));
     }
@@ -288,7 +303,9 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
     final result = await _testAttemptRepository.recordAttempt(
       session,
       mixup: _mixup,
-      swapSides: _swapSides,
+      // В «Хаосе» перевёрнута только часть вопросов — прохождение
+      // инвертированным не считается.
+      swapSides: _swapSides && !_chaosSides,
     );
     return switch (result) {
       ResultOk(:final data) => data,
@@ -326,6 +343,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
       testId: testId,
       swapSides: _swapSides,
       answerIndex: _answerIndex,
+      chaosSides: _chaosSides,
       mixup: _mixup,
       mixupMin: _mixupMin,
       mixupMax: _mixupMax,
@@ -344,7 +362,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
     final previousSession = currentState.session.previous;
     emit(TinderTestState.inProgress(
       session: previousSession,
-      currentCard: previousSession.currentCard!,
+      currentCard: previousSession.currentShownCard!,
       undoneResult: currentState.session.results.last,
     ));
     unawaited(_persistSession(previousSession));
@@ -361,6 +379,7 @@ final class TinderTestBloc extends Bloc<TinderTestEvent, TinderTestState> {
         mixupMax: _mixupMax,
         algorithm: _algorithm,
         groupId: _groupId,
+        chaosSides: _chaosSides,
       ),
       testTitle: _testTitle,
       updatedAt: DateTime.now(),

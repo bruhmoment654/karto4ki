@@ -20,7 +20,12 @@ mixin _$TestSession {
  int get currentIndex;/// Results for answered cards.
  List<CardResult> get results;/// Session start time.
  DateTime get startedAt;/// Session completion time (null if not completed).
- DateTime? get completedAt;
+ DateTime? get completedAt;/// Карточки, которые показываются обратной стороной.
+///
+/// В [cards] карточки всегда в оригинале: по нему считаются ключ вопроса,
+/// статистика и история. Сторона — только то, как вопрос показан.
+ Set<String> get swappedCardIds;/// Какой вариант ответа становится вопросом у перевёрнутой карточки.
+ int get answerIndex;
 /// Create a copy of TestSession
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,16 +36,16 @@ $TestSessionCopyWith<TestSession> get copyWith => _$TestSessionCopyWithImpl<Test
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TestSession&&(identical(other.testId, testId) || other.testId == testId)&&const DeepCollectionEquality().equals(other.cards, cards)&&(identical(other.currentIndex, currentIndex) || other.currentIndex == currentIndex)&&const DeepCollectionEquality().equals(other.results, results)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TestSession&&(identical(other.testId, testId) || other.testId == testId)&&const DeepCollectionEquality().equals(other.cards, cards)&&(identical(other.currentIndex, currentIndex) || other.currentIndex == currentIndex)&&const DeepCollectionEquality().equals(other.results, results)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other.swappedCardIds, swappedCardIds)&&(identical(other.answerIndex, answerIndex) || other.answerIndex == answerIndex));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,testId,const DeepCollectionEquality().hash(cards),currentIndex,const DeepCollectionEquality().hash(results),startedAt,completedAt);
+int get hashCode => Object.hash(runtimeType,testId,const DeepCollectionEquality().hash(cards),currentIndex,const DeepCollectionEquality().hash(results),startedAt,completedAt,const DeepCollectionEquality().hash(swappedCardIds),answerIndex);
 
 @override
 String toString() {
-  return 'TestSession(testId: $testId, cards: $cards, currentIndex: $currentIndex, results: $results, startedAt: $startedAt, completedAt: $completedAt)';
+  return 'TestSession(testId: $testId, cards: $cards, currentIndex: $currentIndex, results: $results, startedAt: $startedAt, completedAt: $completedAt, swappedCardIds: $swappedCardIds, answerIndex: $answerIndex)';
 }
 
 
@@ -51,7 +56,7 @@ abstract mixin class $TestSessionCopyWith<$Res>  {
   factory $TestSessionCopyWith(TestSession value, $Res Function(TestSession) _then) = _$TestSessionCopyWithImpl;
 @useResult
 $Res call({
- String testId, List<CardEntity> cards, int currentIndex, List<CardResult> results, DateTime startedAt, DateTime? completedAt
+ String testId, List<CardEntity> cards, int currentIndex, List<CardResult> results, DateTime startedAt, DateTime? completedAt, Set<String> swappedCardIds, int answerIndex
 });
 
 
@@ -68,7 +73,7 @@ class _$TestSessionCopyWithImpl<$Res>
 
 /// Create a copy of TestSession
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? testId = null,Object? cards = null,Object? currentIndex = null,Object? results = null,Object? startedAt = null,Object? completedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? testId = null,Object? cards = null,Object? currentIndex = null,Object? results = null,Object? startedAt = null,Object? completedAt = freezed,Object? swappedCardIds = null,Object? answerIndex = null,}) {
   return _then(_self.copyWith(
 testId: null == testId ? _self.testId : testId // ignore: cast_nullable_to_non_nullable
 as String,cards: null == cards ? _self.cards : cards // ignore: cast_nullable_to_non_nullable
@@ -76,7 +81,9 @@ as List<CardEntity>,currentIndex: null == currentIndex ? _self.currentIndex : cu
 as int,results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
 as List<CardResult>,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,swappedCardIds: null == swappedCardIds ? _self.swappedCardIds : swappedCardIds // ignore: cast_nullable_to_non_nullable
+as Set<String>,answerIndex: null == answerIndex ? _self.answerIndex : answerIndex // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -158,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String testId,  List<CardEntity> cards,  int currentIndex,  List<CardResult> results,  DateTime startedAt,  DateTime? completedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String testId,  List<CardEntity> cards,  int currentIndex,  List<CardResult> results,  DateTime startedAt,  DateTime? completedAt,  Set<String> swappedCardIds,  int answerIndex)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TestSession() when $default != null:
-return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.startedAt,_that.completedAt);case _:
+return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.startedAt,_that.completedAt,_that.swappedCardIds,_that.answerIndex);case _:
   return orElse();
 
 }
@@ -179,10 +186,10 @@ return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String testId,  List<CardEntity> cards,  int currentIndex,  List<CardResult> results,  DateTime startedAt,  DateTime? completedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String testId,  List<CardEntity> cards,  int currentIndex,  List<CardResult> results,  DateTime startedAt,  DateTime? completedAt,  Set<String> swappedCardIds,  int answerIndex)  $default,) {final _that = this;
 switch (_that) {
 case _TestSession():
-return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.startedAt,_that.completedAt);}
+return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.startedAt,_that.completedAt,_that.swappedCardIds,_that.answerIndex);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -196,10 +203,10 @@ return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String testId,  List<CardEntity> cards,  int currentIndex,  List<CardResult> results,  DateTime startedAt,  DateTime? completedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String testId,  List<CardEntity> cards,  int currentIndex,  List<CardResult> results,  DateTime startedAt,  DateTime? completedAt,  Set<String> swappedCardIds,  int answerIndex)?  $default,) {final _that = this;
 switch (_that) {
 case _TestSession() when $default != null:
-return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.startedAt,_that.completedAt);case _:
+return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.startedAt,_that.completedAt,_that.swappedCardIds,_that.answerIndex);case _:
   return null;
 
 }
@@ -211,7 +218,7 @@ return $default(_that.testId,_that.cards,_that.currentIndex,_that.results,_that.
 
 
 class _TestSession extends TestSession {
-  const _TestSession({required this.testId, required final  List<CardEntity> cards, required this.currentIndex, required final  List<CardResult> results, required this.startedAt, this.completedAt}): _cards = cards,_results = results,super._();
+  const _TestSession({required this.testId, required final  List<CardEntity> cards, required this.currentIndex, required final  List<CardResult> results, required this.startedAt, this.completedAt, final  Set<String> swappedCardIds = const <String>{}, this.answerIndex = 0}): _cards = cards,_results = results,_swappedCardIds = swappedCardIds,super._();
   
 
 /// Test identifier.
@@ -240,6 +247,23 @@ class _TestSession extends TestSession {
 @override final  DateTime startedAt;
 /// Session completion time (null if not completed).
 @override final  DateTime? completedAt;
+/// Карточки, которые показываются обратной стороной.
+///
+/// В [cards] карточки всегда в оригинале: по нему считаются ключ вопроса,
+/// статистика и история. Сторона — только то, как вопрос показан.
+ final  Set<String> _swappedCardIds;
+/// Карточки, которые показываются обратной стороной.
+///
+/// В [cards] карточки всегда в оригинале: по нему считаются ключ вопроса,
+/// статистика и история. Сторона — только то, как вопрос показан.
+@override@JsonKey() Set<String> get swappedCardIds {
+  if (_swappedCardIds is EqualUnmodifiableSetView) return _swappedCardIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_swappedCardIds);
+}
+
+/// Какой вариант ответа становится вопросом у перевёрнутой карточки.
+@override@JsonKey() final  int answerIndex;
 
 /// Create a copy of TestSession
 /// with the given fields replaced by the non-null parameter values.
@@ -251,16 +275,16 @@ _$TestSessionCopyWith<_TestSession> get copyWith => __$TestSessionCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TestSession&&(identical(other.testId, testId) || other.testId == testId)&&const DeepCollectionEquality().equals(other._cards, _cards)&&(identical(other.currentIndex, currentIndex) || other.currentIndex == currentIndex)&&const DeepCollectionEquality().equals(other._results, _results)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TestSession&&(identical(other.testId, testId) || other.testId == testId)&&const DeepCollectionEquality().equals(other._cards, _cards)&&(identical(other.currentIndex, currentIndex) || other.currentIndex == currentIndex)&&const DeepCollectionEquality().equals(other._results, _results)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other._swappedCardIds, _swappedCardIds)&&(identical(other.answerIndex, answerIndex) || other.answerIndex == answerIndex));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,testId,const DeepCollectionEquality().hash(_cards),currentIndex,const DeepCollectionEquality().hash(_results),startedAt,completedAt);
+int get hashCode => Object.hash(runtimeType,testId,const DeepCollectionEquality().hash(_cards),currentIndex,const DeepCollectionEquality().hash(_results),startedAt,completedAt,const DeepCollectionEquality().hash(_swappedCardIds),answerIndex);
 
 @override
 String toString() {
-  return 'TestSession(testId: $testId, cards: $cards, currentIndex: $currentIndex, results: $results, startedAt: $startedAt, completedAt: $completedAt)';
+  return 'TestSession(testId: $testId, cards: $cards, currentIndex: $currentIndex, results: $results, startedAt: $startedAt, completedAt: $completedAt, swappedCardIds: $swappedCardIds, answerIndex: $answerIndex)';
 }
 
 
@@ -271,7 +295,7 @@ abstract mixin class _$TestSessionCopyWith<$Res> implements $TestSessionCopyWith
   factory _$TestSessionCopyWith(_TestSession value, $Res Function(_TestSession) _then) = __$TestSessionCopyWithImpl;
 @override @useResult
 $Res call({
- String testId, List<CardEntity> cards, int currentIndex, List<CardResult> results, DateTime startedAt, DateTime? completedAt
+ String testId, List<CardEntity> cards, int currentIndex, List<CardResult> results, DateTime startedAt, DateTime? completedAt, Set<String> swappedCardIds, int answerIndex
 });
 
 
@@ -288,7 +312,7 @@ class __$TestSessionCopyWithImpl<$Res>
 
 /// Create a copy of TestSession
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? testId = null,Object? cards = null,Object? currentIndex = null,Object? results = null,Object? startedAt = null,Object? completedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? testId = null,Object? cards = null,Object? currentIndex = null,Object? results = null,Object? startedAt = null,Object? completedAt = freezed,Object? swappedCardIds = null,Object? answerIndex = null,}) {
   return _then(_TestSession(
 testId: null == testId ? _self.testId : testId // ignore: cast_nullable_to_non_nullable
 as String,cards: null == cards ? _self._cards : cards // ignore: cast_nullable_to_non_nullable
@@ -296,7 +320,9 @@ as List<CardEntity>,currentIndex: null == currentIndex ? _self.currentIndex : cu
 as int,results: null == results ? _self._results : results // ignore: cast_nullable_to_non_nullable
 as List<CardResult>,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,swappedCardIds: null == swappedCardIds ? _self._swappedCardIds : swappedCardIds // ignore: cast_nullable_to_non_nullable
+as Set<String>,answerIndex: null == answerIndex ? _self.answerIndex : answerIndex // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

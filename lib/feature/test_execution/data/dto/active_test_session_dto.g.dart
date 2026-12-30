@@ -31,6 +31,10 @@ ActiveTestSessionDto _$ActiveTestSessionDtoFromJson(
       'launchParams',
       (v) => LaunchParamsDto.fromJson(v as Map<String, dynamic>),
     ),
+    swappedCardIds: $checkedConvert(
+      'swappedCardIds',
+      (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
+    ),
   );
   return val;
 });
@@ -46,4 +50,5 @@ Map<String, dynamic> _$ActiveTestSessionDtoToJson(
   'cards': instance.cards.map((e) => e.toJson()).toList(),
   'results': instance.results.map((e) => e.toJson()).toList(),
   'launchParams': instance.launchParams.toJson(),
+  'swappedCardIds': instance.swappedCardIds,
 };

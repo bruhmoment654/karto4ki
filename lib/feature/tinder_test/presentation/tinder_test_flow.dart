@@ -18,6 +18,9 @@ class TinderTestFlow extends StatelessWidget implements AutoRouteWrapper {
   final String testId;
   final bool swapSides;
   final int answerIndex;
+
+  /// «Хаос»: сторона выбирается случайно на каждый вопрос.
+  final bool chaosSides;
   final bool mixup;
   final int mixupMin;
   final int mixupMax;
@@ -35,6 +38,7 @@ class TinderTestFlow extends StatelessWidget implements AutoRouteWrapper {
     this.mixupMax = 5,
     this.resume = false,
     this.groupId,
+    this.chaosSides = false,
     super.key,
   });
 
@@ -75,6 +79,7 @@ class TinderTestFlow extends StatelessWidget implements AutoRouteWrapper {
           testId: testId,
           swapSides: swapSides,
           answerIndex: answerIndex,
+          chaosSides: chaosSides,
           mixup: mixup,
           mixupMin: mixupMin,
           mixupMax: mixupMax,

@@ -75,6 +75,7 @@ class _GroupsListScreenState extends State<GroupsListScreen>
         mixupMax: session.params.mixupMax,
         resume: true,
         groupId: session.params.groupId,
+        chaosSides: session.params.chaosSides,
       ),
     );
   }

@@ -21,6 +21,13 @@ class ActiveTestSessionDto {
   final List<CardResultDto> results;
   final LaunchParamsDto launchParams;
 
+  /// Карточки, показанные обратной стороной; сами карточки в [cards] лежат
+  /// в оригинале.
+  ///
+  /// `null` — сессию сохранила версия, которая при инверсии записывала
+  /// карточки уже перевёрнутыми.
+  final List<String>? swappedCardIds;
+
   const ActiveTestSessionDto({
     required this.testId,
     required this.testTitle,
@@ -30,6 +37,7 @@ class ActiveTestSessionDto {
     required this.cards,
     required this.results,
     required this.launchParams,
+    this.swappedCardIds,
   });
 
   factory ActiveTestSessionDto.fromJson(Map<String, dynamic> json) =>
