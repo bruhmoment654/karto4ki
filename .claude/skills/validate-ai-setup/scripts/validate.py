@@ -8,6 +8,8 @@ Usage:
     python3 validate.py --project-root /path/to/project
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -20,7 +22,7 @@ FRONTMATTER_DELIM = re.compile(r'^---\s*$', re.MULTILINE)
 BAD_EXAMPLE_MARKERS = re.compile(
     r'\b(BAD|incorrect|wrong|don\'t|avoid)\b', re.IGNORECASE,
 )
-PROHIBITED_TOOLS = ('fvm', 'flutter', 'dart', 'melos', 'mason', 'dcm', 'fastlane', 'bundle')
+PROHIBITED_TOOLS = ('flutter', 'dart', 'melos', 'mason', 'fastlane', 'bundle')
 
 AI_REVIEW_RULES_FILE = 'AI_CODE_REVIEW_RULES.md'
 AI_REVIEW_SOURCE_COMMENT = re.compile(

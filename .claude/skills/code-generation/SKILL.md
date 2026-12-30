@@ -1,70 +1,62 @@
 ---
 name: code-generation
-description: Execute code generation for created source files. Handles build_runner (freezed, json_serializable, retrofit, auto_route, theme_tailor, flutter_gen) and localization via Melos. Use after creating or modifying source files that require code generation.
+description: Execute code generation for created source files. Handles build_runner (freezed, json_serializable, retrofit, auto_route, theme_tailor, flutter_gen, drift), localization and pigeon. Use after creating or modifying source files that require code generation.
 ---
 
 # Code Generation Skill
 
 ## When to Use
 
-After creating or modifying source files that contain `part` directives for generated files (`.g.dart`, `.freezed.dart`, `.gr.dart`, `.tailor.dart`) or localization `.arb` files.
+After creating or modifying source files that contain `part` directives for generated files
+(`.g.dart`, `.freezed.dart`, `.gr.dart`, `.tailor.dart`), Drift tables or DAOs, localization `.arb`
+files in `lib/l10n/`, or pigeon definitions in `pigeons/`.
+
+Generated files are tracked in git. A fresh worktree does not need generation until you change a source.
 
 ## Prerequisites
 
 - All source files are saved with correct annotations and `part` directives
 - No syntax errors in source files
-- Dependencies bootstrapped (`make bootstrap`)
+- Dependencies are fetched: `fvm flutter pub get`
 
 ## Execution
 
-### 1. Choose Generation Scope
+The project is a single package (`quizzerg`); every command runs from the project root.
 
-**Scoped (preferred)** — fastest, use when you changed a few files and want to regenerate only specific outputs.
+### 1. Run Generation
 
-`--build-filter` filters **output** files (`.g.dart`, `.freezed.dart`, etc.), not source files. It accepts glob patterns. The path is relative to the **project root** — the package is auto-resolved from the path prefix.
+**build_runner** — always for the whole project. It takes about 15 seconds.
 
 ```bash
-# Single output file
-make gen-scope scope="apps/main/lib/feature/auth/domain/entity/user.g.dart"
-
-# All freezed outputs in a folder
-make gen-scope scope="apps/main/lib/feature/auth/**/*.freezed.dart"
-
-# All generated outputs for a specific source (matches user.g.dart, user.freezed.dart, etc.)
-make gen-scope scope="apps/main/lib/feature/auth/domain/entity/user.*.dart"
-
-# All generated outputs in a module
-make gen-scope scope="modules/datasource/network/lib/**/*.g.dart"
-
-# Multiple generator types via brace expansion
-make gen-scope scope="apps/main/lib/feature/auth/**/*.{g,freezed}.dart"
+fvm dart run build_runner build
 ```
 
-Parameters:
-- `scope` — glob pattern for generated **output** files, relative to the project root. The package root (`pubspec.yaml`) is auto-resolved from the path prefix.
+Do NOT pass `--build-filter`: in a worktree without a build cache a filtered run deletes every
+generated file outside the filter. If `git status --short lib` shows deleted `*.g.dart` or
+`*.freezed.dart` files, run the full build again — it restores them byte for byte.
 
-**Module-scoped** — use when many files in one module changed:
+`--delete-conflicting-outputs` was removed from `build_runner` and is ignored; do not add it.
+
+**Localization only** — after modifying `lib/l10n/app_en.arb` or `lib/l10n/app_ru.arb`:
+
 ```bash
-make gen-app           # apps/main (freezed, json_serializable, retrofit, auto_route, flutter_gen)
-make gen-ui            # modules/ui (theme_tailor, flutter_gen + localization)
-make gen-network       # modules/datasource/network (json_serializable, retrofit)
-make gen-persistence   # modules/datasource/persistence (json_serializable)
+fvm flutter gen-l10n
 ```
 
-**All modules** — use when changes span multiple modules:
+**Pigeon** — after modifying `pigeons/google_auth.dart`:
+
 ```bash
-make gen-all
+fvm dart run pigeon --input pigeons/google_auth.dart
 ```
 
-**Localization only** — after modifying `.arb` files in `modules/ui/lib/l10n/`:
-```bash
-make gen-l10n
-```
+Do not use `make codegen`: it formats the whole project afterwards and fills the diff with unrelated lines.
 
 ### 2. Verify Results
 
 - Check expected generated files exist and are non-empty
 - Review command output for errors
+- `git status --short lib`: only outputs of the sources you changed are modified. A clean tree
+  regenerates with no diff, so unrelated generated files in the diff are a defect to report, not to commit.
 
 ### 3. Handle Failures
 
@@ -75,20 +67,7 @@ If generation fails:
 2. Delete problematic generated file if corrupted
 3. Re-run generation
 
-For verbose output: add `--verbose` flag to the underlying `build_runner` command.
-
-## Module Structure
-
-This is a Melos monorepo. Each module runs `build_runner` independently.
-
-**Important:** `build.yaml` does NOT inherit from parent directories. Every module using code generation must have its own `build.yaml`.
-
-| Module | Path | Generators |
-|--------|------|------------|
-| app | `apps/main` | freezed, json_serializable, retrofit, auto_route |
-| ui | `modules/ui` | theme_tailor, flutter_gen, gen-l10n |
-| network | `modules/datasource/network` | json_serializable, retrofit |
-| persistence | `modules/datasource/persistence` | json_serializable, drift |
+For verbose output: add `--verbose` to the `build_runner` command.
 
 ## Output
 
@@ -96,7 +75,6 @@ This is a Melos monorepo. Each module runs `build_runner` independently.
 ### Code Generation Results
 
 **Command:** {executed command}
-**Scope:** {scope pattern, module name, or "all"}
 
 | Source File | Generated File | Status |
 |-------------|----------------|--------|

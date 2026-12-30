@@ -1,14 +1,27 @@
 ---
-description: Запуск команд в терминале.
-globs: 
+description: Запуск команд проекта — зависимости, анализ, тесты, кодогенерация. Применяй, когда запускаешь любую команду в терминале.
+globs:
 alwaysApply: false
 ---
-# Makefile Usage
+# Project Commands
 
-To run commands in this project, please use the [Makefile](mdc:Makefile).
+Запускай команды через `fvm` напрямую. Полная таблица — [WORKFLOW.md](mdc:WORKFLOW.md) §3.
 
-For example, to generate code (e.g., after creating freezed models or running retrofit), use the command:
-`make codegen`
+```bash
+fvm flutter pub get
+fvm dart analyze lib test
+fvm flutter test
+fvm dart run build_runner build
+fvm flutter gen-l10n
+```
 
-To list all available commands and their descriptions, use the command:
-`make help`
+## Про make
+
+Цели [Makefile](mdc:Makefile) и `make/*.mk` оборачивают те же команды, но `make/legacy.mk`
+подключает `.env`, которого нет в git. В дереве без `.env` падает любая цель `make`.
+
+1. Не создавай и не копируй `.env`, чтобы заработал `make`.
+2. Не запускай `make format`, `make format-soft` и `make codegen`: они форматируют весь `lib`
+   и `test` и дают шумовой дифф. Форматируй только новые файлы: `fvm dart format <файл>`.
+3. Цели сборки и выкладки (`build-*`, `ez-*-deploy`, `bump-*`, `set-version`, `firebase-init-*`)
+   запускает только владелец.

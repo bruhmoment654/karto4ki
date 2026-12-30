@@ -11,25 +11,28 @@ Run automated fixes and static analysis iteratively until zero errors remain.
 
 ---
 
-## Allowed Commands (Strict Allowlist)
+## Commands
 
-You MUST use ONLY the following commands during verification. **Do NOT call underlying tools directly.**
+Run from the project root. A fresh worktree needs `fvm flutter pub get` first.
 
-| Action | Command | Notes |
-|--------|---------|-------|
-| Autofix (scoped) | `make autofix-scope DIR=<package_dir> SCOPE=<relative_path>` | Runs both `dart fix` and `dcm fix` in the specified package |
-| Analyze (scoped) | `make analyze-scope DIR=<package_dir> SCOPE=<relative_path>` | Runs both `dart analyze` and `dcm analyze` in the specified package |
+| Action | Command |
+|--------|---------|
+| Autofix (scoped) | `fvm dart fix --apply <path>` |
+| Analyze (scoped) | `fvm dart analyze <path>` |
+| DCM lints (scoped) | `dcm analyze <path>` |
+| Analyze whole project | `fvm dart analyze lib test` |
 
-- `DIR` — package directory from project root (e.g. `apps/main`, `modules/datasource/network`)
-- `SCOPE` — path relative to the package directory (e.g. `lib/feature/app/app.dart`, `lib/feature/app`). Defaults to `lib`.
+`<path>` is a file or folder relative to the project root, e.g. `lib/feature/sync/domain/service/sync_engine.dart`.
 
-**FORBIDDEN — never call these directly:**
-- `dart analyze` / `fvm dart analyze`
-- `dcm analyze` / `dcm fix`
-- `fvm dart fix`
-- Any other analysis or fix command not listed above
+**Do NOT run:**
+- `make format`, `make format-soft`, `make codegen`, or `dart format` on a folder or an existing file —
+  existing code uses the old formatter style and the diff fills with unrelated lines.
+  Format only files you created: `fvm dart format <new_file>`.
+- `dcm fix` without reading its diff afterwards.
+- bare `dart` / `flutter` without `fvm`.
 
-The `make` wrappers ensure consistent flags and tool ordering. Always use them.
+`make` targets are not used: they fail in a worktree without `.env`
+(see [makefile-usage](mdc:.cursor/rules/makefile-usage.mdc)).
 
 ---
 
@@ -39,11 +42,17 @@ For each target file (newly created or modified `*.dart` files):
 
 ```
 REPEAT:
-    1. make autofix-scope DIR=<package_dir> SCOPE=<relative/path/to/file.dart>
-    2. make analyze-scope DIR=<package_dir> SCOPE=<relative/path/to/file.dart>
-    3. IF errors persist after autofix → fix manually, then GOTO 1
-    4. CONTINUE until zero errors
+    1. fvm dart fix --apply <path/to/file.dart>
+    2. fvm dart analyze <path/to/file.dart>
+    3. dcm analyze <path/to/file.dart>
+    4. IF errors persist after autofix → fix manually, then GOTO 1
+    5. CONTINUE until zero errors and zero new warnings
 ```
+
+Then run `fvm dart analyze lib test` once: a change can break callers outside the edited files.
+
+The project baseline has a few `info` deprecation notices in files you did not touch — leave them.
+Report the count before and after; your change must not add to it.
 
 **Escalation:** If the same error persists after 3+ manual fix attempts, document as blocker.
 
@@ -56,6 +65,7 @@ REPEAT:
 
 **Files verified:** {count}
 **Iterations:** {number}
+**Project analyze:** {N issues before} → {N issues after}
 
 | File | Iterations | Status |
 |------|------------|--------|
@@ -71,6 +81,6 @@ REPEAT:
 
 - Always run autofix before analyze
 - Try autofix again after manual changes
-- Do not skip files or ignore warnings
+- Do not skip files or ignore warnings in files you changed
 - Do not proceed with unresolved errors
-- Use ONLY the commands from the Allowed Commands table — no exceptions
+- Review what autofix changed: `git diff <path>` must contain only lines related to your change
