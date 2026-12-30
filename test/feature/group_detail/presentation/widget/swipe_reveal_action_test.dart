@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
@@ -153,50 +151,67 @@ void main() {
     expect(tester.getTopLeft(card('a')).dx, 0);
   });
 
-  testWidgets('кнопка растёт вместе со смещением, иконка не меняется', (
-    tester,
-  ) async {
+  testWidgets('контейнер кнопки обрезает неподвижную иконку', (tester) async {
     await pumpList(tester);
     final button = find.byKey(SwipeRevealAction.actionKey);
     final icon = find.byIcon(Icons.delete_outline_rounded);
-    final iconRects = <Rect>{};
+    // Ширина кнопки без зазора — 72: 1 пиксель, 25 %, 50 % и 100 %.
+    const widths = [1.0, 18.0, 36.0, 72.0];
+    final iconRects = <Rect>[];
 
     final gesture = await tester.startGesture(tester.getCenter(card('a')));
-    // Первые 20 пикселей уходят на распознавание смаха.
+    // Первые 20 пикселей уходят на распознавание смаха, ещё 8 — зазор
+    // между карточкой и кнопкой.
     await gesture.moveBy(const Offset(-20, 0));
-    for (var offset = 4.0; offset <= _revealExtent; offset += 4) {
-      await gesture.moveBy(const Offset(-4, 0));
+    await gesture.moveBy(const Offset(-8, 0));
+    var opened = 0.0;
+    for (final width in widths) {
+      await gesture.moveBy(Offset(opened - width, 0));
+      opened = width;
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      expect(tester.getTopLeft(card('a')).dx, closeTo(-offset, 0.001));
-      // Контейнер занимает открывшееся место без зазора у карточки.
-      expect(
-        tester.getSize(button).width,
-        closeTo(math.max(0, offset - 8), 0.001),
-      );
+      // Видимая часть кнопки — ровно открывшееся место у правого края.
+      expect(tester.getSize(button).width, closeTo(width, 0.001));
       expect(tester.getTopRight(button).dx, 800);
-      if (icon.evaluate().isNotEmpty) {
-        final rect = tester.getRect(icon);
-        iconRects.add(
-          Rect.fromLTWH(
-            rect.left.roundToDouble(),
-            rect.top.roundToDouble(),
-            rect.width,
-            rect.height,
-          ),
-        );
-      }
+      // Иконка в дереве при любом смещении.
+      expect(icon, findsOneWidget);
+      iconRects.add(tester.getRect(icon));
     }
     await gesture.up();
     await tester.pumpAndSettle();
     iconRects.add(tester.getRect(icon));
 
-    // Иконка одна и та же на всех смещениях: размер и место не менялись.
-    expect(iconRects, hasLength(1));
-    expect(iconRects.single.size, const Size.square(24));
-    expect(iconRects.single.center.dx, 800 - 72 / 2);
-    expect(find.byType(Opacity), findsNothing);
+    // Иконка неподвижна: то же место и размер, что в открытой кнопке.
+    for (final rect in iconRects) {
+      expect(rect.size, const Size.square(24));
+      expect(rect.center.dx, closeTo(800 - 72 / 2, 0.001));
+      expect(rect.center.dy, closeTo(iconRects.last.center.dy, 0.001));
+    }
+    // Обрезает её форма контейнера, а не прозрачность или масштаб.
+    expect(tester.widget<Material>(button).clipBehavior, Clip.antiAlias);
+    expect(
+      find.descendant(of: button, matching: find.byType(Opacity)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('кнопка нажимается только полностью открытой', (tester) async {
+    await pumpList(tester);
+
+    final gesture = await tester.startGesture(tester.getCenter(card('a')));
+    await gesture.moveBy(const Offset(-20, 0));
+    await gesture.moveBy(const Offset(-60, 0));
+    await tester.pump();
+    await tester.tapAt(const Offset(790, 40));
+    await tester.pump();
+    expect(removed, isEmpty);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SwipeRevealAction.actionKey));
+    await tester.pumpAndSettle();
+    expect(removed, ['a']);
   });
 
   group('с нажимаемой карточкой', () {

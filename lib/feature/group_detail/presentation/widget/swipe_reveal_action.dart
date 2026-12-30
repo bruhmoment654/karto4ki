@@ -182,6 +182,7 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
                     bottom: 0,
                     width: math.max(0, _extent * progress - _gap),
                     child: _ActionButton(
+                      isActive: progress >= 1,
                       fullWidth: _actionWidth,
                       icon: widget.icon,
                       label: widget.actionLabel,
@@ -208,8 +209,9 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
   }
 }
 
-/// Кнопка действия: контейнер растягивается от нуля до [fullWidth], иконка
-/// в растяжении не участвует.
+/// Кнопка действия: контейнер растягивается от нуля до [fullWidth] и
+/// обрезает неподвижную иконку — открыта половина контейнера, видна половина
+/// иконки.
 class _ActionButton extends StatelessWidget {
   static const _iconSize = 24.0;
 
@@ -220,7 +222,11 @@ class _ActionButton extends StatelessWidget {
   final BorderRadius borderRadius;
   final VoidCallback onPressed;
 
+  /// Нажимается только полностью открытая кнопка.
+  final bool isActive;
+
   const _ActionButton({
+    required this.isActive,
     required this.fullWidth,
     required this.icon,
     required this.label,
@@ -241,30 +247,22 @@ class _ActionButton extends StatelessWidget {
         borderRadius: borderRadius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onPressed,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Иконка стоит там же, где в полностью открытой кнопке, и
-              // появляется целиком, когда контейнер до неё дорос: её не
-              // сжимает и не двигает растущая ширина.
-              final iconLeftInset = (fullWidth + _iconSize) / 2;
-              if (constraints.maxWidth < iconLeftInset) {
-                return const SizedBox.expand();
-              }
-
-              return OverflowBox(
-                alignment: Alignment.centerRight,
-                minWidth: fullWidth,
-                maxWidth: fullWidth,
-                child: Center(
-                  child: Icon(
-                    icon,
-                    size: _iconSize,
-                    color: colorScheme.onErrorContainer,
-                  ),
-                ),
-              );
-            },
+          onTap: isActive ? onPressed : null,
+          // Содержимое свёрстано в полную ширину кнопки и прижато к правому
+          // краю, от которого контейнер растёт. Иконка всегда стоит на своём
+          // месте — контейнер просто обрезает её своей формой, пока до неё
+          // не дорос.
+          child: OverflowBox(
+            alignment: Alignment.centerRight,
+            minWidth: fullWidth,
+            maxWidth: fullWidth,
+            child: Center(
+              child: Icon(
+                icon,
+                size: _iconSize,
+                color: colorScheme.onErrorContainer,
+              ),
+            ),
           ),
         ),
       ),
