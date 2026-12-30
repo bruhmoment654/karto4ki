@@ -181,6 +181,8 @@
   "commonSave": "Save",
   "commonCreate": "Create",
   "commonUndo": "Undo",
+  "commonReorderDone": "Save order",
+  "commonReorderHandle": "Drag to reorder",
   "actionSheetAccuracy": "accuracy {percent}%",
   "@actionSheetAccuracy": {
     "placeholders": {
@@ -408,6 +410,7 @@
   "groupsListActionRename": "Rename",
   "groupsListActionSettings": "Group settings",
   "groupsListActionDelete": "Delete group",
+  "groupsListReorderButton": "Reorder groups",
   "groupsListDeleteGroupTitle": "Delete “{title}”?",
   "@groupsListDeleteGroupTitle": {
     "placeholders": {
@@ -572,6 +575,8 @@
   "groupDetailStreakReset": "Reset to defaults",
   "groupDetailSettingsSheetTitle": "Mixing",
   "groupDetailSettingsButton": "Mixing settings",
+  "groupDetailReorderAction": "Arrange order",
+  "groupDetailReorderDescription": "Drag tests into the order you want",
   "groupDetailTestsHeader": "Tests",
   "groupDetailMastered": "Mastered",
   "groupDetailLearning": "Learning",

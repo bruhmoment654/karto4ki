@@ -67,6 +67,10 @@ class GroupsListRepository extends BaseRepository
       });
 
   @override
+  RequestOperation<void> saveGroupsOrder(List<String> groupIds) =>
+      makeCall(() => _groupsDatabase.saveGroupsOrder(groupIds));
+
+  @override
   RequestOperation<void> deleteGroup(String groupId) => makeCall(() async {
         await _groupsDatabase.softDeleteGroupById(groupId);
       });

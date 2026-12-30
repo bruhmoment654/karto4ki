@@ -560,6 +560,18 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get commonUndo;
 
+  /// No description provided for @commonReorderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save order'**
+  String get commonReorderDone;
+
+  /// No description provided for @commonReorderHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get commonReorderHandle;
+
   /// No description provided for @actionSheetAccuracy.
   ///
   /// In en, this message translates to:
@@ -1202,6 +1214,12 @@ abstract class AppLocalizations {
   /// **'Delete group'**
   String get groupsListActionDelete;
 
+  /// No description provided for @groupsListReorderButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder groups'**
+  String get groupsListReorderButton;
+
   /// No description provided for @groupsListDeleteGroupTitle.
   ///
   /// In en, this message translates to:
@@ -1573,6 +1591,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mixing settings'**
   String get groupDetailSettingsButton;
+
+  /// No description provided for @groupDetailReorderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange order'**
+  String get groupDetailReorderAction;
+
+  /// No description provided for @groupDetailReorderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag tests into the order you want'**
+  String get groupDetailReorderDescription;
 
   /// No description provided for @groupDetailTestsHeader.
   ///

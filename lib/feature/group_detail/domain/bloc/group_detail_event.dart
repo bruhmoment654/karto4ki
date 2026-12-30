@@ -35,4 +35,21 @@ sealed class GroupDetailEvent with _$GroupDetailEvent {
     required String testId,
     required List<String> groupIds,
   }) = _GroupDetailEvent$TestGroupsUpdated;
+
+  /// Войти в режим перетаскивания тестов.
+  const factory GroupDetailEvent.reorderStarted() =
+      _GroupDetailEvent$ReorderStarted;
+
+  /// Тесты переставлены: [testIds] — новый черновой порядок.
+  const factory GroupDetailEvent.reorderChanged({
+    required List<String> testIds,
+  }) = _GroupDetailEvent$ReorderChanged;
+
+  /// Сохранить черновой порядок и выйти из режима.
+  const factory GroupDetailEvent.reorderSaved() =
+      _GroupDetailEvent$ReorderSaved;
+
+  /// Выйти из режима без сохранения.
+  const factory GroupDetailEvent.reorderCancelled() =
+      _GroupDetailEvent$ReorderCancelled;
 }

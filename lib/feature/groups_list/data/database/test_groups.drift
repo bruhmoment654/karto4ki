@@ -9,7 +9,10 @@ CREATE TABLE test_groups (
   -- время с точностью до миллисекунд.
   server_updated_at TEXT,
   sync_state TEXT NOT NULL DEFAULT 'pending',
-  deleted_at DATETIME
+  deleted_at DATETIME,
+  -- Ручная позиция на экране групп. Локальная: на сервер не уходит.
+  -- NULL — позиция не задана, строка идёт после расставленных.
+  sort_order INTEGER
 ) AS TestGroupDatabaseDto;
 
 CREATE INDEX IF NOT EXISTS idx_test_groups_sync_state ON test_groups(sync_state);

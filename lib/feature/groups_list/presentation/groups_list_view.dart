@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
 import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
@@ -9,6 +10,7 @@ import 'package:quizzerg/feature/groups_list/presentation/groups_list_screen.dar
 import 'package:quizzerg/feature/groups_list/presentation/widget/active_session_card.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/group_card.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/groups_list_skeleton.dart';
+import 'package:quizzerg/feature/groups_list/presentation/widget/reorder_drag_handle.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_reauth_banner.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_badge.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/active_session_bloc.dart';
@@ -21,7 +23,6 @@ import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
-import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/sliver_height.dart';
 
 /// UI-слой экрана списка групп.
@@ -43,7 +44,8 @@ class GroupsListView extends StatelessWidget {
           isVisible: switch (state) {
             GroupsListState$Loading() => false,
             GroupsListState$Error() => true,
-            GroupsListState$Loaded(:final groups) => groups.isNotEmpty,
+            GroupsListState$Loaded(:final groups, :final isReordering) =>
+              groups.isNotEmpty && !isReordering,
           },
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
@@ -62,9 +64,11 @@ class GroupsListView extends StatelessWidget {
                 key: const ValueKey('groups_error'),
                 failure: failure,
               ),
-            GroupsListState$Loaded(:final groups) => _GroupsBody(
+            GroupsListState$Loaded(:final groups, :final isReordering) =>
+              _GroupsBody(
                 key: const ValueKey('groups_loaded'),
                 groups: groups,
+                isReordering: isReordering,
                 viewModel: viewModel,
               ),
           },
@@ -87,12 +91,55 @@ class _GroupsHeaderSliver extends StatelessWidget {
       child: AppPageHeader(
         title: context.l10n.groupsListTitle,
         subtitle: context.l10n.groupsListSubtitle,
-        // У гостя индикатор возвращает пустоту, и шапка выглядит как раньше.
-        action: SyncStatusBadge(
-          syncState: viewModel.syncState,
-          onTap: viewModel.onSyncBadgeTap,
-        ),
+        action: _GroupsHeaderActions(viewModel: viewModel),
       ),
+    );
+  }
+}
+
+/// Кнопки шапки: индикатор синхронизации и порядок групп.
+///
+/// Зависят от состояния списка, поэтому подписываются на него сами: кнопка
+/// порядка есть, только когда групп больше одной, а в режиме перетаскивания
+/// её сменяет галочка «принять».
+class _GroupsHeaderActions extends StatelessWidget {
+  final IGroupsListViewModel viewModel;
+
+  const _GroupsHeaderActions({required this.viewModel});
+
+  @override
+  Widget build(BuildContext context) {
+    return StateStreamableBuilder<GroupsListState>(
+      bloc: viewModel.groupsListState,
+      builder: (context, state) {
+        final isReordering = state.isReorderingOrFalse;
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // У гостя индикатор возвращает пустоту, и шапка выглядит как
+            // раньше.
+            SyncStatusBadge(
+              syncState: viewModel.syncState,
+              onTap: viewModel.onSyncBadgeTap,
+            ),
+            if (isReordering)
+              IconButton.filled(
+                key: const ValueKey('groups_reorder_done'),
+                onPressed: viewModel.onReorderDonePressed,
+                tooltip: context.l10n.commonReorderDone,
+                icon: const Icon(Icons.check_rounded),
+              )
+            else if (state.groupsOrEmpty.length > 1)
+              IconButton(
+                key: const ValueKey('groups_reorder'),
+                onPressed: viewModel.onReorderPressed,
+                tooltip: context.l10n.groupsListReorderButton,
+                icon: const Icon(Icons.swap_vert_rounded),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -156,51 +203,82 @@ class _GroupsErrorBody extends StatelessWidget {
 
 class _GroupsBody extends StatelessWidget {
   final List<TestGroupEntity> groups;
+  final bool isReordering;
   final IGroupsListViewModel viewModel;
 
   const _GroupsBody({
     required this.groups,
+    required this.isReordering,
     required this.viewModel,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AnimationLimiter(
-      child: CustomScrollView(
-        slivers: [
-          _GroupsHeaderSliver(viewModel: viewModel),
-          _ReauthBannerSliver(viewModel: viewModel),
-          _ActiveSessionSliver(viewModel: viewModel, groups: groups),
+    // Системный «назад» в режиме перетаскивания отменяет его, а не уводит
+    // с экрана.
+    return PopScope(
+      canPop: !isReordering,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) viewModel.onReorderCancelled();
+      },
+      child: AnimationLimiter(
+        child: CustomScrollView(
+          slivers: [
+            _GroupsHeaderSliver(viewModel: viewModel),
+            _ReauthBannerSliver(viewModel: viewModel),
+            _ActiveSessionSliver(viewModel: viewModel, groups: groups),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverList.separated(
+              // Список один в обоих режимах: смена виджета пересоздала бы
+              // карточки и заново проиграла их появление. Вне режима ручек
+              // нет, поэтому перетаскивание не начинается.
+              sliver: SliverReorderableList(
                 itemCount: groups.length,
-                separatorBuilder: (_, __) => const Height(16),
+                proxyDecorator: ReorderDragHandle.proxyDecorator,
+                onReorderStart: (_) => HapticFeedback.mediumImpact(),
+                onReorderItem: (oldIndex, newIndex) => viewModel.onGroupsReordered(
+                  ReorderDragHandle.movedIds(
+                    [for (final group in groups) group.id],
+                    oldIndex,
+                    newIndex,
+                  ),
+                ),
                 itemBuilder: (context, index) {
                   final group = groups[index];
-                  final tile = GroupCard(
-                    group: group,
-                    index: index,
-                    onTap: () => viewModel.onGroupTapped(group),
-                    onLongPress: () => viewModel.onGroupLongPressed(group),
-                  );
 
-                  return StaggeredAppear(position: index, child: tile);
+                  return Padding(
+                    key: ValueKey(group.id),
+                    padding: EdgeInsets.only(
+                      bottom: index == groups.length - 1 ? 0 : 16,
+                    ),
+                    child: StaggeredAppear(
+                      position: index,
+                      child: GroupCard(
+                        group: group,
+                        index: index,
+                        onTap: () => viewModel.onGroupTapped(group),
+                        onLongPress: () => viewModel.onGroupLongPressed(group),
+                        dragHandle:
+                            isReordering ? ReorderDragHandle(index: index) : null,
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
-          // Без прокручиваемого тела: пустой экран не прокручивается и шапка
-          // не уезжает. Со списком занимает только остаток экрана (обычно 0).
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: _EmptyGroupsSwitcher(
-              isEmpty: groups.isEmpty,
-              onCreatePressed: viewModel.onAddGroupPressed,
+            // Без прокручиваемого тела: пустой экран не прокручивается и шапка
+            // не уезжает. Со списком занимает только остаток экрана (обычно 0).
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: _EmptyGroupsSwitcher(
+                isEmpty: groups.isEmpty,
+                onCreatePressed: viewModel.onAddGroupPressed,
+              ),
             ),
-          ),
-          const SliverHeight(32),
-        ],
+            const SliverHeight(32),
+          ],
+        ),
       ),
     );
   }

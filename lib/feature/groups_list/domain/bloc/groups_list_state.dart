@@ -11,6 +11,10 @@ sealed class GroupsListState with _$GroupsListState {
   /// Группы загружены.
   const factory GroupsListState.loaded({
     required List<TestGroupEntity> groups,
+
+    /// Режим перетаскивания: `groups` — черновой порядок, в базу он уходит
+    /// только по «принять».
+    @Default(false) bool isReordering,
   }) = GroupsListState$Loaded;
 
   /// Ошибка.
@@ -22,5 +26,11 @@ sealed class GroupsListState with _$GroupsListState {
   List<TestGroupEntity> get groupsOrEmpty => switch (this) {
         GroupsListState$Loaded(:final groups) => groups,
         _ => [],
+      };
+
+  /// Включён ли режим перетаскивания.
+  bool get isReorderingOrFalse => switch (this) {
+        GroupsListState$Loaded(:final isReordering) => isReordering,
+        _ => false,
       };
 }

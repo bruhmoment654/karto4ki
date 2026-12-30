@@ -52,7 +52,9 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
 
   @override
   void onBackPressed() {
-    Navigator.of(context).pop();
+    // maybePop, а не pop: в режиме перетаскивания «назад» отменяет режим
+    // (PopScope во View), а не закрывает экран.
+    Navigator.of(context).maybePop();
   }
 
   @override
@@ -66,16 +68,45 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
   @override
   void onSettingsPressed() {
     final mixupBloc = context.read<MixupBloc>();
+    final groupBloc = context.read<GroupDetailBloc>();
+    // Расставлять нечего, пока тестов меньше двух.
+    final canReorder = groupBloc.state.testsOrEmpty.length > 1;
     DialogController.showBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      builder: (_) => BlocProvider.value(
+      builder: (sheetContext) => BlocProvider.value(
         value: mixupBloc,
-        child: const GroupMixupSheet(),
+        child: GroupMixupSheet(
+          onReorderPressed: canReorder
+              ? () {
+                  Navigator.of(sheetContext).pop();
+                  groupBloc.add(const GroupDetailEvent.reorderStarted());
+                }
+              : null,
+        ),
       ),
     );
+  }
+
+  @override
+  void onReorderDonePressed() {
+    context.read<GroupDetailBloc>().add(const GroupDetailEvent.reorderSaved());
+  }
+
+  @override
+  void onReorderCancelled() {
+    context
+        .read<GroupDetailBloc>()
+        .add(const GroupDetailEvent.reorderCancelled());
+  }
+
+  @override
+  void onTestsReordered(List<String> testIds) {
+    context
+        .read<GroupDetailBloc>()
+        .add(GroupDetailEvent.reorderChanged(testIds: testIds));
   }
 
   @override
@@ -423,6 +454,15 @@ abstract interface class IGroupDetailViewModel {
 
   void onEditTitlePressed();
 
-  /// Открыть шторку настроек подмешивания.
+  /// Открыть шторку настроек: подмешивание и пункт «Расставить порядок».
   void onSettingsPressed();
+
+  /// Принять порядок тестов и выйти из режима перетаскивания.
+  void onReorderDonePressed();
+
+  /// Выйти из режима перетаскивания без сохранения («назад»).
+  void onReorderCancelled();
+
+  /// Тесты переставлены: [testIds] — новый порядок.
+  void onTestsReordered(List<String> testIds);
 }

@@ -102,6 +102,13 @@ class GroupDetailRepository extends BaseRepository
       });
 
   @override
+  RequestOperation<void> saveTestsOrder({
+    required String groupId,
+    required List<String> testIds,
+  }) =>
+      makeCall(() => _groupsDatabase.saveTestsOrder(groupId, testIds));
+
+  @override
   RequestOperation<void> renameTest({
     required String testId,
     required String title,

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:quizzerg/uikit/snackbars/sliding_snack_bar.dart';
 
 /// Единая точка показа снеков.
 ///
 /// Экраны не собирают [SnackBar] руками: вызов идёт через [show] или
 /// [showError], поэтому оформление и длительность правятся в одном месте.
+/// Все снеки выезжают снизу и так же уезжают — см. [SlidingSnackBar].
 /// Ошибки пока выглядят так же, как обычные снеки — [showError] размечает
 /// места вызова, чтобы будущее оформление ошибок не пришлось искать по экранам.
 class SnackController {
@@ -45,7 +47,7 @@ class SnackController {
   }) {
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     return messenger.showSnackBar(
-      SnackBar(
+      SlidingSnackBar(
         content: Text(message),
         duration: duration,
         // Снек с действием по умолчанию висит, пока его не закроют, — здесь
@@ -53,6 +55,7 @@ class SnackController {
         persist: false,
         action: SnackBarAction(label: undoLabel, onPressed: () {}),
       ),
+      snackBarAnimationStyle: SlidingSnackBar.animationStyle,
     );
   }
 
@@ -66,6 +69,9 @@ class SnackController {
     // и пользователь читает уже неактуальные сообщения.
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), duration: duration));
+      ..showSnackBar(
+        SlidingSnackBar(content: Text(message), duration: duration),
+        snackBarAnimationStyle: SlidingSnackBar.animationStyle,
+      );
   }
 }

@@ -9,6 +9,7 @@ import 'package:quizzerg/core/feature/core/failures/not_found_failure.dart';
 import 'package:quizzerg/core/feature/core/failures/unknown_failure.dart';
 import 'package:quizzerg/feature/group_detail/domain/repository/i_group_detail_repository.dart';
 import 'package:quizzerg/feature/groups_list/domain/entity/test_group_entity.dart';
+import 'package:quizzerg/feature/groups_list/domain/service/manual_order.dart';
 import 'package:quizzerg/feature/sync/domain/repository/i_sync_signal_repository.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:rxdart/rxdart.dart';
@@ -39,6 +40,11 @@ final class GroupDetailBloc extends Bloc<GroupDetailEvent, GroupDetailState> {
         _GroupDetailEvent$TitleUpdated() => _onTitleUpdated(event, emit),
         _GroupDetailEvent$TestGroupsUpdated() =>
           _onTestGroupsUpdated(event, emit),
+        _GroupDetailEvent$ReorderStarted() => _onReorderStarted(event, emit),
+        _GroupDetailEvent$ReorderChanged() => _onReorderChanged(event, emit),
+        _GroupDetailEvent$ReorderSaved() => _onReorderSaved(event, emit),
+        _GroupDetailEvent$ReorderCancelled() =>
+          _onReorderCancelled(event, emit),
       },
     );
 
@@ -170,7 +176,83 @@ final class GroupDetailBloc extends Bloc<GroupDetailEvent, GroupDetailState> {
     }
   }
 
-  Future<void> _reloadData(Emitter<GroupDetailState> emit) async {
+  void _onReorderStarted(
+    _GroupDetailEvent$ReorderStarted event,
+    Emitter<GroupDetailState> emit,
+  ) {
+    final current = state;
+    if (current is! GroupDetailState$Loaded || current.tests.length < 2) return;
+
+    emit(current.copyWith(isReordering: true));
+  }
+
+  void _onReorderChanged(
+    _GroupDetailEvent$ReorderChanged event,
+    Emitter<GroupDetailState> emit,
+  ) {
+    final current = state;
+    if (current is! GroupDetailState$Loaded || !current.isReordering) return;
+
+    emit(
+      current.copyWith(
+        tests: ManualOrder.apply(
+          current.tests,
+          event.testIds,
+          (test) => test.id,
+        ),
+      ),
+    );
+  }
+
+  /// Порядок локальный и на сервер не уходит, поэтому синхронизацию
+  /// сохранение не будит.
+  Future<void> _onReorderSaved(
+    _GroupDetailEvent$ReorderSaved event,
+    Emitter<GroupDetailState> emit,
+  ) async {
+    final groupId = _currentGroupId;
+    final current = state;
+    if (groupId == null ||
+        current is! GroupDetailState$Loaded ||
+        !current.isReordering) {
+      return;
+    }
+
+    final result = await _repository.saveTestsOrder(
+      groupId: groupId,
+      testIds: current.tests.map((test) => test.id).toList(),
+    );
+    switch (result) {
+      case ResultOk():
+        final latest = state;
+        if (latest is GroupDetailState$Loaded) {
+          emit(latest.copyWith(isReordering: false));
+        }
+      case ResultFailed(:final error, :final stackTrace):
+        emit(GroupDetailState.error(
+          failure: UnknownFailure.fromException(error, stackTrace),
+        ));
+    }
+  }
+
+  /// Отмена возвращает сохранённый порядок — список перечитывается из базы.
+  Future<void> _onReorderCancelled(
+    _GroupDetailEvent$ReorderCancelled event,
+    Emitter<GroupDetailState> emit,
+  ) async {
+    final current = state;
+    if (current is! GroupDetailState$Loaded || !current.isReordering) return;
+
+    await _reloadData(emit, keepReorder: false);
+  }
+
+  /// [keepReorder] — сохранять ли режим перетаскивания и черновой порядок:
+  /// фоновая перезагрузка (синхронизация, прогресс, удаление теста) не должна
+  /// сбрасывать то, что пользователь уже расставил.
+  Future<void> _reloadData(
+    Emitter<GroupDetailState> emit, {
+    bool keepReorder = true,
+  }) async {
     final groupId = _currentGroupId;
     if (groupId == null) return;
 
@@ -187,7 +269,12 @@ final class GroupDetailBloc extends Bloc<GroupDetailEvent, GroupDetailState> {
         final testsResult = await _repository.getTestsByGroupId(groupId);
         switch (testsResult) {
           case ResultOk(data: final tests):
-            await _emitLoaded(group: data, tests: tests, emit: emit);
+            await _emitLoaded(
+              group: data,
+              tests: tests,
+              emit: emit,
+              keepReorder: keepReorder,
+            );
           case ResultFailed(:final error, :final stackTrace):
             emit(GroupDetailState.error(
               failure: UnknownFailure.fromException(error, stackTrace),
@@ -205,6 +292,7 @@ final class GroupDetailBloc extends Bloc<GroupDetailEvent, GroupDetailState> {
     required TestGroupEntity group,
     required List<TestEntity> tests,
     required Emitter<GroupDetailState> emit,
+    required bool keepReorder,
   }) async {
     final allGroupsResult = await _repository.getAllGroups();
     final bindingsResult = await _repository.getGroupIdsForTests(
@@ -216,11 +304,24 @@ final class GroupDetailBloc extends Bloc<GroupDetailEvent, GroupDetailState> {
           ResultOk(data: final allGroups),
           ResultOk(data: final groupIdsByTest),
         ):
+        final current = state;
+        final draft = keepReorder &&
+                current is GroupDetailState$Loaded &&
+                current.isReordering
+            ? current.tests
+            : null;
         emit(GroupDetailState.loaded(
           group: group,
-          tests: tests,
+          tests: draft == null
+              ? tests
+              : ManualOrder.apply(
+                  tests,
+                  draft.map((test) => test.id).toList(),
+                  (test) => test.id,
+                ),
           allGroups: allGroups,
           groupIdsByTest: groupIdsByTest,
+          isReordering: draft != null,
         ));
       case (ResultFailed(:final error, :final stackTrace), _):
         emit(GroupDetailState.error(

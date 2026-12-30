@@ -16,8 +16,41 @@ class GroupsDatabase extends DatabaseAccessor<AppDatabase>
     with _$GroupsDatabaseMixin {
   GroupsDatabase(super.attachedDatabase);
 
-  /// Получить все группы.
-  Future<List<TestGroupDatabaseDto>> getAllGroups() => _alive().get();
+  /// Получить все группы в ручном порядке.
+  ///
+  /// Группы без позиции идут после расставленных, в порядке создания —
+  /// так же, как стояли до появления ручного порядка.
+  Future<List<TestGroupDatabaseDto>> getAllGroups() => (_alive()
+        ..orderBy([
+          (tbl) => OrderingTerm.asc(tbl.sortOrder, nulls: NullsOrder.last),
+          (tbl) => OrderingTerm.asc(tbl.rowId),
+        ]))
+      .get();
+
+  /// Записать ручной порядок групп: позиция — индекс в [groupIds].
+  ///
+  /// Порядок локальный, поэтому `updated_at` и `sync_state` не трогаются:
+  /// перестановка не делает группу неотправленной.
+  Future<void> saveGroupsOrder(List<String> groupIds) => transaction(() async {
+        for (final (index, id) in groupIds.indexed) {
+          await (update(testGroups)..where((tbl) => tbl.id.equals(id)))
+              .write(TestGroupsCompanion(sortOrder: Value(index)));
+        }
+      });
+
+  /// Записать ручной порядок тестов в группе: позиция — индекс в [testIds].
+  Future<void> saveTestsOrder(String groupId, List<String> testIds) =>
+      transaction(() async {
+        for (final (index, testId) in testIds.indexed) {
+          await (update(testGroupEntries)
+                ..where(
+                  (entry) =>
+                      entry.groupId.equals(groupId) &
+                      entry.testId.equals(testId),
+                ))
+              .write(TestGroupEntriesCompanion(sortOrder: Value(index)));
+        }
+      });
 
   /// Получить группу по id.
   Future<TestGroupDatabaseDto?> getGroupById(String id) =>
@@ -109,10 +142,18 @@ class GroupsDatabase extends DatabaseAccessor<AppDatabase>
             ))
           .write(fields);
 
-  /// Получить id тестов в группе.
+  /// Получить id тестов в группе в ручном порядке.
+  ///
+  /// Тесты без позиции идут после расставленных, по id — так же, как стояли
+  /// до появления ручного порядка.
   Future<List<String>> getTestIdsByGroupId(String groupId) async {
     final entries = await (select(testGroupEntries)
-          ..where((entry) => entry.groupId.equals(groupId)))
+          ..where((entry) => entry.groupId.equals(groupId))
+          ..orderBy([
+            (entry) =>
+                OrderingTerm.asc(entry.sortOrder, nulls: NullsOrder.last),
+            (entry) => OrderingTerm.asc(entry.testId),
+          ]))
         .get();
     return entries.map((entry) => entry.testId).toList();
   }
@@ -174,10 +215,18 @@ class GroupsDatabase extends DatabaseAccessor<AppDatabase>
   }
 
   /// Обновить привязки теста к группам (в транзакции).
+  ///
+  /// Меняется только разница: связи, которые остались, не пересоздаются —
+  /// иначе каждое обновление теста (в том числе pull с сервера) стирало бы
+  /// его ручную позицию в группах.
   Future<void> updateTestGroups(String testId, List<String> groupIds) =>
       transaction(() async {
         await (delete(testGroupEntries)
-              ..where((entry) => entry.testId.equals(testId)))
+              ..where(
+                (entry) =>
+                    entry.testId.equals(testId) &
+                    entry.groupId.isNotIn(groupIds),
+              ))
             .go();
         for (final groupId in groupIds) {
           await into(testGroupEntries).insert(

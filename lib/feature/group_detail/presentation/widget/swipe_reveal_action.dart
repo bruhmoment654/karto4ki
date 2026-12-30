@@ -1,0 +1,241 @@
+import 'package:flutter/material.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
+
+/// Область, в которой открыта не больше чем одна [SwipeRevealAction].
+///
+/// Оборачивает прокручиваемый список: открытая карточка закрывается, когда
+/// список начинают прокручивать, трогают другую карточку или открывают её.
+class SwipeRevealScope extends StatefulWidget {
+  final Widget child;
+
+  const SwipeRevealScope({required this.child, super.key});
+
+  @override
+  State<SwipeRevealScope> createState() => _SwipeRevealScopeState();
+}
+
+class _SwipeRevealScopeState extends State<SwipeRevealScope> {
+  _SwipeRevealActionState? _open;
+
+  void _didOpen(_SwipeRevealActionState item) {
+    _closeExcept(item);
+    _open = item;
+  }
+
+  void _didClose(_SwipeRevealActionState item) {
+    if (identical(_open, item)) _open = null;
+  }
+
+  void _closeExcept(_SwipeRevealActionState? item) {
+    final open = _open;
+    if (open != null && !identical(open, item)) open._close();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollStartNotification>(
+      onNotification: (_) {
+        _closeExcept(null);
+
+        return false;
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Карточка, которую смахивают влево, чтобы показать кнопку действия.
+///
+/// Смахнуть карточку целиком нельзя: она сдвигается ровно на ширину кнопки
+/// и остаётся в этом положении. Само действие выполняет только нажатие на
+/// кнопку; обратный смах или тап по карточке прячут кнопку.
+class SwipeRevealAction extends StatefulWidget {
+  /// Ключ кнопки действия — для тестов.
+  static const actionKey = ValueKey('swipe_reveal_action');
+
+  final Widget child;
+  final IconData icon;
+
+  /// Подпись кнопки для экранного диктора и подсказки.
+  final String actionLabel;
+  final VoidCallback onActionPressed;
+
+  /// Скругление кнопки — то же, что у карточки.
+  final BorderRadius borderRadius;
+
+  /// Выключенная карточка не смахивается, открытая закрывается.
+  final bool enabled;
+
+  const SwipeRevealAction({
+    required this.child,
+    required this.icon,
+    required this.actionLabel,
+    required this.onActionPressed,
+    required this.borderRadius,
+    this.enabled = true,
+    super.key,
+  });
+
+  @override
+  State<SwipeRevealAction> createState() => _SwipeRevealActionState();
+}
+
+class _SwipeRevealActionState extends State<SwipeRevealAction>
+    with SingleTickerProviderStateMixin {
+  static const _actionWidth = 72.0;
+  static const _gap = 8.0;
+  static const _extent = _actionWidth + _gap;
+
+  /// Скорость смаха, после которой карточка доезжает в сторону жеста,
+  /// даже если не пройдена половина пути.
+  static const _flingVelocity = 300.0;
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.fast,
+  );
+  _SwipeRevealScopeState? _scope;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scope = context.findAncestorStateOfType<_SwipeRevealScopeState>();
+  }
+
+  @override
+  void didUpdateWidget(SwipeRevealAction oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled && oldWidget.enabled) {
+      _controller.value = 0;
+      _scope?._didClose(this);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scope?._didClose(this);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onDragStart(DragStartDetails details) {
+    _controller.stop();
+    _scope?._didOpen(this);
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    _controller.value -= (details.primaryDelta ?? 0) / _extent;
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    final shouldOpen = switch (velocity) {
+      < -_flingVelocity => true,
+      > _flingVelocity => false,
+      _ => _controller.value >= 0.5,
+    };
+    if (shouldOpen) {
+      _controller.animateTo(1, curve: AppMotion.emphasized);
+    } else {
+      _close();
+    }
+  }
+
+  void _close() {
+    _scope?._didClose(this);
+    if (mounted) _controller.animateTo(0, curve: AppMotion.emphasized);
+  }
+
+  void _onActionPressed() {
+    _close();
+    widget.onActionPressed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnabled = widget.enabled;
+
+    return Listener(
+      onPointerDown: (_) => _scope?._closeExcept(this),
+      child: GestureDetector(
+        onHorizontalDragStart: isEnabled ? _onDragStart : null,
+        onHorizontalDragUpdate: isEnabled ? _onDragUpdate : null,
+        onHorizontalDragEnd: isEnabled ? _onDragEnd : null,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final progress = _controller.value;
+            final isRevealed = progress > 0;
+
+            return Stack(
+              children: [
+                // Кнопка строится, только пока карточка сдвинута: иначе она
+                // просвечивала бы под карточкой во время её появления.
+                if (isRevealed)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: _actionWidth,
+                    child: Opacity(
+                      opacity: progress,
+                      child: _ActionButton(
+                        icon: widget.icon,
+                        label: widget.actionLabel,
+                        borderRadius: widget.borderRadius,
+                        onPressed: _onActionPressed,
+                      ),
+                    ),
+                  ),
+                Transform.translate(
+                  offset: Offset(-_extent * progress, 0),
+                  child: GestureDetector(
+                    // Тап по сдвинутой карточке прячет кнопку, а не
+                    // открывает карточку.
+                    onTap: isRevealed ? _close : null,
+                    child: IgnorePointer(ignoring: isRevealed, child: child),
+                  ),
+                ),
+              ],
+            );
+          },
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final BorderRadius borderRadius;
+  final VoidCallback onPressed;
+
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.borderRadius,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        key: SwipeRevealAction.actionKey,
+        color: colorScheme.errorContainer,
+        borderRadius: borderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: Icon(icon, color: colorScheme.onErrorContainer),
+        ),
+      ),
+    );
+  }
+}

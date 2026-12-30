@@ -19,7 +19,11 @@ import 'package:quizzerg/uikit/switch/app_switch.dart';
 /// открывается поверх экрана, поэтому блок передаётся через
 /// `BlocProvider.value`.
 class GroupMixupSheet extends StatefulWidget {
-  const GroupMixupSheet({super.key});
+  /// Тап по пункту «Расставить порядок». Не задан — пункта нет: порядок
+  /// тестов настраивается только из деталки группы.
+  final VoidCallback? onReorderPressed;
+
+  const GroupMixupSheet({this.onReorderPressed, super.key});
 
   @override
   State<GroupMixupSheet> createState() => _GroupMixupSheetState();
@@ -143,6 +147,10 @@ class _GroupMixupSheetState extends State<GroupMixupSheet> {
                         )
                       : const SizedBox(width: double.infinity),
                 ),
+                if (widget.onReorderPressed case final onReorderPressed?) ...[
+                  const _SheetDivider(),
+                  _ReorderItem(onPressed: onReorderPressed),
+                ],
               ],
             );
           },
@@ -183,6 +191,54 @@ class _SheetDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const Divider(height: 1, indent: 16, endIndent: 16);
+}
+
+/// Пункт «Расставить порядок»: включает режим перетаскивания тестов.
+class _ReorderItem extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _ReorderItem({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return InkWell(
+      key: const ValueKey('group_reorder_item'),
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(AppDimens.radius16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.groupDetailReorderAction,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const Height(3),
+                  Text(
+                    context.l10n.groupDetailReorderDescription,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Width(14),
+            Icon(
+              Icons.swap_vert_rounded,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _MixupCountSlider extends StatelessWidget {

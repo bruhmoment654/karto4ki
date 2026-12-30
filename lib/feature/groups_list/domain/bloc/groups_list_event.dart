@@ -21,4 +21,20 @@ sealed class GroupsListEvent with _$GroupsListEvent {
   const factory GroupsListEvent.groupDeleted({
     required String groupId,
   }) = _GroupsListEvent$GroupDeleted;
+
+  /// Войти в режим перетаскивания.
+  const factory GroupsListEvent.reorderStarted() =
+      _GroupsListEvent$ReorderStarted;
+
+  /// Группы переставлены: [groupIds] — новый черновой порядок.
+  const factory GroupsListEvent.reorderChanged({
+    required List<String> groupIds,
+  }) = _GroupsListEvent$ReorderChanged;
+
+  /// Сохранить черновой порядок и выйти из режима.
+  const factory GroupsListEvent.reorderSaved() = _GroupsListEvent$ReorderSaved;
+
+  /// Выйти из режима без сохранения.
+  const factory GroupsListEvent.reorderCancelled() =
+      _GroupsListEvent$ReorderCancelled;
 }

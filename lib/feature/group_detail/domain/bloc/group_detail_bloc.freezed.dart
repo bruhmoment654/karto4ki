@@ -55,7 +55,7 @@ extension GroupDetailEventPatterns on GroupDetailEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _GroupDetailEvent$Started value)?  started,TResult Function( _GroupDetailEvent$TestAdded value)?  testAdded,TResult Function( _GroupDetailEvent$TestRemoved value)?  testRemoved,TResult Function( _GroupDetailEvent$TestRenamed value)?  testRenamed,TResult Function( _GroupDetailEvent$TitleUpdated value)?  titleUpdated,TResult Function( _GroupDetailEvent$TestGroupsUpdated value)?  testGroupsUpdated,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _GroupDetailEvent$Started value)?  started,TResult Function( _GroupDetailEvent$TestAdded value)?  testAdded,TResult Function( _GroupDetailEvent$TestRemoved value)?  testRemoved,TResult Function( _GroupDetailEvent$TestRenamed value)?  testRenamed,TResult Function( _GroupDetailEvent$TitleUpdated value)?  titleUpdated,TResult Function( _GroupDetailEvent$TestGroupsUpdated value)?  testGroupsUpdated,TResult Function( _GroupDetailEvent$ReorderStarted value)?  reorderStarted,TResult Function( _GroupDetailEvent$ReorderChanged value)?  reorderChanged,TResult Function( _GroupDetailEvent$ReorderSaved value)?  reorderSaved,TResult Function( _GroupDetailEvent$ReorderCancelled value)?  reorderCancelled,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _GroupDetailEvent$Started() when started != null:
@@ -64,7 +64,11 @@ return testAdded(_that);case _GroupDetailEvent$TestRemoved() when testRemoved !=
 return testRemoved(_that);case _GroupDetailEvent$TestRenamed() when testRenamed != null:
 return testRenamed(_that);case _GroupDetailEvent$TitleUpdated() when titleUpdated != null:
 return titleUpdated(_that);case _GroupDetailEvent$TestGroupsUpdated() when testGroupsUpdated != null:
-return testGroupsUpdated(_that);case _:
+return testGroupsUpdated(_that);case _GroupDetailEvent$ReorderStarted() when reorderStarted != null:
+return reorderStarted(_that);case _GroupDetailEvent$ReorderChanged() when reorderChanged != null:
+return reorderChanged(_that);case _GroupDetailEvent$ReorderSaved() when reorderSaved != null:
+return reorderSaved(_that);case _GroupDetailEvent$ReorderCancelled() when reorderCancelled != null:
+return reorderCancelled(_that);case _:
   return orElse();
 
 }
@@ -82,7 +86,7 @@ return testGroupsUpdated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _GroupDetailEvent$Started value)  started,required TResult Function( _GroupDetailEvent$TestAdded value)  testAdded,required TResult Function( _GroupDetailEvent$TestRemoved value)  testRemoved,required TResult Function( _GroupDetailEvent$TestRenamed value)  testRenamed,required TResult Function( _GroupDetailEvent$TitleUpdated value)  titleUpdated,required TResult Function( _GroupDetailEvent$TestGroupsUpdated value)  testGroupsUpdated,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _GroupDetailEvent$Started value)  started,required TResult Function( _GroupDetailEvent$TestAdded value)  testAdded,required TResult Function( _GroupDetailEvent$TestRemoved value)  testRemoved,required TResult Function( _GroupDetailEvent$TestRenamed value)  testRenamed,required TResult Function( _GroupDetailEvent$TitleUpdated value)  titleUpdated,required TResult Function( _GroupDetailEvent$TestGroupsUpdated value)  testGroupsUpdated,required TResult Function( _GroupDetailEvent$ReorderStarted value)  reorderStarted,required TResult Function( _GroupDetailEvent$ReorderChanged value)  reorderChanged,required TResult Function( _GroupDetailEvent$ReorderSaved value)  reorderSaved,required TResult Function( _GroupDetailEvent$ReorderCancelled value)  reorderCancelled,}){
 final _that = this;
 switch (_that) {
 case _GroupDetailEvent$Started():
@@ -91,7 +95,11 @@ return testAdded(_that);case _GroupDetailEvent$TestRemoved():
 return testRemoved(_that);case _GroupDetailEvent$TestRenamed():
 return testRenamed(_that);case _GroupDetailEvent$TitleUpdated():
 return titleUpdated(_that);case _GroupDetailEvent$TestGroupsUpdated():
-return testGroupsUpdated(_that);}
+return testGroupsUpdated(_that);case _GroupDetailEvent$ReorderStarted():
+return reorderStarted(_that);case _GroupDetailEvent$ReorderChanged():
+return reorderChanged(_that);case _GroupDetailEvent$ReorderSaved():
+return reorderSaved(_that);case _GroupDetailEvent$ReorderCancelled():
+return reorderCancelled(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -105,7 +113,7 @@ return testGroupsUpdated(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _GroupDetailEvent$Started value)?  started,TResult? Function( _GroupDetailEvent$TestAdded value)?  testAdded,TResult? Function( _GroupDetailEvent$TestRemoved value)?  testRemoved,TResult? Function( _GroupDetailEvent$TestRenamed value)?  testRenamed,TResult? Function( _GroupDetailEvent$TitleUpdated value)?  titleUpdated,TResult? Function( _GroupDetailEvent$TestGroupsUpdated value)?  testGroupsUpdated,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _GroupDetailEvent$Started value)?  started,TResult? Function( _GroupDetailEvent$TestAdded value)?  testAdded,TResult? Function( _GroupDetailEvent$TestRemoved value)?  testRemoved,TResult? Function( _GroupDetailEvent$TestRenamed value)?  testRenamed,TResult? Function( _GroupDetailEvent$TitleUpdated value)?  titleUpdated,TResult? Function( _GroupDetailEvent$TestGroupsUpdated value)?  testGroupsUpdated,TResult? Function( _GroupDetailEvent$ReorderStarted value)?  reorderStarted,TResult? Function( _GroupDetailEvent$ReorderChanged value)?  reorderChanged,TResult? Function( _GroupDetailEvent$ReorderSaved value)?  reorderSaved,TResult? Function( _GroupDetailEvent$ReorderCancelled value)?  reorderCancelled,}){
 final _that = this;
 switch (_that) {
 case _GroupDetailEvent$Started() when started != null:
@@ -114,7 +122,11 @@ return testAdded(_that);case _GroupDetailEvent$TestRemoved() when testRemoved !=
 return testRemoved(_that);case _GroupDetailEvent$TestRenamed() when testRenamed != null:
 return testRenamed(_that);case _GroupDetailEvent$TitleUpdated() when titleUpdated != null:
 return titleUpdated(_that);case _GroupDetailEvent$TestGroupsUpdated() when testGroupsUpdated != null:
-return testGroupsUpdated(_that);case _:
+return testGroupsUpdated(_that);case _GroupDetailEvent$ReorderStarted() when reorderStarted != null:
+return reorderStarted(_that);case _GroupDetailEvent$ReorderChanged() when reorderChanged != null:
+return reorderChanged(_that);case _GroupDetailEvent$ReorderSaved() when reorderSaved != null:
+return reorderSaved(_that);case _GroupDetailEvent$ReorderCancelled() when reorderCancelled != null:
+return reorderCancelled(_that);case _:
   return null;
 
 }
@@ -131,7 +143,7 @@ return testGroupsUpdated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String groupId)?  started,TResult Function( String title,  String? description)?  testAdded,TResult Function( String testId)?  testRemoved,TResult Function( String testId,  String title)?  testRenamed,TResult Function( String title)?  titleUpdated,TResult Function( String testId,  List<String> groupIds)?  testGroupsUpdated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String groupId)?  started,TResult Function( String title,  String? description)?  testAdded,TResult Function( String testId)?  testRemoved,TResult Function( String testId,  String title)?  testRenamed,TResult Function( String title)?  titleUpdated,TResult Function( String testId,  List<String> groupIds)?  testGroupsUpdated,TResult Function()?  reorderStarted,TResult Function( List<String> testIds)?  reorderChanged,TResult Function()?  reorderSaved,TResult Function()?  reorderCancelled,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GroupDetailEvent$Started() when started != null:
 return started(_that.groupId);case _GroupDetailEvent$TestAdded() when testAdded != null:
@@ -139,7 +151,11 @@ return testAdded(_that.title,_that.description);case _GroupDetailEvent$TestRemov
 return testRemoved(_that.testId);case _GroupDetailEvent$TestRenamed() when testRenamed != null:
 return testRenamed(_that.testId,_that.title);case _GroupDetailEvent$TitleUpdated() when titleUpdated != null:
 return titleUpdated(_that.title);case _GroupDetailEvent$TestGroupsUpdated() when testGroupsUpdated != null:
-return testGroupsUpdated(_that.testId,_that.groupIds);case _:
+return testGroupsUpdated(_that.testId,_that.groupIds);case _GroupDetailEvent$ReorderStarted() when reorderStarted != null:
+return reorderStarted();case _GroupDetailEvent$ReorderChanged() when reorderChanged != null:
+return reorderChanged(_that.testIds);case _GroupDetailEvent$ReorderSaved() when reorderSaved != null:
+return reorderSaved();case _GroupDetailEvent$ReorderCancelled() when reorderCancelled != null:
+return reorderCancelled();case _:
   return orElse();
 
 }
@@ -157,7 +173,7 @@ return testGroupsUpdated(_that.testId,_that.groupIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String groupId)  started,required TResult Function( String title,  String? description)  testAdded,required TResult Function( String testId)  testRemoved,required TResult Function( String testId,  String title)  testRenamed,required TResult Function( String title)  titleUpdated,required TResult Function( String testId,  List<String> groupIds)  testGroupsUpdated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String groupId)  started,required TResult Function( String title,  String? description)  testAdded,required TResult Function( String testId)  testRemoved,required TResult Function( String testId,  String title)  testRenamed,required TResult Function( String title)  titleUpdated,required TResult Function( String testId,  List<String> groupIds)  testGroupsUpdated,required TResult Function()  reorderStarted,required TResult Function( List<String> testIds)  reorderChanged,required TResult Function()  reorderSaved,required TResult Function()  reorderCancelled,}) {final _that = this;
 switch (_that) {
 case _GroupDetailEvent$Started():
 return started(_that.groupId);case _GroupDetailEvent$TestAdded():
@@ -165,7 +181,11 @@ return testAdded(_that.title,_that.description);case _GroupDetailEvent$TestRemov
 return testRemoved(_that.testId);case _GroupDetailEvent$TestRenamed():
 return testRenamed(_that.testId,_that.title);case _GroupDetailEvent$TitleUpdated():
 return titleUpdated(_that.title);case _GroupDetailEvent$TestGroupsUpdated():
-return testGroupsUpdated(_that.testId,_that.groupIds);}
+return testGroupsUpdated(_that.testId,_that.groupIds);case _GroupDetailEvent$ReorderStarted():
+return reorderStarted();case _GroupDetailEvent$ReorderChanged():
+return reorderChanged(_that.testIds);case _GroupDetailEvent$ReorderSaved():
+return reorderSaved();case _GroupDetailEvent$ReorderCancelled():
+return reorderCancelled();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -179,7 +199,7 @@ return testGroupsUpdated(_that.testId,_that.groupIds);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String groupId)?  started,TResult? Function( String title,  String? description)?  testAdded,TResult? Function( String testId)?  testRemoved,TResult? Function( String testId,  String title)?  testRenamed,TResult? Function( String title)?  titleUpdated,TResult? Function( String testId,  List<String> groupIds)?  testGroupsUpdated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String groupId)?  started,TResult? Function( String title,  String? description)?  testAdded,TResult? Function( String testId)?  testRemoved,TResult? Function( String testId,  String title)?  testRenamed,TResult? Function( String title)?  titleUpdated,TResult? Function( String testId,  List<String> groupIds)?  testGroupsUpdated,TResult? Function()?  reorderStarted,TResult? Function( List<String> testIds)?  reorderChanged,TResult? Function()?  reorderSaved,TResult? Function()?  reorderCancelled,}) {final _that = this;
 switch (_that) {
 case _GroupDetailEvent$Started() when started != null:
 return started(_that.groupId);case _GroupDetailEvent$TestAdded() when testAdded != null:
@@ -187,7 +207,11 @@ return testAdded(_that.title,_that.description);case _GroupDetailEvent$TestRemov
 return testRemoved(_that.testId);case _GroupDetailEvent$TestRenamed() when testRenamed != null:
 return testRenamed(_that.testId,_that.title);case _GroupDetailEvent$TitleUpdated() when titleUpdated != null:
 return titleUpdated(_that.title);case _GroupDetailEvent$TestGroupsUpdated() when testGroupsUpdated != null:
-return testGroupsUpdated(_that.testId,_that.groupIds);case _:
+return testGroupsUpdated(_that.testId,_that.groupIds);case _GroupDetailEvent$ReorderStarted() when reorderStarted != null:
+return reorderStarted();case _GroupDetailEvent$ReorderChanged() when reorderChanged != null:
+return reorderChanged(_that.testIds);case _GroupDetailEvent$ReorderSaved() when reorderSaved != null:
+return reorderSaved();case _GroupDetailEvent$ReorderCancelled() when reorderCancelled != null:
+return reorderCancelled();case _:
   return null;
 
 }
@@ -604,6 +628,174 @@ as List<String>,
 }
 
 /// @nodoc
+
+
+class _GroupDetailEvent$ReorderStarted implements GroupDetailEvent {
+  const _GroupDetailEvent$ReorderStarted();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupDetailEvent$ReorderStarted);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'GroupDetailEvent.reorderStarted()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _GroupDetailEvent$ReorderChanged implements GroupDetailEvent {
+  const _GroupDetailEvent$ReorderChanged({required final  List<String> testIds}): _testIds = testIds;
+  
+
+ final  List<String> _testIds;
+ List<String> get testIds {
+  if (_testIds is EqualUnmodifiableListView) return _testIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_testIds);
+}
+
+
+/// Create a copy of GroupDetailEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GroupDetailEvent$ReorderChangedCopyWith<_GroupDetailEvent$ReorderChanged> get copyWith => __$GroupDetailEvent$ReorderChangedCopyWithImpl<_GroupDetailEvent$ReorderChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupDetailEvent$ReorderChanged&&const DeepCollectionEquality().equals(other._testIds, _testIds));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_testIds));
+
+@override
+String toString() {
+  return 'GroupDetailEvent.reorderChanged(testIds: $testIds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$GroupDetailEvent$ReorderChangedCopyWith<$Res> implements $GroupDetailEventCopyWith<$Res> {
+  factory _$GroupDetailEvent$ReorderChangedCopyWith(_GroupDetailEvent$ReorderChanged value, $Res Function(_GroupDetailEvent$ReorderChanged) _then) = __$GroupDetailEvent$ReorderChangedCopyWithImpl;
+@useResult
+$Res call({
+ List<String> testIds
+});
+
+
+
+
+}
+/// @nodoc
+class __$GroupDetailEvent$ReorderChangedCopyWithImpl<$Res>
+    implements _$GroupDetailEvent$ReorderChangedCopyWith<$Res> {
+  __$GroupDetailEvent$ReorderChangedCopyWithImpl(this._self, this._then);
+
+  final _GroupDetailEvent$ReorderChanged _self;
+  final $Res Function(_GroupDetailEvent$ReorderChanged) _then;
+
+/// Create a copy of GroupDetailEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? testIds = null,}) {
+  return _then(_GroupDetailEvent$ReorderChanged(
+testIds: null == testIds ? _self._testIds : testIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _GroupDetailEvent$ReorderSaved implements GroupDetailEvent {
+  const _GroupDetailEvent$ReorderSaved();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupDetailEvent$ReorderSaved);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'GroupDetailEvent.reorderSaved()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _GroupDetailEvent$ReorderCancelled implements GroupDetailEvent {
+  const _GroupDetailEvent$ReorderCancelled();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupDetailEvent$ReorderCancelled);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'GroupDetailEvent.reorderCancelled()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
 mixin _$GroupDetailState {
 
 
@@ -714,11 +906,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( TestGroupEntity group,  List<TestEntity> tests,  List<TestGroupEntity> allGroups,  Map<String, List<String>> groupIdsByTest)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( TestGroupEntity group,  List<TestEntity> tests,  List<TestGroupEntity> allGroups,  Map<String, List<String>> groupIdsByTest,  bool isReordering)?  loaded,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case GroupDetailState$Loading() when loading != null:
 return loading();case GroupDetailState$Loaded() when loaded != null:
-return loaded(_that.group,_that.tests,_that.allGroups,_that.groupIdsByTest);case GroupDetailState$Error() when error != null:
+return loaded(_that.group,_that.tests,_that.allGroups,_that.groupIdsByTest,_that.isReordering);case GroupDetailState$Error() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -737,11 +929,11 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( TestGroupEntity group,  List<TestEntity> tests,  List<TestGroupEntity> allGroups,  Map<String, List<String>> groupIdsByTest)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( TestGroupEntity group,  List<TestEntity> tests,  List<TestGroupEntity> allGroups,  Map<String, List<String>> groupIdsByTest,  bool isReordering)  loaded,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case GroupDetailState$Loading():
 return loading();case GroupDetailState$Loaded():
-return loaded(_that.group,_that.tests,_that.allGroups,_that.groupIdsByTest);case GroupDetailState$Error():
+return loaded(_that.group,_that.tests,_that.allGroups,_that.groupIdsByTest,_that.isReordering);case GroupDetailState$Error():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -756,11 +948,11 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( TestGroupEntity group,  List<TestEntity> tests,  List<TestGroupEntity> allGroups,  Map<String, List<String>> groupIdsByTest)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( TestGroupEntity group,  List<TestEntity> tests,  List<TestGroupEntity> allGroups,  Map<String, List<String>> groupIdsByTest,  bool isReordering)?  loaded,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case GroupDetailState$Loading() when loading != null:
 return loading();case GroupDetailState$Loaded() when loaded != null:
-return loaded(_that.group,_that.tests,_that.allGroups,_that.groupIdsByTest);case GroupDetailState$Error() when error != null:
+return loaded(_that.group,_that.tests,_that.allGroups,_that.groupIdsByTest,_that.isReordering);case GroupDetailState$Error() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -805,7 +997,7 @@ String toString() {
 
 
 class GroupDetailState$Loaded extends GroupDetailState {
-  const GroupDetailState$Loaded({required this.group, required final  List<TestEntity> tests, required final  List<TestGroupEntity> allGroups, required final  Map<String, List<String>> groupIdsByTest}): _tests = tests,_allGroups = allGroups,_groupIdsByTest = groupIdsByTest,super._();
+  const GroupDetailState$Loaded({required this.group, required final  List<TestEntity> tests, required final  List<TestGroupEntity> allGroups, required final  Map<String, List<String>> groupIdsByTest, this.isReordering = false}): _tests = tests,_allGroups = allGroups,_groupIdsByTest = groupIdsByTest,super._();
   
 
  final  TestGroupEntity group;
@@ -836,6 +1028,9 @@ class GroupDetailState$Loaded extends GroupDetailState {
   return EqualUnmodifiableMapView(_groupIdsByTest);
 }
 
+/// Режим перетаскивания: `tests` — черновой порядок, в базу он уходит
+/// только по «принять».
+@JsonKey() final  bool isReordering;
 
 /// Create a copy of GroupDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -847,16 +1042,16 @@ $GroupDetailState$LoadedCopyWith<GroupDetailState$Loaded> get copyWith => _$Grou
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupDetailState$Loaded&&(identical(other.group, group) || other.group == group)&&const DeepCollectionEquality().equals(other._tests, _tests)&&const DeepCollectionEquality().equals(other._allGroups, _allGroups)&&const DeepCollectionEquality().equals(other._groupIdsByTest, _groupIdsByTest));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupDetailState$Loaded&&(identical(other.group, group) || other.group == group)&&const DeepCollectionEquality().equals(other._tests, _tests)&&const DeepCollectionEquality().equals(other._allGroups, _allGroups)&&const DeepCollectionEquality().equals(other._groupIdsByTest, _groupIdsByTest)&&(identical(other.isReordering, isReordering) || other.isReordering == isReordering));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,group,const DeepCollectionEquality().hash(_tests),const DeepCollectionEquality().hash(_allGroups),const DeepCollectionEquality().hash(_groupIdsByTest));
+int get hashCode => Object.hash(runtimeType,group,const DeepCollectionEquality().hash(_tests),const DeepCollectionEquality().hash(_allGroups),const DeepCollectionEquality().hash(_groupIdsByTest),isReordering);
 
 @override
 String toString() {
-  return 'GroupDetailState.loaded(group: $group, tests: $tests, allGroups: $allGroups, groupIdsByTest: $groupIdsByTest)';
+  return 'GroupDetailState.loaded(group: $group, tests: $tests, allGroups: $allGroups, groupIdsByTest: $groupIdsByTest, isReordering: $isReordering)';
 }
 
 
@@ -867,7 +1062,7 @@ abstract mixin class $GroupDetailState$LoadedCopyWith<$Res> implements $GroupDet
   factory $GroupDetailState$LoadedCopyWith(GroupDetailState$Loaded value, $Res Function(GroupDetailState$Loaded) _then) = _$GroupDetailState$LoadedCopyWithImpl;
 @useResult
 $Res call({
- TestGroupEntity group, List<TestEntity> tests, List<TestGroupEntity> allGroups, Map<String, List<String>> groupIdsByTest
+ TestGroupEntity group, List<TestEntity> tests, List<TestGroupEntity> allGroups, Map<String, List<String>> groupIdsByTest, bool isReordering
 });
 
 
@@ -884,13 +1079,14 @@ class _$GroupDetailState$LoadedCopyWithImpl<$Res>
 
 /// Create a copy of GroupDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? group = null,Object? tests = null,Object? allGroups = null,Object? groupIdsByTest = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? group = null,Object? tests = null,Object? allGroups = null,Object? groupIdsByTest = null,Object? isReordering = null,}) {
   return _then(GroupDetailState$Loaded(
 group: null == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
 as TestGroupEntity,tests: null == tests ? _self._tests : tests // ignore: cast_nullable_to_non_nullable
 as List<TestEntity>,allGroups: null == allGroups ? _self._allGroups : allGroups // ignore: cast_nullable_to_non_nullable
 as List<TestGroupEntity>,groupIdsByTest: null == groupIdsByTest ? _self._groupIdsByTest : groupIdsByTest // ignore: cast_nullable_to_non_nullable
-as Map<String, List<String>>,
+as Map<String, List<String>>,isReordering: null == isReordering ? _self.isReordering : isReordering // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

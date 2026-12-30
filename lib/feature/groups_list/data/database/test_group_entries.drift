@@ -8,5 +8,8 @@ CREATE TABLE test_group_entries (
   id TEXT NOT NULL PRIMARY KEY,
   group_id TEXT NOT NULL REFERENCES test_groups(id) ON DELETE CASCADE,
   test_id TEXT NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
+  -- Ручная позиция теста внутри группы. Локальная: на сервер не уходит.
+  -- NULL — позиция не задана, тест идёт после расставленных.
+  sort_order INTEGER,
   UNIQUE(group_id, test_id)
 ) AS TestGroupEntryDatabaseDto;

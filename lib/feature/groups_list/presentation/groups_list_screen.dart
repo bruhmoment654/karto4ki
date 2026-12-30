@@ -91,6 +91,30 @@ class _GroupsListScreenState extends State<GroupsListScreen>
   }
 
   @override
+  void onReorderPressed() {
+    context.read<GroupsListBloc>().add(const GroupsListEvent.reorderStarted());
+  }
+
+  @override
+  void onReorderDonePressed() {
+    context.read<GroupsListBloc>().add(const GroupsListEvent.reorderSaved());
+  }
+
+  @override
+  void onReorderCancelled() {
+    context
+        .read<GroupsListBloc>()
+        .add(const GroupsListEvent.reorderCancelled());
+  }
+
+  @override
+  void onGroupsReordered(List<String> groupIds) {
+    context
+        .read<GroupsListBloc>()
+        .add(GroupsListEvent.reorderChanged(groupIds: groupIds));
+  }
+
+  @override
   void onGroupTapped(TestGroupEntity group) {
     context.router.push(GroupDetailRoute(groupId: group.id));
   }
@@ -289,6 +313,18 @@ abstract interface class IGroupsListViewModel {
   void onSessionDismissTap();
 
   void onAddGroupPressed();
+
+  /// Войти в режим перетаскивания групп.
+  void onReorderPressed();
+
+  /// Принять порядок и выйти из режима перетаскивания.
+  void onReorderDonePressed();
+
+  /// Выйти из режима перетаскивания без сохранения (системный «назад»).
+  void onReorderCancelled();
+
+  /// Группы переставлены: [groupIds] — новый порядок.
+  void onGroupsReordered(List<String> groupIds);
 
   void onGroupTapped(TestGroupEntity group);
 

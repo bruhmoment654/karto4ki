@@ -26,11 +26,16 @@ class GroupCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
+  /// Ручка перетаскивания. Задана — карточка в режиме перетаскивания:
+  /// ручка стоит на месте кольца точности, нажатия на карточку отключены.
+  final Widget? dragHandle;
+
   const GroupCard({
     required this.group,
     required this.index,
     required this.onTap,
     required this.onLongPress,
+    this.dragHandle,
     super.key,
   });
 
@@ -44,10 +49,11 @@ class GroupCard extends StatelessWidget {
 
     return ShapePressable.builder(
       onTap: onTap,
+      isEnabled: dragHandle == null,
       borderRadius: BorderRadius.circular(AppDimens.radius28),
       stateLayerColor: foreground,
       builder: (context, borderRadius) => GestureDetector(
-        onLongPress: onLongPress,
+        onLongPress: dragHandle == null ? onLongPress : null,
         child: ContentCard(
           backgroundColor: background,
           borderRadius: borderRadius,
@@ -94,7 +100,12 @@ class GroupCard extends StatelessWidget {
                 ),
               ),
               const Width(14),
-              if (progress.accuracy case final accuracy?)
+              if (dragHandle case final handle?)
+                IconTheme.merge(
+                  data: IconThemeData(color: foreground),
+                  child: handle,
+                )
+              else if (progress.accuracy case final accuracy?)
                 AppAccuracyRing(
                   value: accuracy,
                   color: ink,

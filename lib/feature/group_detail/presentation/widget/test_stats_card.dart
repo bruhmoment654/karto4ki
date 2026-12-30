@@ -18,12 +18,17 @@ class TestStatsCard extends StatelessWidget {
   final TestEntity test;
   final VoidCallback onAddCardsPressed;
 
+  /// Ручка перетаскивания. Задана — карточка в режиме перетаскивания:
+  /// ручка стоит на месте кольца точности и кнопки «Добавить».
+  final Widget? dragHandle;
+
   /// По умолчанию r16; нажимаемая обёртка передаёт сюда анимируемый радиус.
   final BorderRadius? borderRadius;
 
   const TestStatsCard({
     required this.test,
     required this.onAddCardsPressed,
+    this.dragHandle,
     this.borderRadius,
     super.key,
   });
@@ -89,7 +94,12 @@ class TestStatsCard extends StatelessWidget {
               ],
             ),
           ),
-          if (isEmpty)
+          if (dragHandle case final handle?)
+            IconTheme.merge(
+              data: IconThemeData(color: colorScheme.onSurfaceVariant),
+              child: handle,
+            )
+          else if (isEmpty)
             TextButton.icon(
               onPressed: onAddCardsPressed,
               icon: const Icon(Icons.add_rounded),

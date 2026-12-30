@@ -619,6 +619,8 @@
   "commonSave": "Сохранить",
   "commonCreate": "Создать",
   "commonUndo": "Отменить",
+  "commonReorderDone": "Сохранить порядок",
+  "commonReorderHandle": "Перетащить",
   "actionSheetAccuracy": "точность {percent}%",
   "@actionSheetAccuracy": {
     "placeholders": {
@@ -846,6 +848,7 @@
   "groupsListActionRename": "Переименовать",
   "groupsListActionSettings": "Настройки группы",
   "groupsListActionDelete": "Удалить группу",
+  "groupsListReorderButton": "Изменить порядок групп",
   "groupsListDeleteGroupTitle": "Удалить группу «{title}»?",
   "@groupsListDeleteGroupTitle": {
     "placeholders": {
@@ -1010,6 +1013,8 @@
   "groupDetailStreakReset": "Сбросить по умолчанию",
   "groupDetailSettingsSheetTitle": "Подмешивание",
   "groupDetailSettingsButton": "Настройки подмешивания",
+  "groupDetailReorderAction": "Расставить порядок",
+  "groupDetailReorderDescription": "Перетащите тесты в нужном порядке",
   "groupDetailTestsHeader": "Тесты",
   "groupDetailMastered": "Освоено",
   "groupDetailLearning": "Учится",

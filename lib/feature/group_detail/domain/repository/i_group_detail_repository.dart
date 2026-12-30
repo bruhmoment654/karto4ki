@@ -26,6 +26,12 @@ abstract interface class IGroupDetailRepository {
     required String testId,
   });
 
+  /// Сохранить ручной порядок тестов в группе: позиция — индекс в [testIds].
+  RequestOperation<void> saveTestsOrder({
+    required String groupId,
+    required List<String> testIds,
+  });
+
   /// Переименовать тест.
   RequestOperation<void> renameTest({
     required String testId,

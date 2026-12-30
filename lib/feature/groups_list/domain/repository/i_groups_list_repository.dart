@@ -18,6 +18,9 @@ abstract interface class IGroupsListRepository {
     required String title,
   });
 
+  /// Сохранить ручной порядок групп: позиция — индекс в [groupIds].
+  RequestOperation<void> saveGroupsOrder(List<String> groupIds);
+
   /// Удалить группу по id.
   RequestOperation<void> deleteGroup(String groupId);
 

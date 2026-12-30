@@ -19,6 +19,10 @@ sealed class GroupDetailState with _$GroupDetailState {
     /// Привязки «тест -> id групп». Держим в состоянии, чтобы UI не ходил
     /// в репозиторий за ними при открытии диалогов.
     required Map<String, List<String>> groupIdsByTest,
+
+    /// Режим перетаскивания: `tests` — черновой порядок, в базу он уходит
+    /// только по «принять».
+    @Default(false) bool isReordering,
   }) = GroupDetailState$Loaded;
 
   /// Ошибка.
@@ -36,6 +40,12 @@ sealed class GroupDetailState with _$GroupDetailState {
   List<TestEntity> get testsOrEmpty => switch (this) {
         GroupDetailState$Loaded(:final tests) => tests,
         _ => [],
+      };
+
+  /// Включён ли режим перетаскивания.
+  bool get isReorderingOrFalse => switch (this) {
+        GroupDetailState$Loaded(:final isReordering) => isReordering,
+        _ => false,
       };
 
   /// Состоит ли тест только в текущей группе.

@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration {
@@ -107,6 +107,9 @@ class AppDatabase extends _$AppDatabase {
         if (from < 12) {
           await _mergeInvertedStats(m);
         }
+        if (from < 13) {
+          await _addManualSortOrder();
+        }
       },
     );
   }
@@ -159,6 +162,26 @@ class AppDatabase extends _$AppDatabase {
     if (exists == null) await migrator.createTable(questionStatsAliasMerges);
 
     await InvertedStatsMerger(this).mergeExisting();
+  }
+
+  /// Схема → 13: ручной порядок групп и тестов внутри группы.
+  ///
+  /// Существующие строки получают `NULL` — «позиция не задана», порядок на
+  /// экранах остаётся прежним. Шаг идемпотентен: на пути с ранних схем
+  /// таблицы пересоздаёт миграция 8 → 9 уже с колонкой.
+  Future<void> _addManualSortOrder() async {
+    for (final table in const ['test_groups', 'test_group_entries']) {
+      final hasColumn = await customSelect(
+        'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+        variables: [
+          Variable.withString(table),
+          Variable.withString('sort_order'),
+        ],
+      ).getSingleOrNull();
+      if (hasColumn != null) continue;
+
+      await customStatement('ALTER TABLE $table ADD COLUMN sort_order INTEGER');
+    }
   }
 
   /// Схема 10 → 11: история прохождений тестов.

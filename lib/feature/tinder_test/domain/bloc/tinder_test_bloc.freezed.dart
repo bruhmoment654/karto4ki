@@ -206,7 +206,7 @@ class _TinderTestEvent$Started implements TinderTestEvent {
 @JsonKey() final  bool swapSides;
 @JsonKey() final  int answerIndex;
 /// «Хаос»: сторона выбирается случайно на каждый вопрос.
-/// Сильнее, чем [swapSides].
+/// Сильнее, чем `swapSides`.
 @JsonKey() final  bool chaosSides;
 @JsonKey() final  bool mixup;
 @JsonKey() final  int mixupMin;

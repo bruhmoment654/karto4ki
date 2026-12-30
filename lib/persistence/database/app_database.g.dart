@@ -1699,6 +1699,17 @@ class TestGroups extends Table
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1709,6 +1720,7 @@ class TestGroups extends Table
     serverUpdatedAt,
     syncState,
     deletedAt,
+    sortOrder,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1781,6 +1793,12 @@ class TestGroups extends Table
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
     return context;
   }
 
@@ -1822,6 +1840,10 @@ class TestGroups extends Table
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
     );
   }
 
@@ -1848,6 +1870,10 @@ class TestGroupDatabaseDto extends DataClass
   final String? serverUpdatedAt;
   final String syncState;
   final DateTime? deletedAt;
+
+  /// Ручная позиция на экране групп. Локальная: на сервер не уходит.
+  /// NULL — позиция не задана, строка идёт после расставленных.
+  final int? sortOrder;
   const TestGroupDatabaseDto({
     required this.id,
     required this.title,
@@ -1857,6 +1883,7 @@ class TestGroupDatabaseDto extends DataClass
     this.serverUpdatedAt,
     required this.syncState,
     this.deletedAt,
+    this.sortOrder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1874,6 +1901,9 @@ class TestGroupDatabaseDto extends DataClass
     map['sync_state'] = Variable<String>(syncState);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
     }
     return map;
   }
@@ -1894,6 +1924,9 @@ class TestGroupDatabaseDto extends DataClass
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
     );
   }
 
@@ -1911,6 +1944,7 @@ class TestGroupDatabaseDto extends DataClass
       serverUpdatedAt: serializer.fromJson<String?>(json['server_updated_at']),
       syncState: serializer.fromJson<String>(json['sync_state']),
       deletedAt: serializer.fromJson<DateTime?>(json['deleted_at']),
+      sortOrder: serializer.fromJson<int?>(json['sort_order']),
     );
   }
   @override
@@ -1925,6 +1959,7 @@ class TestGroupDatabaseDto extends DataClass
       'server_updated_at': serializer.toJson<String?>(serverUpdatedAt),
       'sync_state': serializer.toJson<String>(syncState),
       'deleted_at': serializer.toJson<DateTime?>(deletedAt),
+      'sort_order': serializer.toJson<int?>(sortOrder),
     };
   }
 
@@ -1937,6 +1972,7 @@ class TestGroupDatabaseDto extends DataClass
     Value<String?> serverUpdatedAt = const Value.absent(),
     String? syncState,
     Value<DateTime?> deletedAt = const Value.absent(),
+    Value<int?> sortOrder = const Value.absent(),
   }) => TestGroupDatabaseDto(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -1948,6 +1984,7 @@ class TestGroupDatabaseDto extends DataClass
         : this.serverUpdatedAt,
     syncState: syncState ?? this.syncState,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
   );
   TestGroupDatabaseDto copyWithCompanion(TestGroupsCompanion data) {
     return TestGroupDatabaseDto(
@@ -1963,6 +2000,7 @@ class TestGroupDatabaseDto extends DataClass
           : this.serverUpdatedAt,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
     );
   }
 
@@ -1976,7 +2014,8 @@ class TestGroupDatabaseDto extends DataClass
           ..write('basePayload: $basePayload, ')
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('syncState: $syncState, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('sortOrder: $sortOrder')
           ..write(')'))
         .toString();
   }
@@ -1991,6 +2030,7 @@ class TestGroupDatabaseDto extends DataClass
     serverUpdatedAt,
     syncState,
     deletedAt,
+    sortOrder,
   );
   @override
   bool operator ==(Object other) =>
@@ -2003,7 +2043,8 @@ class TestGroupDatabaseDto extends DataClass
           other.basePayload == this.basePayload &&
           other.serverUpdatedAt == this.serverUpdatedAt &&
           other.syncState == this.syncState &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.sortOrder == this.sortOrder);
 }
 
 class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
@@ -2015,6 +2056,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
   final Value<String?> serverUpdatedAt;
   final Value<String> syncState;
   final Value<DateTime?> deletedAt;
+  final Value<int?> sortOrder;
   final Value<int> rowid;
   const TestGroupsCompanion({
     this.id = const Value.absent(),
@@ -2025,6 +2067,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
     this.serverUpdatedAt = const Value.absent(),
     this.syncState = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TestGroupsCompanion.insert({
@@ -2036,6 +2079,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
     this.serverUpdatedAt = const Value.absent(),
     this.syncState = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -2050,6 +2094,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
     Expression<String>? serverUpdatedAt,
     Expression<String>? syncState,
     Expression<DateTime>? deletedAt,
+    Expression<int>? sortOrder,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2061,6 +2106,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
       if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
       if (syncState != null) 'sync_state': syncState,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (sortOrder != null) 'sort_order': sortOrder,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2074,6 +2120,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
     Value<String?>? serverUpdatedAt,
     Value<String>? syncState,
     Value<DateTime?>? deletedAt,
+    Value<int?>? sortOrder,
     Value<int>? rowid,
   }) {
     return TestGroupsCompanion(
@@ -2085,6 +2132,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
       serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
       syncState: syncState ?? this.syncState,
       deletedAt: deletedAt ?? this.deletedAt,
+      sortOrder: sortOrder ?? this.sortOrder,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2116,6 +2164,9 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2133,6 +2184,7 @@ class TestGroupsCompanion extends UpdateCompanion<TestGroupDatabaseDto> {
           ..write('serverUpdatedAt: $serverUpdatedAt, ')
           ..write('syncState: $syncState, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2803,8 +2855,19 @@ class TestGroupEntries extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL REFERENCES tests(id)ON DELETE CASCADE',
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, groupId, testId];
+  List<GeneratedColumn> get $columns => [id, groupId, testId, sortOrder];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2838,6 +2901,12 @@ class TestGroupEntries extends Table
     } else if (isInserting) {
       context.missing(_testIdMeta);
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
     return context;
   }
 
@@ -2866,6 +2935,10 @@ class TestGroupEntries extends Table
         DriftSqlType.string,
         data['${effectivePrefix}test_id'],
       )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      ),
     );
   }
 
@@ -2885,10 +2958,15 @@ class TestGroupEntryDatabaseDto extends DataClass
   final String id;
   final String groupId;
   final String testId;
+
+  /// Ручная позиция теста внутри группы. Локальная: на сервер не уходит.
+  /// NULL — позиция не задана, тест идёт после расставленных.
+  final int? sortOrder;
   const TestGroupEntryDatabaseDto({
     required this.id,
     required this.groupId,
     required this.testId,
+    this.sortOrder,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2896,6 +2974,9 @@ class TestGroupEntryDatabaseDto extends DataClass
     map['id'] = Variable<String>(id);
     map['group_id'] = Variable<String>(groupId);
     map['test_id'] = Variable<String>(testId);
+    if (!nullToAbsent || sortOrder != null) {
+      map['sort_order'] = Variable<int>(sortOrder);
+    }
     return map;
   }
 
@@ -2904,6 +2985,9 @@ class TestGroupEntryDatabaseDto extends DataClass
       id: Value(id),
       groupId: Value(groupId),
       testId: Value(testId),
+      sortOrder: sortOrder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortOrder),
     );
   }
 
@@ -2916,6 +3000,7 @@ class TestGroupEntryDatabaseDto extends DataClass
       id: serializer.fromJson<String>(json['id']),
       groupId: serializer.fromJson<String>(json['group_id']),
       testId: serializer.fromJson<String>(json['test_id']),
+      sortOrder: serializer.fromJson<int?>(json['sort_order']),
     );
   }
   @override
@@ -2925,6 +3010,7 @@ class TestGroupEntryDatabaseDto extends DataClass
       'id': serializer.toJson<String>(id),
       'group_id': serializer.toJson<String>(groupId),
       'test_id': serializer.toJson<String>(testId),
+      'sort_order': serializer.toJson<int?>(sortOrder),
     };
   }
 
@@ -2932,16 +3018,19 @@ class TestGroupEntryDatabaseDto extends DataClass
     String? id,
     String? groupId,
     String? testId,
+    Value<int?> sortOrder = const Value.absent(),
   }) => TestGroupEntryDatabaseDto(
     id: id ?? this.id,
     groupId: groupId ?? this.groupId,
     testId: testId ?? this.testId,
+    sortOrder: sortOrder.present ? sortOrder.value : this.sortOrder,
   );
   TestGroupEntryDatabaseDto copyWithCompanion(TestGroupEntriesCompanion data) {
     return TestGroupEntryDatabaseDto(
       id: data.id.present ? data.id.value : this.id,
       groupId: data.groupId.present ? data.groupId.value : this.groupId,
       testId: data.testId.present ? data.testId.value : this.testId,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
     );
   }
 
@@ -2950,20 +3039,22 @@ class TestGroupEntryDatabaseDto extends DataClass
     return (StringBuffer('TestGroupEntryDatabaseDto(')
           ..write('id: $id, ')
           ..write('groupId: $groupId, ')
-          ..write('testId: $testId')
+          ..write('testId: $testId, ')
+          ..write('sortOrder: $sortOrder')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, groupId, testId);
+  int get hashCode => Object.hash(id, groupId, testId, sortOrder);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is TestGroupEntryDatabaseDto &&
           other.id == this.id &&
           other.groupId == this.groupId &&
-          other.testId == this.testId);
+          other.testId == this.testId &&
+          other.sortOrder == this.sortOrder);
 }
 
 class TestGroupEntriesCompanion
@@ -2971,17 +3062,20 @@ class TestGroupEntriesCompanion
   final Value<String> id;
   final Value<String> groupId;
   final Value<String> testId;
+  final Value<int?> sortOrder;
   final Value<int> rowid;
   const TestGroupEntriesCompanion({
     this.id = const Value.absent(),
     this.groupId = const Value.absent(),
     this.testId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TestGroupEntriesCompanion.insert({
     required String id,
     required String groupId,
     required String testId,
+    this.sortOrder = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        groupId = Value(groupId),
@@ -2990,12 +3084,14 @@ class TestGroupEntriesCompanion
     Expression<String>? id,
     Expression<String>? groupId,
     Expression<String>? testId,
+    Expression<int>? sortOrder,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (groupId != null) 'group_id': groupId,
       if (testId != null) 'test_id': testId,
+      if (sortOrder != null) 'sort_order': sortOrder,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3004,12 +3100,14 @@ class TestGroupEntriesCompanion
     Value<String>? id,
     Value<String>? groupId,
     Value<String>? testId,
+    Value<int?>? sortOrder,
     Value<int>? rowid,
   }) {
     return TestGroupEntriesCompanion(
       id: id ?? this.id,
       groupId: groupId ?? this.groupId,
       testId: testId ?? this.testId,
+      sortOrder: sortOrder ?? this.sortOrder,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3026,6 +3124,9 @@ class TestGroupEntriesCompanion
     if (testId.present) {
       map['test_id'] = Variable<String>(testId.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3038,6 +3139,7 @@ class TestGroupEntriesCompanion
           ..write('id: $id, ')
           ..write('groupId: $groupId, ')
           ..write('testId: $testId, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5972,6 +6074,7 @@ typedef $TestGroupsCreateCompanionBuilder =
       Value<String?> serverUpdatedAt,
       Value<String> syncState,
       Value<DateTime?> deletedAt,
+      Value<int?> sortOrder,
       Value<int> rowid,
     });
 typedef $TestGroupsUpdateCompanionBuilder =
@@ -5984,6 +6087,7 @@ typedef $TestGroupsUpdateCompanionBuilder =
       Value<String?> serverUpdatedAt,
       Value<String> syncState,
       Value<DateTime?> deletedAt,
+      Value<int?> sortOrder,
       Value<int> rowid,
     });
 
@@ -6063,6 +6167,11 @@ class $TestGroupsFilterComposer extends Composer<_$AppDatabase, TestGroups> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> testGroupEntriesRefs(
     Expression<bool> Function($TestGroupEntriesFilterComposer f) f,
   ) {
@@ -6136,6 +6245,11 @@ class $TestGroupsOrderingComposer extends Composer<_$AppDatabase, TestGroups> {
     column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $TestGroupsAnnotationComposer
@@ -6174,6 +6288,9 @@ class $TestGroupsAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
   Expression<T> testGroupEntriesRefs<T extends Object>(
     Expression<T> Function($TestGroupEntriesAnnotationComposer a) f,
@@ -6237,6 +6354,7 @@ class $TestGroupsTableManager
                 Value<String?> serverUpdatedAt = const Value.absent(),
                 Value<String> syncState = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TestGroupsCompanion(
                 id: id,
@@ -6247,6 +6365,7 @@ class $TestGroupsTableManager
                 serverUpdatedAt: serverUpdatedAt,
                 syncState: syncState,
                 deletedAt: deletedAt,
+                sortOrder: sortOrder,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6259,6 +6378,7 @@ class $TestGroupsTableManager
                 Value<String?> serverUpdatedAt = const Value.absent(),
                 Value<String> syncState = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TestGroupsCompanion.insert(
                 id: id,
@@ -6269,6 +6389,7 @@ class $TestGroupsTableManager
                 serverUpdatedAt: serverUpdatedAt,
                 syncState: syncState,
                 deletedAt: deletedAt,
+                sortOrder: sortOrder,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6817,6 +6938,7 @@ typedef $TestGroupEntriesCreateCompanionBuilder =
       required String id,
       required String groupId,
       required String testId,
+      Value<int?> sortOrder,
       Value<int> rowid,
     });
 typedef $TestGroupEntriesUpdateCompanionBuilder =
@@ -6824,6 +6946,7 @@ typedef $TestGroupEntriesUpdateCompanionBuilder =
       Value<String> id,
       Value<String> groupId,
       Value<String> testId,
+      Value<int?> sortOrder,
       Value<int> rowid,
     });
 
@@ -6888,6 +7011,11 @@ class $TestGroupEntriesFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $TestGroupsFilterComposer get groupId {
     final $TestGroupsFilterComposer composer = $composerBuilder(
       composer: this,
@@ -6949,6 +7077,11 @@ class $TestGroupEntriesOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $TestGroupsOrderingComposer get groupId {
     final $TestGroupsOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7007,6 +7140,9 @@ class $TestGroupEntriesAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
   $TestGroupsAnnotationComposer get groupId {
     final $TestGroupsAnnotationComposer composer = $composerBuilder(
@@ -7086,11 +7222,13 @@ class $TestGroupEntriesTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> groupId = const Value.absent(),
                 Value<String> testId = const Value.absent(),
+                Value<int?> sortOrder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TestGroupEntriesCompanion(
                 id: id,
                 groupId: groupId,
                 testId: testId,
+                sortOrder: sortOrder,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7098,11 +7236,13 @@ class $TestGroupEntriesTableManager
                 required String id,
                 required String groupId,
                 required String testId,
+                Value<int?> sortOrder = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TestGroupEntriesCompanion.insert(
                 id: id,
                 groupId: groupId,
                 testId: testId,
+                sortOrder: sortOrder,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

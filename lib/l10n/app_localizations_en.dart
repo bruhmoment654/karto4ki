@@ -269,6 +269,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonUndo => 'Undo';
 
   @override
+  String get commonReorderDone => 'Save order';
+
+  @override
+  String get commonReorderHandle => 'Drag to reorder';
+
+  @override
   String actionSheetAccuracy(int percent) {
     return 'accuracy $percent%';
   }
@@ -644,6 +650,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupsListActionDelete => 'Delete group';
 
   @override
+  String get groupsListReorderButton => 'Reorder groups';
+
+  @override
   String groupsListDeleteGroupTitle(String title) {
     return 'Delete “$title”?';
   }
@@ -872,6 +881,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupDetailSettingsButton => 'Mixing settings';
+
+  @override
+  String get groupDetailReorderAction => 'Arrange order';
+
+  @override
+  String get groupDetailReorderDescription =>
+      'Drag tests into the order you want';
 
   @override
   String get groupDetailTestsHeader => 'Tests';
