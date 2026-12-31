@@ -12,7 +12,7 @@ import 'package:quizzerg/uikit/theme/app_display_type.dart';
 ///   «вспышке» (единственная вращающаяся фигура), подпись жирнее;
 /// - сегодня без прохождения — пилюля в тоне выбора, контурный огонёк,
 ///   подпись жирнее: день ещё можно засчитать;
-/// - пропущенный день — бледная пилюля с чертой;
+/// - пропущенный день — бледная пилюля с крестиком;
 /// - будущий день — самая бледная пилюля без значка.
 ///
 /// [activity] и [dayLabels] должны быть длиной 7 (Пн..Вс).
@@ -109,18 +109,27 @@ class _DayPill extends StatelessWidget {
               dimension: _iconSlot,
               child: Center(child: _icon(look)),
             ),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.clip,
-              softWrap: false,
-              style: appDisplayType(
-                size: 24,
-                wdth: 35,
-                opsz: 72,
-                weight: look.weight,
-                height: 1,
-              ).copyWith(color: look.content),
+            // Заглавными: у строчной второй буквы («Вт») высота вдвое
+            // меньше, и подпись перестаёт быть «высокой». Три буквы
+            // («MON») в узкую пилюлю не входят — подпись ужимается.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                  softWrap: false,
+                  style: appDisplayType(
+                    size: 24,
+                    wdth: 35,
+                    opsz: 72,
+                    weight: look.weight,
+                    height: 1,
+                  ).copyWith(color: look.content),
+                ),
+              ),
             ),
           ],
         ),
@@ -177,7 +186,11 @@ class _DayPill extends StatelessWidget {
       size: _iconSize,
       color: look.content,
     ),
-    _DayStatus.missed => Icon(Icons.remove, size: 18, color: look.content),
+    _DayStatus.missed => Icon(
+      Icons.close_rounded,
+      size: 18,
+      color: look.content,
+    ),
     _DayStatus.future => null,
   };
 }

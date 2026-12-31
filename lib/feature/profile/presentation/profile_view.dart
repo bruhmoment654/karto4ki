@@ -6,11 +6,11 @@ import 'package:quizzerg/feature/profile/domain/bloc/profile_bloc.dart';
 import 'package:quizzerg/feature/profile/domain/entity/profile_summary_entity.dart';
 import 'package:quizzerg/feature/profile/presentation/profile_screen.dart';
 import 'package:quizzerg/feature/profile/presentation/widget/profile_account_card.dart';
+import 'package:quizzerg/feature/profile/presentation/widget/profile_metrics_card.dart';
 import 'package:quizzerg/feature/profile/presentation/widget/profile_sign_in_card.dart';
 import 'package:quizzerg/feature/profile/presentation/widget/profile_stats_card.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_status_card.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
-import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
@@ -21,7 +21,6 @@ import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
-import 'package:quizzerg/uikit/theme/app_display_type.dart';
 
 class ProfileView extends StatelessWidget {
   final IProfileViewModel viewModel;
@@ -103,7 +102,7 @@ class _LoadedContent extends StatelessWidget {
                     const Height(14),
                     _StreakCard(summary: summary),
                     const Height(14),
-                    _ExtraMetricsCard(summary: summary),
+                    ProfileMetricsCard(summary: summary),
                     const Height(14),
                     _SettingsCard(
                       onSettingsTap: viewModel.onSettingsTap,
@@ -241,159 +240,6 @@ class _StreakCard extends StatelessWidget {
       l10n.profileWeekdaySat,
       l10n.profileWeekdaySun,
     ];
-  }
-}
-
-/// Сводные числа высоким шрифтом: главное «всего» лежит прямо на карточке,
-/// под ним сетка 2×2 из второстепенных плиток. Число по центру, подпись
-/// вплотную под ним.
-class _ExtraMetricsCard extends StatelessWidget {
-  static const _gap = 8.0;
-
-  final ProfileSummaryEntity summary;
-
-  const _ExtraMetricsCard({required this.summary});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
-    return ContentCard(
-      type: ContentCardType.large,
-      padding: const EdgeInsets.all(_gap),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: _Metric(
-              label: l10n.profileMetricAnswers,
-              value: summary.answersTotal,
-              isPrimary: true,
-            ),
-          ),
-          _MetricTileRow(
-            start: _MetricTile(
-              label: l10n.profileMetricCards,
-              value: summary.totalCards,
-            ),
-            end: _MetricTile(
-              label: l10n.profileMetricWeak,
-              value: summary.weakCardsCount,
-            ),
-          ),
-          const Height(_gap),
-          _MetricTileRow(
-            start: _MetricTile(
-              label: l10n.profileMetricActiveDays,
-              value: summary.activeDaysCount,
-            ),
-            end: _MetricTile(
-              label: l10n.profileMetricAvgPerDay,
-              text: summary.avgAnswersPerDay.toStringAsFixed(1),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Две плитки равной ширины и высоты.
-class _MetricTileRow extends StatelessWidget {
-  final Widget start;
-  final Widget end;
-
-  const _MetricTileRow({required this.start, required this.end});
-
-  @override
-  Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: start),
-          const Width(_ExtraMetricsCard._gap),
-          Expanded(child: end),
-        ],
-      ),
-    );
-  }
-}
-
-/// Второстепенная метрика на тональной плитке.
-class _MetricTile extends StatelessWidget {
-  final String label;
-  final int? value;
-  final String? text;
-
-  const _MetricTile({required this.label, this.value, this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        // Радиус карточки 28 минус её отступ 8.
-        borderRadius: BorderRadius.circular(AppDimens.radius20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-        child: _Metric(label: label, value: value, text: text),
-      ),
-    );
-  }
-}
-
-/// Число высоким шрифтом и подпись вплотную под ним, по центру. Целое
-/// [value] накручивается при появлении; дробное значение передаётся готовой
-/// строкой [text].
-class _Metric extends StatelessWidget {
-  final String label;
-  final int? value;
-  final String? text;
-  final bool isPrimary;
-
-  const _Metric({
-    required this.label,
-    this.value,
-    this.text,
-    this.isPrimary = false,
-  }) : assert(
-          (value == null) != (text == null),
-          'нужно ровно одно из value и text',
-        );
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final value = this.value;
-    // Главное число заметно крупнее остальных четырёх.
-    final numberStyle = appDisplayType(
-      size: isPrimary ? 80 : 48,
-      wdth: 25,
-      opsz: 144,
-      weight: FontWeight.w600,
-      height: 0.9,
-    ).copyWith(color: isPrimary ? cs.primary : cs.onSurface);
-
-    return Column(
-      children: [
-        if (value != null)
-          CountUpText(value: value, style: numberStyle)
-        else
-          Text(text ?? '', style: numberStyle),
-        Text(
-          label,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: (isPrimary ? textTheme.labelLarge : textTheme.labelMedium)
-              ?.copyWith(color: cs.onSurfaceVariant),
-        ),
-      ],
-    );
   }
 }
 
