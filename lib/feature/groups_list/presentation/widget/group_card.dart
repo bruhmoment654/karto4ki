@@ -13,6 +13,7 @@ import 'package:quizzerg/uikit/progress/app_accuracy_ring.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
+import 'package:quizzerg/uikit/theme/app_display_type.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 /// Карточка группы на главной: название, число тестов, когда занимались,
@@ -66,10 +67,15 @@ class GroupCard extends StatelessWidget {
                   children: [
                     Text(
                       group.title,
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: foreground,
-                      ),
+                      // Roboto Flex обычной ширины: узкое начертание заголовков
+                      // экрана на карточке слишком выделялось.
+                      style: appDisplayType(
+                        size: textTheme.headlineSmall?.fontSize ?? 24,
+                        wdth: 100,
+                        opsz: 24,
+                        weight: FontWeight.w600,
+                        height: textTheme.headlineSmall?.height,
+                      ).copyWith(color: foreground),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
