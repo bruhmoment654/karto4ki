@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:quizzerg/feature/profile/domain/entity/profile_summary_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
@@ -12,9 +13,11 @@ import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
+import 'package:quizzerg/uikit/theme/app_display_type.dart';
 
 /// Карточка «Статистика» в профиле: главная метрика «Точность» — высокое
-/// число с заливкой — и две метрики строками («Изучено», «Без ошибок»).
+/// число с заливкой, две метрики строками («Изучено», «Без ошибок») и под
+/// ними число ответов «всего».
 /// Тап открывает таб статистики.
 class ProfileStatsCard extends StatelessWidget {
   static const _heroGap = 16.0;
@@ -49,50 +52,60 @@ class ProfileStatsCard extends StatelessWidget {
             const _Header(),
             const Height(18),
             LayoutBuilder(
-              builder: (context, constraints) => Row(
-                // Метрики прижаты к верху блока точности, свободное место
-                // остаётся под ними.
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _AccuracyHero(
-                    // На узком экране число ужимается, чтобы названия
-                    // метрик справа не обрезались.
-                    maxWidth: (constraints.maxWidth -
-                            _heroGap -
-                            _rowsMinWidth -
-                            _AccuracyHero.padding * 2)
-                        .clamp(0, double.infinity),
-                    percent: summary.accuracyPercent,
-                    label: l10n.profileRingAccuracy,
-                    sub: '${summary.correctTotal}/${summary.answersTotal}',
-                  ),
-                  const Width(_heroGap),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _MetricRow(
-                          shape: ShapePlateKind.pentagon,
-                          icon: Icons.school,
-                          color: cs.primary,
-                          label: l10n.profileRingMastered,
-                          sub: '${summary.masteredCount}/${summary.totalCards}',
-                          percent: summary.masteredPercent,
-                          delay: const Duration(milliseconds: 340),
-                        ),
-                        const Height(14),
-                        _MetricRow(
-                          shape: ShapePlateKind.cookie7Sided,
-                          icon: Icons.verified,
-                          color: colors.warning,
-                          label: l10n.profileRingFlawless,
-                          sub: '${summary.flawlessCount}/${summary.totalCards}',
-                          percent: summary.flawlessPercent,
-                          delay: const Duration(milliseconds: 460),
-                        ),
-                      ],
+              // Высоту ряда задаёт блок точности: правая колонка тянется
+              // до его низа, и «всего» встаёт в свободное место под
+              // метриками.
+              builder: (context, constraints) => IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _AccuracyHero(
+                      // На узком экране число ужимается, чтобы названия
+                      // метрик справа не обрезались.
+                      maxWidth: (constraints.maxWidth -
+                              _heroGap -
+                              _rowsMinWidth -
+                              _AccuracyHero.padding * 2)
+                          .clamp(0, double.infinity),
+                      percent: summary.accuracyPercent,
+                      label: l10n.profileRingAccuracy,
+                      sub: '${summary.correctTotal}/${summary.answersTotal}',
                     ),
-                  ),
-                ],
+                    const Width(_heroGap),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _MetricRow(
+                            shape: ShapePlateKind.pentagon,
+                            icon: Icons.school,
+                            color: cs.primary,
+                            label: l10n.profileRingMastered,
+                            sub: '${summary.masteredCount}/${summary.totalCards}',
+                            percent: summary.masteredPercent,
+                            delay: const Duration(milliseconds: 340),
+                          ),
+                          const Height(14),
+                          _MetricRow(
+                            shape: ShapePlateKind.cookie7Sided,
+                            icon: Icons.verified,
+                            color: colors.warning,
+                            label: l10n.profileRingFlawless,
+                            sub: '${summary.flawlessCount}/${summary.totalCards}',
+                            percent: summary.flawlessPercent,
+                            delay: const Duration(milliseconds: 460),
+                          ),
+                          const Height(8),
+                          Expanded(
+                            child: _TotalAnswers(
+                              value: summary.answersTotal,
+                              label: l10n.profileMetricAnswers,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -201,11 +214,20 @@ class _AccuracyHero extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            Text(
-              sub,
-              style: textTheme.bodySmall?.copyWith(
-                color: secondaryColor,
-                fontWeight: FontWeight.w700,
+            // Длинное «верных/всего» ужимается до ширины числа, а не
+            // расширяет блок и не теснит метрики справа.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  sub,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: secondaryColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
           ],
@@ -213,6 +235,97 @@ class _AccuracyHero extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Число ответов «всего» в свободном месте под метриками: высокая цифра и
+/// подпись справа от неё на базовой линии. Прижато к низу и к левому краю
+/// колонки — по краю плашек-фигур, самой левой линии колонки.
+///
+/// Блок занимает только то место, что осталось до низа блока точности:
+/// высоту карточки он не увеличивает, а если места мало — ужимается.
+class _TotalAnswers extends StatelessWidget {
+  static const _fontSize = 64.0;
+
+  final int value;
+  final String label;
+
+  const _TotalAnswers({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final numberStyle = appDisplayType(
+      size: _fontSize,
+      wdth: 25,
+      opsz: 144,
+      weight: FontWeight.w600,
+      // Строка почти по высоте цифр: низ цифр ложится на низ блока
+      // точности, а не висит над ним.
+      height: 0.76,
+    ).copyWith(color: cs.primary);
+
+    return _NoIntrinsicHeight(
+      child: Align(
+        alignment: Alignment.bottomLeft,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.bottomLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              // Место сразу под конечное число: подпись не едет, пока
+              // число накручивается.
+              Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  Visibility(
+                    visible: false,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: Text('$value', style: numberStyle),
+                  ),
+                  CountUpText(
+                    value: value,
+                    delay: const Duration(milliseconds: 580),
+                    style: numberStyle,
+                  ),
+                ],
+              ),
+              const Width(6),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Не участвует в расчёте высоты ряда: занимает то, что дали, и сам высоту
+/// не запрашивает.
+class _NoIntrinsicHeight extends SingleChildRenderObjectWidget {
+  const _NoIntrinsicHeight({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderNoIntrinsicHeight();
+}
+
+class _RenderNoIntrinsicHeight extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicHeight(double width) => 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => 0;
 }
 
 /// Второстепенная метрика: плашка-фигура, название, «n/всего» и процент.

@@ -6,25 +6,26 @@ import 'package:quizzerg/uikit/theme/app_theme.dart';
 import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
-ProfileSummaryEntity _summary(int accuracyPercent) => ProfileSummaryEntity(
-  answersTotal: 278,
-  correctTotal: (278 * accuracyPercent / 100).round(),
-  accuracyPercent: accuracyPercent,
-  totalCards: 200,
-  masteredCount: 142,
-  masteredPercent: 71,
-  flawlessCount: 120,
-  flawlessPercent: 60,
-  weakCardsCount: 14,
-  currentStreak: 12,
-  bestStreak: 21,
-  activeDaysCount: 34,
-  avgAnswersPerDay: 8.2,
-  weekActivity: const [true, true, false, true, true, false, false],
-  todayWeekdayIndex: 4,
-  groupsCount: 3,
-  testsCount: 19,
-);
+ProfileSummaryEntity _summary(int accuracyPercent, {int answersTotal = 278}) =>
+    ProfileSummaryEntity(
+      answersTotal: answersTotal,
+      correctTotal: (answersTotal * accuracyPercent / 100).round(),
+      accuracyPercent: accuracyPercent,
+      totalCards: 200,
+      masteredCount: 142,
+      masteredPercent: 71,
+      flawlessCount: 120,
+      flawlessPercent: 60,
+      weakCardsCount: 14,
+      currentStreak: 12,
+      bestStreak: 21,
+      activeDaysCount: 34,
+      avgAnswersPerDay: 8.2,
+      weekActivity: const [true, true, false, true, true, false, false],
+      todayWeekdayIndex: 4,
+      groupsCount: 3,
+      testsCount: 19,
+    );
 
 /// Карточка при точности 0, 50, 89 и 100 %: граница заливки должна
 /// проходить по цифрам на этой высоте.
@@ -47,6 +48,12 @@ Widget _cards({ThemeData? theme}) => Builder(
                   if (percent > 0) const Height(12),
                   ProfileStatsCard(summary: _summary(percent), onTap: () {}),
                 ],
+                // Большое число ответов: «всего» ужимается, а не обрезается.
+                const Height(12),
+                ProfileStatsCard(
+                  summary: _summary(89, answersTotal: 12345),
+                  onTap: () {},
+                ),
               ],
             ),
           ),

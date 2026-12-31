@@ -9,8 +9,8 @@ import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_display_type.dart';
 
-/// Сводные числа профиля высоким шрифтом: главное «всего» лежит прямо на
-/// карточке, под ним четыре второстепенные плитки.
+/// Сводные числа профиля высоким шрифтом: четыре плитки. Число ответов
+/// «всего» стоит в карточке «Статистика».
 ///
 /// Плитки стоят в один ряд, если их содержимое помещается по ширине, иначе —
 /// сеткой 2×2. Раскладка считается по конечным значениям, поэтому не
@@ -44,16 +44,6 @@ class ProfileMetricsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: _Metric(
-              data: _MetricData(
-                label: l10n.profileMetricAnswers,
-                value: summary.answersTotal,
-              ),
-              isPrimary: true,
-            ),
-          ),
           LayoutBuilder(
             builder: (context, constraints) => _MetricTiles(
               tiles: tiles,
@@ -78,8 +68,8 @@ class ProfileMetricsCard extends StatelessWidget {
   ) {
     final textScaler = MediaQuery.textScalerOf(context);
     final textDirection = Directionality.of(context);
-    final numberStyle = _Metric.numberStyle(isPrimary: false);
-    final labelStyle = _Metric.labelStyle(context, isPrimary: false);
+    final numberStyle = _Metric.numberStyle();
+    final labelStyle = _Metric.labelStyle(context);
 
     double widthOf(String text, TextStyle? style) {
       final painter = TextPainter(
@@ -194,38 +184,28 @@ class _Metric extends StatelessWidget {
   static const labelMaxLines = 2;
 
   final _MetricData data;
-  final bool isPrimary;
 
-  const _Metric({required this.data, this.isPrimary = false});
+  const _Metric({required this.data});
 
-  /// Главное число заметно крупнее остальных четырёх.
-  static TextStyle numberStyle({required bool isPrimary}) => appDisplayType(
-    size: isPrimary ? 80 : 48,
+  static TextStyle numberStyle() => appDisplayType(
+    size: 48,
     wdth: 25,
     opsz: 144,
     weight: FontWeight.w600,
     height: 0.9,
   );
 
-  static TextStyle? labelStyle(
-    BuildContext context, {
-    required bool isPrimary,
-  }) {
-    final textTheme = Theme.of(context).textTheme;
-
-    // Жирные: рядом с высокими цифрами обычный вес подписи теряется.
-    // Вес задан здесь же, где стиль меряется для раскладки плиток.
-    return (isPrimary ? textTheme.labelLarge : textTheme.labelMedium)
-        ?.copyWith(fontWeight: FontWeight.w700);
-  }
+  // Жирные: рядом с высокими цифрами обычный вес подписи теряется.
+  // Вес задан здесь же, где стиль меряется для раскладки плиток.
+  static TextStyle? labelStyle(BuildContext context) => Theme.of(
+    context,
+  ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700);
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final value = data.value;
-    final style = numberStyle(
-      isPrimary: isPrimary,
-    ).copyWith(color: isPrimary ? cs.primary : cs.onSurface);
+    final style = numberStyle().copyWith(color: cs.onSurface);
 
     return Column(
       children: [
@@ -241,10 +221,7 @@ class _Metric extends StatelessWidget {
           maxLines: labelMaxLines,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: labelStyle(
-            context,
-            isPrimary: isPrimary,
-          )?.copyWith(color: cs.onSurfaceVariant),
+          style: labelStyle(context)?.copyWith(color: cs.onSurfaceVariant),
         ),
       ],
     );
