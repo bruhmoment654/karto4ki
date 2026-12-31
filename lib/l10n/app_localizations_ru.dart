@@ -955,16 +955,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupDetailTestsHeader => 'Тесты';
 
   @override
-  String get groupDetailMastered => 'Освоено';
+  String get groupDetailMastered => 'изучено';
 
   @override
-  String get groupDetailLearning => 'Учится';
+  String get groupDetailLearning => 'изучаются';
 
   @override
-  String get groupDetailWeak => 'Слабые';
+  String get groupDetailWeak => 'слабые';
 
   @override
-  String get groupDetailNew => 'Новые';
+  String get groupDetailNew => 'новые';
 
   @override
   String get groupDetailTestNotStarted => 'Не начат';

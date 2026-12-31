@@ -16,8 +16,13 @@ import 'package:quizzerg/uikit/appbar/app_header_mode_action.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
+import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
+import 'package:quizzerg/uikit/progress/accuracy_color.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
+import 'package:quizzerg/uikit/theme/app_colors.dart';
 
 /// UI-слой экрана деталки группы.
 class GroupDetailView extends StatelessWidget {
@@ -200,6 +205,11 @@ class _GroupDetailHeader extends StatelessWidget {
                 ),
           onBackPressed: onBackPressed,
           onTitlePressed: viewModel.onEditTitlePressed,
+          trailing: _HeaderAccuracy(
+            // В режиме порядка шапка занята подсказкой и «Готово»; без
+            // точности показывать нечего — ни «0 %», ни прочерка.
+            accuracy: isReordering ? null : group.progress.accuracy,
+          ),
           action: AppHeaderModeAction(
             isEditing: isReordering,
             doneKey: const ValueKey('group_reorder_done'),
@@ -213,6 +223,59 @@ class _GroupDetailHeader extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Общая точность группы в шапке, напротив названия: крупный процент с
+/// заливкой, один на экран. Без контейнера и обводки.
+///
+/// Появляется и уходит раскрытием по ширине: название плавно занимает
+/// освободившееся место.
+class _HeaderAccuracy extends StatelessWidget {
+  /// Высота цифр — с блок «название + подзаголовок».
+  static const _fontSize = 88.0;
+  static const _gap = 12.0;
+
+  final double? accuracy;
+
+  const _HeaderAccuracy({required this.accuracy});
+
+  @override
+  Widget build(BuildContext context) {
+    final accuracy = this.accuracy;
+    final percent = accuracy == null ? null : (accuracy * 100).round();
+
+    return AnimatedSwitcher(
+      duration: AppMotion.reduced(context)
+          ? Duration.zero
+          : AppAnimatedSwitcher.duration,
+      switchInCurve: AppMotion.emphasized,
+      switchOutCurve: AppMotion.emphasized,
+      transitionBuilder: (child, animation) => SizeTransition(
+        sizeFactor: animation,
+        axis: Axis.horizontal,
+        alignment: Alignment.centerRight,
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        alignment: Alignment.centerRight,
+        children: [...previousChildren, ?currentChild],
+      ),
+      child: percent == null
+          ? const SizedBox.shrink()
+          : Padding(
+              // Ключ без значения: смена процента — не повод прятать блок.
+              key: const ValueKey('group_accuracy'),
+              padding: const EdgeInsets.only(left: _gap),
+              child: FillNumber.hero(
+                percent: percent,
+                color: accuracyColorOf(AppColors.of(context), percent),
+                trackColor: Theme.of(context).colorScheme.outlineVariant,
+                fontSize: _fontSize,
+                semanticsLabel: context.l10n.profileAccuracySemantics(percent),
+              ),
+            ),
     );
   }
 }

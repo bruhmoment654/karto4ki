@@ -928,16 +928,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupDetailTestsHeader => 'Tests';
 
   @override
-  String get groupDetailMastered => 'Mastered';
+  String get groupDetailMastered => 'mastered';
 
   @override
-  String get groupDetailLearning => 'Learning';
+  String get groupDetailLearning => 'learning';
 
   @override
-  String get groupDetailWeak => 'Weak';
+  String get groupDetailWeak => 'weak';
 
   @override
-  String get groupDetailNew => 'New';
+  String get groupDetailNew => 'new';
 
   @override
   String get groupDetailTestNotStarted => 'Not started';

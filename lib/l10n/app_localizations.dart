@@ -1645,25 +1645,25 @@ abstract class AppLocalizations {
   /// No description provided for @groupDetailMastered.
   ///
   /// In ru, this message translates to:
-  /// **'Освоено'**
+  /// **'изучено'**
   String get groupDetailMastered;
 
   /// No description provided for @groupDetailLearning.
   ///
   /// In ru, this message translates to:
-  /// **'Учится'**
+  /// **'изучаются'**
   String get groupDetailLearning;
 
   /// No description provided for @groupDetailWeak.
   ///
   /// In ru, this message translates to:
-  /// **'Слабые'**
+  /// **'слабые'**
   String get groupDetailWeak;
 
   /// No description provided for @groupDetailNew.
   ///
   /// In ru, this message translates to:
-  /// **'Новые'**
+  /// **'новые'**
   String get groupDetailNew;
 
   /// No description provided for @groupDetailTestNotStarted.

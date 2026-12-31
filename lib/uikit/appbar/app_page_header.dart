@@ -73,6 +73,7 @@ class AppPageHeader extends StatelessWidget {
     String? subtitle,
     VoidCallback? onTitlePressed,
     Widget? action,
+    Widget? trailing,
     Color? foregroundColor,
     Color? subtitleColor,
     Key? key,
@@ -83,6 +84,7 @@ class AppPageHeader extends StatelessWidget {
       subtitle: subtitle,
       onTitlePressed: onTitlePressed,
       action: action,
+      trailing: trailing,
       foregroundColor: foregroundColor,
       subtitleColor: subtitleColor,
       key: key,
@@ -138,6 +140,10 @@ class _AppPageHeaderWithBack extends StatelessWidget {
   final VoidCallback onBackPressed;
   final VoidCallback? onTitlePressed;
   final Widget? action;
+
+  /// Блок справа на уровне заголовка: по вертикали — по центру блока
+  /// «заголовок + подзаголовок». Заголовок уступает ему ширину.
+  final Widget? trailing;
   final Color? foregroundColor;
   final Color? subtitleColor;
 
@@ -147,6 +153,7 @@ class _AppPageHeaderWithBack extends StatelessWidget {
     this.subtitle,
     this.onTitlePressed,
     this.action,
+    this.trailing,
     this.foregroundColor,
     this.subtitleColor,
     super.key,
@@ -182,30 +189,38 @@ class _AppPageHeaderWithBack extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(44, 12, 16, 24),
-            child: GestureDetector(
-              onTap: onTitlePressed,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: textTheme.displaySmall?.copyWith(
-                      color: foregroundColor ?? colorScheme.onSurface,
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: onTitlePressed,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: textTheme.displaySmall?.copyWith(
+                            color: foregroundColor ?? colorScheme.onSurface,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (subtitle != null) ...[
+                          const Height(4),
+                          Text(
+                            subtitle!,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color:
+                                  subtitleColor ?? colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  if (subtitle != null) ...[
-                    const Height(4),
-                    Text(
-                      subtitle!,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: subtitleColor ?? colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+                ),
+                ?trailing,
+              ],
             ),
           ),
         ],
