@@ -255,6 +255,9 @@ class _TestDetailHeader extends StatelessWidget {
 
   /// Пропорции высокого шрифта — как у чисел в плитках профиля.
   static const _tallTitleHeight = 0.9;
+
+  /// Высота строки высокого заголовка в свёрнутой шапке.
+  static const _collapsedTallTitleExtent = 32.0;
   static const _tallTitleWidth = 25.0;
   static const _tallTitleOpticalSize = 144.0;
 
@@ -348,10 +351,18 @@ class _TestDetailHeader extends StatelessWidget {
           TestDetailTitleFont.tall => tallTitleExtent,
         },
         subtitleStyle: countStyle,
-        collapsedTitleStyle: textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: onContainer,
-        ),
+        collapsedTitleStyle: switch (titleFont) {
+          TestDetailTitleFont.current => textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: onContainer,
+            ),
+          // Тот же высокий шрифт в тех же пропорциях, уменьшенный под строку
+          // кнопок: заглавные выходят вровень с иконками.
+          TestDetailTitleFont.tall => _tallTitleStyle(
+              context,
+              extent: _collapsedTallTitleExtent,
+            ).copyWith(color: onContainer),
+        },
         stateLayerColor: onContainer,
         onStartPressed: canStart ? viewModel.onStartTestPressed : null,
         onTitlePressed: viewModel.onEditTestPressed,
@@ -545,7 +556,9 @@ class _HeaderSpace extends StatelessWidget {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            title,
+                            tallTitleExtent == null
+                                ? title
+                                : title.toUpperCase(),
                             style: collapsedTitleStyle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
