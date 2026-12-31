@@ -442,10 +442,13 @@ class _HeaderSpace extends StatelessWidget {
   /// Правый край области нажатия «назад».
   static const _backButtonRight = (kToolbarHeight + _toolbarButtonSize) / 2;
 
-  /// Доля сворачивания, к которой название уже сдвинулось вправо и
-  /// уменьшилось. Сдвиг и масштаб опережают подъём: название успевает уйти
+  /// Доля сворачивания, к которой название уже сдвинулось вправо.
+  /// Сдвиг опережает подъём: название успевает уйти
   /// из-под кнопки «назад» раньше, чем поднимется на её высоту.
   static const _leadSpan = 0.6;
+
+  /// Доля сворачивания, с которой название начинает уменьшаться.
+  static const _shrinkDelay = 0.5;
 
   /// Доля сворачивания, с которой название начинает подниматься.
   static const _riseDelay = 0.15;
@@ -512,7 +515,11 @@ class _HeaderSpace extends StatelessWidget {
       (collapse / _leadSpan).clamp(0.0, 1.0),
     );
     final rise = ((collapse - _riseDelay) / (1 - _riseDelay)).clamp(0.0, 1.0);
-    final scale = lerpDouble(1, collapsedTitleScale, lead)!;
+    // Масштаб меняется во второй половине сворачивания и линейно по пальцу:
+    // в начале прокрутки название только сдвигается, уменьшается — в конце.
+    final shrink =
+        ((collapse - _shrinkDelay) / (1 - _shrinkDelay)).clamp(0.0, 1.0);
+    final scale = lerpDouble(1, collapsedTitleScale, shrink)!;
     final left = lerpDouble(_expandedTitleInset, kToolbarHeight, lead)!;
 
     // Название привязано левым нижним углом строки: от него и уменьшается,

@@ -400,9 +400,10 @@ void main() {
         await collapseTo(tester, 0.5);
         final half = tester.getRect(title());
 
-        // На полпути: уже правее и меньше, но ещё не в строке кнопок.
+        // На полпути: уже правее, но ещё не в строке кнопок и в полный
+        // размер — уменьшается название во второй половине сворачивания.
         expect(half.left, inExclusiveRange(expanded.left, 56));
-        expect(half.height, lessThan(expanded.height));
+        expect(half.height, moreOrLessEquals(expanded.height, epsilon: 0.01));
         expect(
           half.center.dy,
           inExclusiveRange(_topInset + 28, expanded.center.dy),
