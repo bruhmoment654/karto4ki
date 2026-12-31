@@ -150,6 +150,8 @@ description: Вёрстка экранов и виджетов karto4ki по Mat
 - Смена содержимого на месте — `AppAnimatedSwitcher`; размер под него подгоняет `AppAnimatedSize`.
 - Анимация играет один раз при появлении. Зациклено только то, что реально идёт (`AppLoadingIndicator`),
   и фоновое вращение `ShapePlate(isRotating: true)` — не больше одной вращающейся фигуры на карточку.
+  Исключение по решению владельца: волна на границе заливки `FillNumber` и `LiquidScoreRing` бежит всё время,
+  пока виджет виден.
 - Reduced motion обязателен: `AppMotion.reduced(context)` → сразу финальное состояние. Виджеты uikit
   это уже делают; в своём `AnimationController` проверь сам.
 - Длительности и кривые литералами (`Duration(milliseconds: 200)`, `Curves.easeInOut`) запрещены.

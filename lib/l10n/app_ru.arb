@@ -496,6 +496,14 @@
   "tinderTestResultsRestartButton": "Повторить",
   "tinderTestResultsDoneButton": "Готово",
   "tinderTestResultsAppBarTitle": "Результат",
+  "tinderTestResultsPercentSemantics": "Результат {percent} %",
+  "@tinderTestResultsPercentSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "tinderTestResultsTitleGreat": "Отличный результат!",
   "tinderTestResultsTitleGood": "Хорошая работа!",
   "tinderTestResultsTitleRetry": "Есть над чем поработать",

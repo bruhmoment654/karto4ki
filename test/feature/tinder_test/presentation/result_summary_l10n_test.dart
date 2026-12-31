@@ -6,6 +6,7 @@ import 'package:quizzerg/feature/test_execution/domain/entity/test_attempt_entit
 import 'package:quizzerg/feature/tinder_test/presentation/widget/results/attempts_chart_card.dart';
 import 'package:quizzerg/feature/tinder_test/presentation/widget/results/result_summary_header.dart';
 import 'package:quizzerg/l10n/app_localizations.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 TestAttemptEntity _attempt(int day, int correct) => TestAttemptEntity(
@@ -35,7 +36,7 @@ Future<void> _pump(WidgetTester tester, Widget child, {String locale = 'ru'}) =>
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        // Кольцо колышется бесконечно — в reduced-motion оно стоит.
+        // Волна заливки бежит бесконечно — в reduced-motion она стоит.
         home: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
@@ -97,7 +98,7 @@ void main() {
     });
   });
 
-  group('заголовок — по проценту на кольце', () {
+  group('заголовок — по показанному проценту', () {
     final cases = {
       (179, 200): ('90%', 'Отличный результат!'),
       (178, 200): ('89%', 'Хорошая работа!'),
@@ -115,7 +116,9 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.text(percent), findsOneWidget);
+        // Число рисуется на холсте, а не виджетом Text.
+        final number = tester.widget<FillNumber>(find.byType(FillNumber));
+        expect('${number.value}${number.suffix}', percent);
         expect(find.text(title), findsOneWidget);
       });
     }

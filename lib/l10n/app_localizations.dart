@@ -278,6 +278,12 @@ abstract class AppLocalizations {
   /// **'Result'**
   String get tinderTestResultsAppBarTitle;
 
+  /// No description provided for @tinderTestResultsPercentSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Result {percent}%'**
+  String tinderTestResultsPercentSemantics(int percent);
+
   /// No description provided for @tinderTestResultsTitleGreat.
   ///
   /// In en, this message translates to:

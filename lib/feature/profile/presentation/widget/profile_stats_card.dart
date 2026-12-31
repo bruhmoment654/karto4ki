@@ -6,6 +6,7 @@ import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/motion/count_up_text.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
+import 'package:quizzerg/uikit/progress/accuracy_color.dart';
 import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -16,7 +17,7 @@ import 'package:quizzerg/uikit/theme/app_colors.dart';
 /// число с заливкой — и две метрики строками («Изучено», «Без ошибок»).
 /// Тап открывает таб статистики.
 class ProfileStatsCard extends StatelessWidget {
-  static const _heroGap = 20.0;
+  static const _heroGap = 16.0;
 
   /// Ширина, при которой названия метрик в строках не обрезаются.
   static const _rowsMinWidth = 178.0;
@@ -53,7 +54,10 @@ class ProfileStatsCard extends StatelessWidget {
                   _AccuracyHero(
                     // На узком экране число ужимается, чтобы названия
                     // метрик справа не обрезались.
-                    maxWidth: (constraints.maxWidth - _heroGap - _rowsMinWidth)
+                    maxWidth: (constraints.maxWidth -
+                            _heroGap -
+                            _rowsMinWidth -
+                            _AccuracyHero.padding * 2)
                         .clamp(0, double.infinity),
                     percent: summary.accuracyPercent,
                     label: l10n.profileRingAccuracy,
@@ -123,13 +127,17 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Главная метрика: высокое число, залитое снизу на долю точности, низкий
-/// «%» у базовой линии и подписи под ним.
+/// Главная метрика на вложенной карточке: высокое число, залитое снизу на
+/// долю точности, низкий «%» у базовой линии и подписи под ним.
 class _AccuracyHero extends StatelessWidget {
   static const _delay = Duration(milliseconds: 140);
 
-  /// Цифры высотой с кольцо, которое стояло здесь раньше.
+  /// Цифры высотой с кольцо, которое стояло здесь раньше. На узком экране
+  /// число ужимается по доступной ширине.
   static const _fontSize = 132.0;
+
+  /// Отступ вложенной карточки.
+  static const padding = 12.0;
 
   /// Предел ширины числа; подписи под ним не ужимаются.
   final double maxWidth;
@@ -150,48 +158,48 @@ class _AccuracyHero extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final secondaryColor = cs.onSurfaceVariant;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: FillNumber(
-              value: percent,
-              fraction: percent / 100,
-              color: _accuracyColor(AppColors.of(context)),
-              // Пустая часть цифр должна читаться как цифра: тон на шаг
-              // заметнее, чем у пустого трека полос.
-              trackColor: cs.outlineVariant,
-              fontSize: _fontSize,
-              suffix: '%',
-              suffixStyle: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+    // Вложенная карточка: на шаг светлее родительской, без обводки.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHigh,
+        // Радиус родителя 28 минус его отступ 20.
+        borderRadius: BorderRadius.circular(AppDimens.radius8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(padding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: FillNumber(
+                  value: percent,
+                  fraction: percent / 100,
+                  color: accuracyColorOf(AppColors.of(context), percent),
+                  // Пустая часть цифр должна читаться как цифра: тон на шаг
+                  // заметнее, чем у пустого трека полос.
+                  trackColor: cs.outlineVariant,
+                  fontSize: _fontSize,
+                  suffix: '%',
+                  delay: _delay,
+                  semanticsLabel: context.l10n.profileAccuracySemantics(percent),
+                ),
               ),
-              delay: _delay,
-              semanticsLabel: context.l10n.profileAccuracySemantics(percent),
             ),
-          ),
+            const Height(4),
+            Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(color: secondaryColor),
+            ),
+            Text(sub, style: textTheme.bodySmall?.copyWith(color: secondaryColor)),
+          ],
         ),
-        const Height(4),
-        Text(
-          label,
-          style: textTheme.labelMedium?.copyWith(color: secondaryColor),
-        ),
-        Text(sub, style: textTheme.bodySmall?.copyWith(color: secondaryColor)),
-      ],
+      ),
     );
-  }
-
-  /// Шкала точности, как у полос и колец: ≥90 %, ≥60 %, ниже.
-  Color _accuracyColor(AppColors colors) {
-    if (percent >= 90) return colors.accuracyHigh;
-    if (percent >= 60) return colors.accuracyMid;
-
-    return colors.accuracyLow;
   }
 }
 

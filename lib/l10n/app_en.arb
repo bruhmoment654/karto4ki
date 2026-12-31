@@ -58,6 +58,14 @@
   "tinderTestResultsRestartButton": "Repeat",
   "tinderTestResultsDoneButton": "Done",
   "tinderTestResultsAppBarTitle": "Result",
+  "tinderTestResultsPercentSemantics": "Result {percent}%",
+  "@tinderTestResultsPercentSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "tinderTestResultsTitleGreat": "Great result!",
   "tinderTestResultsTitleGood": "Good job!",
   "tinderTestResultsTitleRetry": "Room for improvement",

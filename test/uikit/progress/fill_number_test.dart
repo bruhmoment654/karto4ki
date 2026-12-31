@@ -39,6 +39,8 @@ Future<void> _pump(
   required int value,
   required double fraction,
   bool isReduced = true,
+  String? suffix,
+  double? wavePhase,
 }) => tester.pumpWidget(
   MaterialApp(
     home: MediaQuery(
@@ -55,6 +57,8 @@ Future<void> _pump(
               color: _fill,
               trackColor: _track,
               fontSize: _fontSize,
+              suffix: suffix,
+              wavePhase: wavePhase,
             ),
           ),
         ),
@@ -157,12 +161,115 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(tester.getSize(find.byType(FillNumber)).width, widthAtStart);
 
-    await tester.pumpAndSettle();
+    // Волна бежит бесконечно, поэтому не pumpAndSettle, а время подъёма.
+    await tester.pump(const Duration(seconds: 2));
     final rows = await _inkRows(tester);
-    final expected =
-        _baselineOf('17') - FillNumber.figureHeight * _fontSize * 0.5;
-    expect(rows.fillTop, closeTo(expected, 2));
+    const figure = FillNumber.figureHeight * _fontSize;
+    final level = _baselineOf('17') - figure * 0.5;
+
+    // Граница колышется вокруг уровня не дальше амплитуды волны.
+    expect(rows.fillTop, closeTo(level, figure * 0.05 + 2));
+    expect(rows.trackBottom, closeTo(level, figure * 0.05 + 2));
     expect(tester.getSize(find.byType(FillNumber)).width, widthAtStart);
+    expect(tester.hasRunningAnimations, isTrue);
+  });
+
+  testWidgets('волна не тикает, когда виджет не виден (TickerMode выключен)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: TickerMode(
+          enabled: false,
+          child: FillNumber(
+            value: 50,
+            fraction: 0.5,
+            color: _fill,
+            trackColor: _track,
+            fontSize: 100,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
+  testWidgets('с заданной фазой волна стоит: после подъёма анимаций нет', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      value: 17,
+      fraction: 0.5,
+      isReduced: false,
+      wavePhase: 0.25,
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('однозначное число занимает слот двузначного, трёхзначное '
+      'шире', (tester) async {
+    await _pump(tester, value: 0, fraction: 0, suffix: '%');
+    final oneDigit = tester.getSize(find.byType(FillNumber)).width;
+
+    await _pump(tester, value: 89, fraction: 0.89, suffix: '%');
+    final twoDigits = tester.getSize(find.byType(FillNumber)).width;
+
+    await _pump(tester, value: 100, fraction: 1, suffix: '%');
+    final threeDigits = tester.getSize(find.byType(FillNumber)).width;
+
+    expect(oneDigit, twoDigits);
+    expect(threeDigits, greaterThan(twoDigits));
+  });
+
+  testWidgets('суффикс залит на ту же долю высоты своих глифов', (
+    tester,
+  ) async {
+    // Число без заливаемых пикселей не бывает, поэтому меряем один суффикс:
+    // у числа «1» при 50 % граница известна, всё, что правее слота числа, —
+    // суффикс.
+    await _pump(tester, value: 11, fraction: 0.5, suffix: '%');
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(_key),
+    );
+    late ui.Image image;
+    late ByteData bytes;
+    await tester.runAsync(() async {
+      image = await boundary.toImage();
+      bytes = (await image.toByteData())!;
+    });
+
+    await _pump(tester, value: 11, fraction: 0.5);
+    final numberWidth = tester.getSize(find.byType(FillNumber)).width.ceil();
+
+    int? fillTop;
+    int? fillBottom;
+    int? trackTop;
+    for (var y = 0; y < image.height; y++) {
+      for (var x = numberWidth; x < image.width; x++) {
+        final offset = (y * image.width + x) * 4;
+        final red = bytes.getUint8(offset);
+        final green = bytes.getUint8(offset + 1);
+        final blue = bytes.getUint8(offset + 2);
+        if (red > 240 && green < 15 && blue < 15) {
+          fillTop ??= y;
+          fillBottom = y;
+        } else if (blue > 240 && green < 15 && red < 15) {
+          trackTop ??= y;
+        }
+      }
+    }
+    image.dispose();
+
+    // Верх пустой части, граница и низ заливки: граница — посередине.
+    expect(trackTop, isNotNull);
+    expect(fillTop, isNotNull);
+    final middle = (trackTop! + fillBottom! + 1) / 2;
+    expect(fillTop, closeTo(middle, 3));
   });
 
   testWidgets('reduced motion: финальная заливка на первом же кадре', (

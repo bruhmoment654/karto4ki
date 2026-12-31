@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:quizzerg/feature/uikit_catalog/presentation/widgets/catalog_item.dart';
 import 'package:quizzerg/feature/uikit_catalog/presentation/widgets/catalog_replay.dart';
+import 'package:quizzerg/uikit/progress/accuracy_color.dart';
 import 'package:quizzerg/uikit/progress/animated_circular_progress.dart';
 import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
 import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
@@ -126,7 +127,9 @@ class ProgressSection extends StatelessWidget {
         ),
         const CatalogItem(
           title: 'LiquidScoreRing',
-          description: 'Цвет зависит от процента (spectrumColor)',
+          description:
+              'Устарел: результат теста показывает FillNumber. Цвет зависит '
+              'от процента (spectrumColor)',
           child: CatalogReplay(
             child: Center(
               child: LiquidScoreRing(
@@ -142,23 +145,23 @@ class ProgressSection extends StatelessWidget {
         CatalogItem(
           title: 'FillNumber',
           description:
-              'Высокое число, залитое снизу на долю значения; низкий '
-              'суффикс у базовой линии',
+              'Высокое число, залитое снизу на долю значения, с волной на '
+              'границе; суффикс залит так же. Однозначное число занимает '
+              'слот двузначного',
           child: CatalogReplay(
-            child: Row(
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 16,
               children: [
-                for (final percent in const [0, 50, 89, 100]) ...[
+                for (final percent in const [0, 5, 50, 89, 100])
                   FillNumber(
                     value: percent,
                     fraction: percent / 100,
-                    color: AppColors.of(context).accuracyHigh,
-                    trackColor: colorScheme.surfaceContainerHighest,
+                    color: accuracyColorOf(AppColors.of(context), percent),
+                    trackColor: colorScheme.outlineVariant,
                     fontSize: 72,
                     suffix: '%',
-                    suffixStyle: Theme.of(context).textTheme.labelMedium,
                   ),
-                  const Width(16),
-                ],
               ],
             ),
           ),

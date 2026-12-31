@@ -4,11 +4,13 @@ import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/motion/app_animated_size.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
-import 'package:quizzerg/uikit/progress/liquid_score_ring.dart';
+import 'package:quizzerg/uikit/progress/accuracy_color.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
+import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
-/// Сводка результата: компактное кольцо, заголовок по порогу и чип —
+/// Сводка результата: высокий процент с заливкой, заголовок по порогу и чип —
 /// сравнение с прошлым разом или отметка первого прохождения.
 class ResultSummaryHeader extends StatelessWidget {
   final int correct;
@@ -30,7 +32,7 @@ class ResultSummaryHeader extends StatelessWidget {
 
     return Row(
       children: [
-        LiquidScoreRing(pct: pct, correct: correct, total: total, size: 132),
+        _ScoreNumber(percent: pct.round(), correct: correct, total: total),
         const Width(16),
         Expanded(
           child: Column(
@@ -56,12 +58,59 @@ class ResultSummaryHeader extends StatelessWidget {
     );
   }
 
-  /// По округлённому проценту — тому, что показывает кольцо: иначе при
-  /// 89,5% кольцо покажет «90%», а заголовок — «Хорошая работа!».
+  /// По округлённому проценту — тому, что показывает число: иначе при
+  /// 89,5% число покажет «90%», а заголовок — «Хорошая работа!».
   String _bandTitle(BuildContext context, int percent) {
     if (percent >= 90) return context.l10n.tinderTestResultsTitleGreat;
     if (percent >= 60) return context.l10n.tinderTestResultsTitleGood;
     return context.l10n.tinderTestResultsTitleRetry;
+  }
+}
+
+/// Главная метрика экрана: процент результата высоким шрифтом, залитый на
+/// свою долю, и «верных / всего» под ним.
+class _ScoreNumber extends StatelessWidget {
+  /// Высота цифр — как у кольца, которое стояло здесь раньше.
+  static const _fontSize = 132.0;
+
+  final int percent;
+  final int correct;
+  final int total;
+
+  const _ScoreNumber({
+    required this.percent,
+    required this.correct,
+    required this.total,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FillNumber(
+          value: percent,
+          fraction: percent / 100,
+          color: accuracyColorOf(AppColors.of(context), percent),
+          trackColor: colorScheme.outlineVariant,
+          fontSize: _fontSize,
+          suffix: '%',
+          semanticsLabel: context.l10n.tinderTestResultsPercentSemantics(
+            percent,
+          ),
+        ),
+        const Height(4),
+        Text(
+          '$correct / $total',
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
   }
 }
 

@@ -101,6 +101,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tinderTestResultsAppBarTitle => 'Result';
 
   @override
+  String tinderTestResultsPercentSemantics(int percent) {
+    return 'Result $percent%';
+  }
+
+  @override
   String get tinderTestResultsTitleGreat => 'Great result!';
 
   @override
