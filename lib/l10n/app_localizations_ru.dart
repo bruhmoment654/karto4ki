@@ -352,13 +352,21 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сторона выбирается случайно для каждого вопроса';
 
   @override
-  String get testSettingsAnswerVariant => 'Вариант для вопроса';
+  String get testSettingsAnswerVariant => 'Вариант ответа';
 
   @override
-  String get testSettingsAnswerVariantPrevious => 'Предыдущий вариант';
+  String get testSettingsAnswerVariantSubtitle =>
+      'Какой вариант ответа станет вопросом у перевёрнутой карточки';
 
   @override
-  String get testSettingsAnswerVariantNext => 'Следующий вариант';
+  String testSettingsAnswerVariantOption(String number) {
+    return '$number-й';
+  }
+
+  @override
+  String testSettingsAnswerVariantExample(String question) {
+    return 'Вопросом станет: $question';
+  }
 
   @override
   String get testSettingsApply => 'Применить';

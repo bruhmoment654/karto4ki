@@ -722,17 +722,23 @@ abstract class AppLocalizations {
   /// **'Answer variant'**
   String get testSettingsAnswerVariant;
 
-  /// No description provided for @testSettingsAnswerVariantPrevious.
+  /// No description provided for @testSettingsAnswerVariantSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Previous variant'**
-  String get testSettingsAnswerVariantPrevious;
+  /// **'Which answer variant becomes the question on a flipped card'**
+  String get testSettingsAnswerVariantSubtitle;
 
-  /// No description provided for @testSettingsAnswerVariantNext.
+  /// No description provided for @testSettingsAnswerVariantOption.
   ///
   /// In en, this message translates to:
-  /// **'Next variant'**
-  String get testSettingsAnswerVariantNext;
+  /// **'{number, select, 1{1st} 2{2nd} 3{3rd} other{{number}th}}'**
+  String testSettingsAnswerVariantOption(String number);
+
+  /// No description provided for @testSettingsAnswerVariantExample.
+  ///
+  /// In en, this message translates to:
+  /// **'The question will be: {question}'**
+  String testSettingsAnswerVariantExample(String question);
 
   /// No description provided for @testSettingsApply.
   ///

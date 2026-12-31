@@ -345,9 +345,14 @@ class _TestDetailScreenState extends State<TestDetailScreen>
     final state = context.read<TestDetailBloc>().state;
     if (state is! TestDetailState$Loaded) return;
 
-    final maxVariants = state.cards
-        .map((card) => card.answers.length)
-        .fold(1, (prev, len) => len > prev ? len : prev);
+    // Пример в диалоге — первая карточка с наибольшим числом вариантов.
+    var exampleAnswers = const <String>[];
+    for (final card in state.cards) {
+      if (card.answers.length > exampleAnswers.length) {
+        exampleAnswers = card.answers;
+      }
+    }
+    final maxVariants = exampleAnswers.length > 1 ? exampleAnswers.length : 1;
 
     showDialog<TestSettingsResult>(
       context: context,
@@ -355,6 +360,7 @@ class _TestDetailScreenState extends State<TestDetailScreen>
         sidesMode: _sidesMode,
         answerIndex: _answerIndex,
         maxAnswerVariants: maxVariants,
+        exampleAnswers: exampleAnswers,
       ),
     ).then((result) {
       if (result == null) return;

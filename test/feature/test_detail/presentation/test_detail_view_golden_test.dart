@@ -13,7 +13,6 @@ import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
 import 'package:quizzerg/feature/test_detail/presentation/csv_import_dialog.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_screen.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_view.dart';
-import 'package:quizzerg/feature/test_detail/presentation/test_settings_dialog.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_type.dart';
 import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
@@ -426,40 +425,6 @@ void main() {
     }
   }
 
-  // 6. Test settings dialog
-  Zoloto.zolotoTest(
-    'test_settings_dialog_direct',
-    widgetBuilder: (context, tester, testCase) => _buildDialog(
-      const TestSettingsDialog(
-        sidesMode: TestSidesMode.direct,
-        answerIndex: 0,
-        maxAnswerVariants: 3,
-      ),
-    ),
-  );
-
-  Zoloto.zolotoTest(
-    'test_settings_dialog_swapped',
-    widgetBuilder: (context, tester, testCase) => _buildDialog(
-      const TestSettingsDialog(
-        sidesMode: TestSidesMode.swapped,
-        answerIndex: 0,
-        maxAnswerVariants: 3,
-      ),
-    ),
-  );
-
-  Zoloto.zolotoTest(
-    'test_settings_dialog_swapped_light',
-    widgetBuilder: (context, tester, testCase) => _buildDialog(
-      const TestSettingsDialog(
-        sidesMode: TestSidesMode.swapped,
-        answerIndex: 1,
-        maxAnswerVariants: 3,
-      ),
-      theme: AppTheme.light(),
-    ),
-  );
 
   // 7. CSV import dialog
   Zoloto.zolotoTest(

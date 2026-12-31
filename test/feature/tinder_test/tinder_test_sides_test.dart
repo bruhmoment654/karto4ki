@@ -193,6 +193,30 @@ void main() {
     expect(await attemptKeys(), originalKeys());
   });
 
+  test('хаос: перевёрнутые карточки берут вариант из настроек', () async {
+    final bloc = createBloc(random: Random(7))
+      ..add(
+        const TinderTestEvent.started(
+          testId: 'test',
+          chaosSides: true,
+          answerIndex: 1,
+        ),
+      );
+    final swapped = (await question(bloc)).session.swappedCardIds;
+    expect(swapped, isNotEmpty);
+
+    final shown = await pass(bloc);
+    await bloc.close();
+
+    for (final card in shown.where((card) => swapped.contains(card.id))) {
+      final answers = _cards.firstWhere((it) => it.id == card.id).answers;
+      // Вариантов меньше выбранного номера — вопросом становится последний.
+      expect(card.front, answers.length > 1 ? answers[1] : answers.last);
+    }
+    expect(await statsKeys(), originalKeys());
+    expect(await attemptKeys(), originalKeys());
+  });
+
   test('хаос: одно зерно — один и тот же расклад сторон', () async {
     Future<Set<String>> swappedWith(int seed) async {
       final bloc = createBloc(random: Random(seed))

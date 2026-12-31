@@ -353,10 +353,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testSettingsAnswerVariant => 'Answer variant';
 
   @override
-  String get testSettingsAnswerVariantPrevious => 'Previous variant';
+  String get testSettingsAnswerVariantSubtitle =>
+      'Which answer variant becomes the question on a flipped card';
 
   @override
-  String get testSettingsAnswerVariantNext => 'Next variant';
+  String testSettingsAnswerVariantOption(String number) {
+    String _temp0 = intl.Intl.selectLogic(number, {
+      '1': '1st',
+      '2': '2nd',
+      '3': '3rd',
+      'other': '${number}th',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String testSettingsAnswerVariantExample(String question) {
+    return 'The question will be: $question';
+  }
 
   @override
   String get testSettingsApply => 'Apply';
