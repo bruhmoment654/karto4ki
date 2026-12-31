@@ -48,22 +48,22 @@ void main() {
 
     expect(
       bloc.state.experimentVariants[experiment.key],
-      TestDetailTitleFont.current,
+      TestDetailTitleFont.tall,
     );
 
     bloc.add(
       const DebugEvent.experimentVariantSelected(
         experiment: experiment,
-        variant: TestDetailTitleFont.tall,
+        variant: TestDetailTitleFont.current,
       ),
     );
     await pumpEventQueue();
 
     expect(
       bloc.state.experimentVariants[experiment.key],
-      TestDetailTitleFont.tall,
+      TestDetailTitleFont.current,
     );
-    expect(storage.get().experiments, {experiment.key: 'tall'});
-    expect(experiments.variantOf(experiment), TestDetailTitleFont.tall);
+    expect(storage.get().experiments, {experiment.key: 'current'});
+    expect(experiments.variantOf(experiment), TestDetailTitleFont.current);
   });
 }

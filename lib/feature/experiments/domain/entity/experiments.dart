@@ -11,7 +11,7 @@ abstract final class Experiments {
     title: 'Заголовок деталки теста',
     description: 'Шрифт названия в шапке. Высота шапки одинаковая.',
     variants: TestDetailTitleFont.values,
-    defaultVariant: TestDetailTitleFont.current,
+    defaultVariant: TestDetailTitleFont.tall,
   );
 
   /// Все эксперименты — в порядке показа на экране разработчика.

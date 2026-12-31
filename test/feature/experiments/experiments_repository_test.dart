@@ -20,19 +20,19 @@ void main() {
   });
 
   test('без выбора действует вариант по умолчанию', () {
-    expect(repository.variantOf(experiment), TestDetailTitleFont.current);
-    expect(repository.watch(experiment).value, TestDetailTitleFont.current);
+    expect(repository.variantOf(experiment), TestDetailTitleFont.tall);
+    expect(repository.watch(experiment).value, TestDetailTitleFont.tall);
   });
 
   test('выбор переживает перезапуск', () {
-    repository.select(experiment, TestDetailTitleFont.tall);
+    repository.select(experiment, TestDetailTitleFont.current);
 
     // Новое хранилище поверх тех же SharedPreferences — как после запуска.
     final restarted = ExperimentsRepository(
       settingsStorage: SettingsStorage(prefs),
     );
 
-    expect(restarted.variantOf(experiment), TestDetailTitleFont.tall);
+    expect(restarted.variantOf(experiment), TestDetailTitleFont.current);
   });
 
   test('смена варианта сразу доходит до подписчика', () {
@@ -42,21 +42,21 @@ void main() {
     variant.addListener(listener);
 
     repository
-      ..select(experiment, TestDetailTitleFont.tall)
-      ..select(experiment, TestDetailTitleFont.current);
+      ..select(experiment, TestDetailTitleFont.current)
+      ..select(experiment, TestDetailTitleFont.tall);
     variant.removeListener(listener);
-    repository.select(experiment, TestDetailTitleFont.tall);
+    repository.select(experiment, TestDetailTitleFont.current);
 
-    expect(seen, [TestDetailTitleFont.tall, TestDetailTitleFont.current]);
+    expect(seen, [TestDetailTitleFont.current, TestDetailTitleFont.tall]);
   });
 
   test('выбор не затирает остальные настройки и наоборот', () {
     storage.save(storage.get().copyWith(mixupMax: 9));
-    repository.select(experiment, TestDetailTitleFont.tall);
+    repository.select(experiment, TestDetailTitleFont.current);
     storage.save(storage.get().copyWith(mixupMin: 2));
 
     expect(storage.get().mixupMax, 9);
-    expect(repository.variantOf(experiment), TestDetailTitleFont.tall);
+    expect(repository.variantOf(experiment), TestDetailTitleFont.current);
   });
 
   test('неизвестный сохранённый вариант читается как вариант по умолчанию', () {
@@ -64,7 +64,7 @@ void main() {
       const SettingsDto(experiments: {'testDetailTitleFont': 'removed'}),
     );
 
-    expect(repository.variantOf(experiment), TestDetailTitleFont.current);
+    expect(repository.variantOf(experiment), TestDetailTitleFont.tall);
   });
 
   test('настройки, сохранённые до появления экспериментов, читаются', () async {
