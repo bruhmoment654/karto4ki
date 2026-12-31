@@ -639,19 +639,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileWeekdaySun => 'Sun';
 
   @override
-  String get profileMetricAnswers => 'Total answers';
+  String get profileMetricAnswers => 'total';
 
   @override
-  String get profileMetricCards => 'Total cards';
+  String get profileMetricCards => 'cards';
 
   @override
-  String get profileMetricWeak => 'Weak cards';
+  String get profileMetricWeak => 'weak';
 
   @override
-  String get profileMetricActiveDays => 'Active days';
+  String get profileMetricActiveDays => 'active\ndays';
 
   @override
-  String get profileMetricAvgPerDay => 'Answers per day';
+  String get profileMetricAvgPerDay => 'per day';
 
   @override
   String get profileLoadError => 'Failed to load statistics';

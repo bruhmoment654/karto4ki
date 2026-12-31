@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quizzerg/core/feature/core/failure.dart';
 import 'package:quizzerg/feature/auth/domain/bloc/auth_bloc.dart';
@@ -8,6 +8,8 @@ import 'package:quizzerg/feature/profile/domain/entity/profile_summary_entity.da
 import 'package:quizzerg/feature/profile/presentation/profile_screen.dart';
 import 'package:quizzerg/feature/profile/presentation/profile_view.dart';
 import 'package:quizzerg/feature/sync/domain/bloc/sync_bloc.dart';
+import 'package:quizzerg/uikit/theme/app_theme.dart';
+import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
@@ -118,17 +120,44 @@ Widget _reducedMotion(BuildContext context, {required Widget child}) =>
       child: child,
     );
 
+Widget _profile(ProfileSummaryEntity summary) => ProfileView(
+      viewModel: _MockViewModel(
+        profileState: ProfileState.loaded(summary: summary),
+        authState: const AuthState.unauthorized(),
+      ),
+    );
+
 void main() {
+  // Высота больше экрана: плитки метрик внизу должны быть видны целиком.
+  const tall = TestHeight$Fixed(1200);
+
   // 1. Сводка с данными
   Zoloto.zolotoTest(
     'profile_with_data',
+    testHeight: tall,
     widgetBuilder: (context, tester, testCase) => _reducedMotion(
       context,
-      child: ProfileView(
-        viewModel: _MockViewModel(
-          profileState: const ProfileState.loaded(summary: _summary),
-          authState: const AuthState.unauthorized(),
-        ),
+      child: _profile(_summary),
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'profile_with_data_light',
+    testHeight: tall,
+    widgetBuilder: (context, tester, testCase) => _reducedMotion(
+      context,
+      child: Theme(data: AppTheme.light(), child: _profile(_summary)),
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'profile_with_data_monochrome_light',
+    testHeight: tall,
+    widgetBuilder: (context, tester, testCase) => _reducedMotion(
+      context,
+      child: Theme(
+        data: AppTheme.light(palette: const MonochromePalette()),
+        child: _profile(_summary),
       ),
     ),
   );
@@ -136,14 +165,10 @@ void main() {
   // 2. Пустое состояние (нет статистики) — нули
   Zoloto.zolotoTest(
     'profile_empty',
+    testHeight: tall,
     widgetBuilder: (context, tester, testCase) => _reducedMotion(
       context,
-      child: ProfileView(
-        viewModel: _MockViewModel(
-          profileState: const ProfileState.loaded(summary: _emptySummary),
-          authState: const AuthState.unauthorized(),
-        ),
-      ),
+      child: _profile(_emptySummary),
     ),
   );
 

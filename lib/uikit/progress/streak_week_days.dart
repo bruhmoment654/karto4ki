@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
-import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
+import 'package:quizzerg/uikit/theme/app_display_type.dart';
 
-/// Неделя стрика: семь дней Пн..Вс, у каждого фигура Material 3 Expressive
-/// и подпись дня под ней.
+/// Неделя стрика: семь вертикальных «пилюль» Пн..Вс равной ширины. Значок
+/// состояния и подпись дня высоким шрифтом лежат в одной пилюле вплотную.
 ///
-/// Обводок нет: состояние дня читается по форме, заливке и размеру фигуры.
-/// - день с прохождением — залитая «печенька» с огоньком;
-/// - сегодня с прохождением — крупная залитая «вспышка» с огоньком,
-///   единственная вращающаяся фигура;
-/// - сегодня без прохождения — крупная «печенька» в тоне выбора с контурным
-///   огоньком: день ещё можно засчитать;
-/// - пропущенный день — бледный круг с чертой;
-/// - будущий день — маленький пустой круг.
+/// Обводок нет: состояние дня читается по тону пилюли и заливке значка.
+/// - день с прохождением — залитая пилюля, залитый огонёк;
+/// - сегодня с прохождением — залитая пилюля, огонёк на светлой
+///   «вспышке» (единственная вращающаяся фигура), подпись жирнее;
+/// - сегодня без прохождения — пилюля в тоне выбора, контурный огонёк,
+///   подпись жирнее: день ещё можно засчитать;
+/// - пропущенный день — бледная пилюля с чертой;
+/// - будущий день — самая бледная пилюля без значка.
 ///
 /// [activity] и [dayLabels] должны быть длиной 7 (Пн..Вс).
 class StreakWeekDays extends StatelessWidget {
-  /// Высота ряда фигур: самая крупная фигура — сегодняшняя.
-  static const _slotSize = 40.0;
+  static const _gap = 4.0;
 
   /// Активность по дням недели Пн..Вс (true — день засчитан).
   final List<bool> activity;
@@ -54,10 +54,12 @@ class StreakWeekDays extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          for (var i = 0; i < 7; i++)
+          for (var i = 0; i < 7; i++) ...[
+            if (i > 0) const Width(_gap),
             Expanded(
-              child: _Day(status: _statusOf(i), label: dayLabels[i]),
+              child: _DayPill(status: _statusOf(i), label: dayLabels[i]),
             ),
+          ],
         ],
       ),
     );
@@ -75,103 +77,107 @@ class StreakWeekDays extends StatelessWidget {
 
 enum _DayStatus { done, todayDone, todayPending, missed, future }
 
-class _Day extends StatelessWidget {
+/// Цвета и значок одного состояния дня.
+typedef _DayLook = ({Color pill, Color content, FontWeight weight});
+
+class _DayPill extends StatelessWidget {
+  /// Слот значка одной высоты у всех состояний — подписи стоят на одной
+  /// линии, и у будущего дня без значка тоже.
+  static const _iconSlot = 28.0;
+  static const _iconSize = 22.0;
+
   final _DayStatus status;
   final String label;
 
-  const _Day({required this.status, required this.label});
+  const _DayPill({required this.status, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isToday =
-        status == _DayStatus.todayDone || status == _DayStatus.todayPending;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // На узкой карточке ячейка у́же фигуры — фигура ужимается.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: SizedBox.square(
-            dimension: StreakWeekDays._slotSize,
-            child: Center(child: _DayShape(status: status)),
-          ),
+    final look = _lookOf(Theme.of(context).colorScheme);
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: look.pill,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: _iconSlot,
+              child: Center(child: _icon(look)),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+              softWrap: false,
+              style: appDisplayType(
+                size: 24,
+                wdth: 35,
+                opsz: 72,
+                weight: look.weight,
+                height: 1,
+              ).copyWith(color: look.content),
+            ),
+          ],
         ),
-        const Height(6),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.clip,
-          softWrap: false,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: isToday ? cs.onSurface : cs.onSurfaceVariant,
-            fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
-          ),
-        ),
-      ],
+      ),
     );
   }
-}
 
-class _DayShape extends StatelessWidget {
-  static const _size = 32.0;
-  static const _todaySize = StreakWeekDays._slotSize;
-  static const _futureSize = 24.0;
+  _DayLook _lookOf(ColorScheme cs) => switch (status) {
+    _DayStatus.done => (
+      pill: cs.tertiary,
+      content: cs.onTertiary,
+      weight: FontWeight.w500,
+    ),
+    _DayStatus.todayDone => (
+      pill: cs.tertiary,
+      content: cs.onTertiary,
+      weight: FontWeight.w800,
+    ),
+    // Тон выбора, а не tertiaryContainer: в монохроме и AMOLED тот почти
+    // равен фону карточки.
+    _DayStatus.todayPending => (
+      pill: cs.secondaryContainer,
+      content: cs.onSecondaryContainer,
+      weight: FontWeight.w800,
+    ),
+    _DayStatus.missed => (
+      pill: cs.surfaceContainerHighest,
+      content: cs.onSurfaceVariant,
+      weight: FontWeight.w500,
+    ),
+    _DayStatus.future => (
+      pill: cs.surfaceContainerHigh,
+      content: cs.onSurfaceVariant,
+      weight: FontWeight.w500,
+    ),
+  };
 
-  final _DayStatus status;
-
-  const _DayShape({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return switch (status) {
-      _DayStatus.done => ShapePlate(
-        kind: ShapePlateKind.cookie7Sided,
-        size: _size,
-        color: cs.tertiary,
-        child: Icon(
-          Icons.local_fire_department,
-          size: 18,
-          color: cs.onTertiary,
-        ),
-      ),
-      _DayStatus.todayDone => ShapePlate(
-        kind: ShapePlateKind.softBurst,
-        size: _todaySize,
-        color: cs.tertiary,
-        isRotating: true,
-        child: Icon(
-          Icons.local_fire_department,
-          size: 20,
-          color: cs.onTertiary,
-        ),
-      ),
-      _DayStatus.todayPending => ShapePlate(
-        kind: ShapePlateKind.cookie7Sided,
-        size: _todaySize,
-        // Тон выбора, а не tertiaryContainer: в монохроме и AMOLED тот почти
-        // равен фону карточки, и плашка «сегодня» пропадает.
-        color: cs.secondaryContainer,
-        child: Icon(
-          Icons.local_fire_department_outlined,
-          size: 20,
-          color: cs.onSecondaryContainer,
-        ),
-      ),
-      _DayStatus.missed => ShapePlate(
-        kind: ShapePlateKind.circle,
-        size: _size,
-        color: cs.surfaceContainerHighest,
-        child: Icon(Icons.remove, size: 16, color: cs.onSurfaceVariant),
-      ),
-      _DayStatus.future => ShapePlate(
-        kind: ShapePlateKind.circle,
-        size: _futureSize,
-        color: cs.surfaceContainerHigh,
-        child: const SizedBox.shrink(),
-      ),
-    };
-  }
+  Widget? _icon(_DayLook look) => switch (status) {
+    _DayStatus.done => Icon(
+      Icons.local_fire_department,
+      size: _iconSize,
+      color: look.content,
+    ),
+    // Заливка инвертирована: огонёк цвета пилюли на светлой «вспышке».
+    _DayStatus.todayDone => ShapePlate(
+      kind: ShapePlateKind.softBurst,
+      size: _iconSlot,
+      color: look.content,
+      isRotating: true,
+      child: Icon(Icons.local_fire_department, size: 18, color: look.pill),
+    ),
+    _DayStatus.todayPending => Icon(
+      Icons.local_fire_department_outlined,
+      size: _iconSize,
+      color: look.content,
+    ),
+    _DayStatus.missed => Icon(Icons.remove, size: 18, color: look.content),
+    _DayStatus.future => null,
+  };
 }

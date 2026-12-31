@@ -649,19 +649,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileWeekdaySun => 'Вс';
 
   @override
-  String get profileMetricAnswers => 'Всего ответов';
+  String get profileMetricAnswers => 'всего';
 
   @override
-  String get profileMetricCards => 'Всего карточек';
+  String get profileMetricCards => 'карточек';
 
   @override
-  String get profileMetricWeak => 'Слабые карточки';
+  String get profileMetricWeak => 'слабые';
 
   @override
-  String get profileMetricActiveDays => 'Дней активности';
+  String get profileMetricActiveDays => 'активные\nдни';
 
   @override
-  String get profileMetricAvgPerDay => 'Ответов в день';
+  String get profileMetricAvgPerDay => 'в день';
 
   @override
   String get profileLoadError => 'Не удалось загрузить статистику';

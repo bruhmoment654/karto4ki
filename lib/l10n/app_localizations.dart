@@ -1187,31 +1187,31 @@ abstract class AppLocalizations {
   /// No description provided for @profileMetricAnswers.
   ///
   /// In en, this message translates to:
-  /// **'Total answers'**
+  /// **'total'**
   String get profileMetricAnswers;
 
   /// No description provided for @profileMetricCards.
   ///
   /// In en, this message translates to:
-  /// **'Total cards'**
+  /// **'cards'**
   String get profileMetricCards;
 
   /// No description provided for @profileMetricWeak.
   ///
   /// In en, this message translates to:
-  /// **'Weak cards'**
+  /// **'weak'**
   String get profileMetricWeak;
 
   /// No description provided for @profileMetricActiveDays.
   ///
   /// In en, this message translates to:
-  /// **'Active days'**
+  /// **'active\ndays'**
   String get profileMetricActiveDays;
 
   /// No description provided for @profileMetricAvgPerDay.
   ///
   /// In en, this message translates to:
-  /// **'Answers per day'**
+  /// **'per day'**
   String get profileMetricAvgPerDay;
 
   /// No description provided for @profileLoadError.

@@ -99,6 +99,9 @@ flutter:
           weight: 700
         - asset: assets/fonts/Nexa-Black_0.otf
           weight: 900
+    - family: RobotoFlex
+      fonts:
+        - asset: assets/fonts/RobotoFlex.ttf
 
   assets:
     - assets/icons/

@@ -21,6 +21,7 @@ import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
+import 'package:quizzerg/uikit/theme/app_display_type.dart';
 
 class ProfileView extends StatelessWidget {
   final IProfileViewModel viewModel;
@@ -243,8 +244,9 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
-/// Сводные числа: главная плитка «Всего ответов» на всю ширину и сетка
-/// 2×2 из второстепенных. Значение крупно, метка под ним.
+/// Сводные числа высоким шрифтом: главное «всего» лежит прямо на карточке,
+/// под ним сетка 2×2 из второстепенных плиток. Число по центру, подпись
+/// вплотную под ним.
 class _ExtraMetricsCard extends StatelessWidget {
   static const _gap = 8.0;
 
@@ -262,12 +264,14 @@ class _ExtraMetricsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _MetricTile(
-            label: l10n.profileMetricAnswers,
-            value: summary.answersTotal,
-            isPrimary: true,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: _Metric(
+              label: l10n.profileMetricAnswers,
+              value: summary.answersTotal,
+              isPrimary: true,
+            ),
           ),
-          const Height(_gap),
           _MetricTileRow(
             start: _MetricTile(
               label: l10n.profileMetricCards,
@@ -317,15 +321,40 @@ class _MetricTileRow extends StatelessWidget {
   }
 }
 
-/// Плитка метрики. Целое [value] накручивается при появлении; дробное
-/// значение передаётся готовой строкой [text].
+/// Второстепенная метрика на тональной плитке.
 class _MetricTile extends StatelessWidget {
+  final String label;
+  final int? value;
+  final String? text;
+
+  const _MetricTile({required this.label, this.value, this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        // Радиус карточки 28 минус её отступ 8.
+        borderRadius: BorderRadius.circular(AppDimens.radius20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+        child: _Metric(label: label, value: value, text: text),
+      ),
+    );
+  }
+}
+
+/// Число высоким шрифтом и подпись вплотную под ним, по центру. Целое
+/// [value] накручивается при появлении; дробное значение передаётся готовой
+/// строкой [text].
+class _Metric extends StatelessWidget {
   final String label;
   final int? value;
   final String? text;
   final bool isPrimary;
 
-  const _MetricTile({
+  const _Metric({
     required this.label,
     this.value,
     this.text,
@@ -340,40 +369,30 @@ class _MetricTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final value = this.value;
-    final foreground = isPrimary ? cs.onPrimaryContainer : cs.onSurface;
-    final valueStyle =
-        (isPrimary ? textTheme.headlineMedium : textTheme.titleLarge)?.copyWith(
-      fontWeight: isPrimary ? FontWeight.w800 : FontWeight.w700,
-      color: foreground,
-    );
+    // Главное число заметно крупнее остальных четырёх.
+    final numberStyle = appDisplayType(
+      size: isPrimary ? 80 : 48,
+      wdth: 25,
+      opsz: 144,
+      weight: FontWeight.w600,
+      height: 0.9,
+    ).copyWith(color: isPrimary ? cs.primary : cs.onSurface);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: isPrimary ? cs.primaryContainer : cs.surfaceContainerHigh,
-        // Радиус карточки 28 минус её отступ 8.
-        borderRadius: BorderRadius.circular(AppDimens.radius20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (value != null)
-              CountUpText(value: value, style: valueStyle)
-            else
-              Text(text ?? '', style: valueStyle),
-            const Height(2),
-            Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelMedium?.copyWith(
-                color: isPrimary ? foreground : cs.onSurfaceVariant,
-              ),
-            ),
-          ],
+    return Column(
+      children: [
+        if (value != null)
+          CountUpText(value: value, style: numberStyle)
+        else
+          Text(text ?? '', style: numberStyle),
+        Text(
+          label,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: (isPrimary ? textTheme.labelLarge : textTheme.labelMedium)
+              ?.copyWith(color: cs.onSurfaceVariant),
         ),
-      ),
+      ],
     );
   }
 }
