@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -15,6 +16,7 @@ import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
@@ -258,6 +260,9 @@ class _TestDetailHeader extends StatelessWidget {
 
   /// Высота строки высокого заголовка в свёрнутой шапке.
   static const _collapsedTallTitleExtent = 32.0;
+
+  /// Кегль свёрнутого обычного заголовка, если в теме нет `titleLarge`.
+  static const _collapsedTitleFontSize = 22.0;
   static const _tallTitleWidth = 25.0;
   static const _tallTitleOpticalSize = 144.0;
 
@@ -293,6 +298,12 @@ class _TestDetailHeader extends StatelessWidget {
         _HeaderSpace.titleBlockPadding +
         (kToolbarHeight - _toolbarButtonSize) / 2;
 
+    final subtitleLineHeight = _lineHeight(context, countStyle);
+    final titleExtent = switch (titleFont) {
+      TestDetailTitleFont.current => titleLineHeight,
+      TestDetailTitleFont.tall => tallTitleExtent,
+    };
+
     return SliverAppBar(
       backgroundColor: colors.heroContainer,
       // Шапка цветная и в тёмной теме яркая: иконки статус-бара подбираются
@@ -314,7 +325,7 @@ class _TestDetailHeader extends StatelessWidget {
           _HeaderSpace.titleBlockPadding * 2 +
           titleLineHeight +
           _HeaderSpace.titleGap +
-          _lineHeight(context, countStyle) +
+          subtitleLineHeight +
           _HeaderSpace.bottomPadding,
       pinned: true,
       stretch: true,
@@ -346,23 +357,24 @@ class _TestDetailHeader extends StatelessWidget {
               extent: tallTitleExtent,
             ).copyWith(color: onContainer),
         },
-        tallTitleExtent: switch (titleFont) {
-          TestDetailTitleFont.current => null,
-          TestDetailTitleFont.tall => tallTitleExtent,
-        },
+        titleExtent: titleExtent,
+        isTallTitle: titleFont == TestDetailTitleFont.tall,
+        // Свёрнутое название — то же самое, уменьшенное; в строке кнопок
+        // оно не выше области нажатия кнопки.
+        collapsedTitleScale: math.min(
+          switch (titleFont) {
+            // До кегля заголовка панели (`titleLarge`).
+            TestDetailTitleFont.current =>
+              (textTheme.titleLarge?.fontSize ?? _collapsedTitleFontSize) /
+                  (titleStyle?.fontSize ?? _collapsedTitleFontSize),
+            // До строки, в которой заглавные выходят вровень с иконками.
+            TestDetailTitleFont.tall =>
+              _collapsedTallTitleExtent / titleExtent,
+          },
+          math.min(1, _toolbarButtonSize / titleExtent),
+        ),
         subtitleStyle: countStyle,
-        collapsedTitleStyle: switch (titleFont) {
-          TestDetailTitleFont.current => textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: onContainer,
-            ),
-          // Тот же высокий шрифт в тех же пропорциях, уменьшенный под строку
-          // кнопок: заглавные выходят вровень с иконками.
-          TestDetailTitleFont.tall => _tallTitleStyle(
-              context,
-              extent: _collapsedTallTitleExtent,
-            ).copyWith(color: onContainer),
-        },
+        subtitleExtent: subtitleLineHeight,
         stateLayerColor: onContainer,
         onStartPressed: canStart ? viewModel.onStartTestPressed : null,
         onTitlePressed: viewModel.onEditTestPressed,
@@ -407,34 +419,63 @@ class _TestDetailHeader extends StatelessWidget {
   }
 }
 
-/// Содержимое шапки под кнопками: крупное название со счётчиком в
-/// развёрнутой шапке и название в строке кнопок — в свёрнутой.
+/// Содержимое шапки под кнопками: название теста и счётчик карточек.
 ///
-/// Свёрнутая шапка остаётся цветной панелью с «назад», названием и запуском,
-/// а не пустой полосой под статус-баром.
+/// Название одно на оба состояния шапки. При сворачивании оно же переезжает
+/// из-под кнопок в строку кнопок и уменьшается до [collapsedTitleScale];
+/// счётчик гаснет на месте. Свёрнутая шапка остаётся цветной панелью с
+/// «назад», названием и запуском.
 class _HeaderSpace extends StatelessWidget {
   static const titleBlockPadding = 4.0;
   static const titleGap = 4.0;
   static const bottomPadding = 20.0;
 
-  /// Доля раскрытия, ниже которой крупное название уже не видно.
-  static const _expandedTitleHiddenAt = 0.6;
+  /// Левый край названия в развёрнутой шапке и поле справа от него.
+  static const _expandedTitleInset = 20.0;
 
-  /// Доля раскрытия, ниже которой проявляется название в строке кнопок.
-  static const _collapsedTitleShownAt = 0.3;
+  /// Поля области нажатия названия по горизонтали.
+  static const _titlePressPadding = 12.0;
 
-  /// Сдвиг названия в строке кнопок, пока оно проявляется.
-  static const _collapsedTitleShift = 8.0;
+  /// Область нажатия иконки-кнопки в строке кнопок.
+  static const _toolbarButtonSize = 48.0;
+
+  /// Правый край области нажатия «назад».
+  static const _backButtonRight = (kToolbarHeight + _toolbarButtonSize) / 2;
+
+  /// Доля сворачивания, к которой название уже сдвинулось вправо и
+  /// уменьшилось. Сдвиг и масштаб опережают подъём: название успевает уйти
+  /// из-под кнопки «назад» раньше, чем поднимется на её высоту.
+  static const _leadSpan = 0.6;
+
+  /// Доля сворачивания, с которой название начинает подниматься.
+  static const _riseDelay = 0.15;
+
+  /// Доля сворачивания, к которой счётчик карточек уже погас.
+  static const _subtitleHiddenAt = 0.25;
+
+  /// Доля сворачивания, до которой тап по шапке запускает тест.
+  static const _startTapUntil = 0.4;
+
+  /// Зазор между названием и нижним краем шапки, пока она сворачивается.
+  static const _edgeGap = 4.0;
 
   final String title;
   final String subtitle;
   final TextStyle? titleStyle;
 
-  /// Высота, отведённая высокому заголовку; `null` — заголовок обычный и
-  /// занимает свою строку.
-  final double? tallTitleExtent;
+  /// Высота строки названия в развёрнутой шапке.
+  final double titleExtent;
+
+  /// Высокое название занимает и отступ над собой — вплотную к области
+  /// нажатия «назад».
+  final bool isTallTitle;
+
+  /// Во сколько раз название меньше в свёрнутой шапке.
+  final double collapsedTitleScale;
   final TextStyle? subtitleStyle;
-  final TextStyle? collapsedTitleStyle;
+
+  /// Высота строки счётчика карточек.
+  final double subtitleExtent;
   final Color stateLayerColor;
   final VoidCallback? onStartPressed;
   final VoidCallback onTitlePressed;
@@ -443,9 +484,11 @@ class _HeaderSpace extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.titleStyle,
-    required this.tallTitleExtent,
+    required this.titleExtent,
+    required this.isTallTitle,
+    required this.collapsedTitleScale,
     required this.subtitleStyle,
-    required this.collapsedTitleStyle,
+    required this.subtitleExtent,
     required this.stateLayerColor,
     required this.onStartPressed,
     required this.onTitlePressed,
@@ -455,117 +498,125 @@ class _HeaderSpace extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings =
         context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
-    final range = settings == null ? 0 : settings.maxExtent - settings.minExtent;
-    // 1 — шапка раскрыта, 0 — свёрнута до строки кнопок.
-    final expansion = settings == null || range <= 0
-        ? 1.0
-        : ((settings.currentExtent - settings.minExtent) / range).clamp(0.0, 1.0);
-    final expandedTitleOpacity = ((expansion - _expandedTitleHiddenAt) /
-            (1 - _expandedTitleHiddenAt))
-        .clamp(0.0, 1.0);
-    final collapsedTitleProgress =
-        (1 - expansion / _collapsedTitleShownAt).clamp(0.0, 1.0);
-    final tallTitleExtent = this.tallTitleExtent;
-    final titleText = Text(
-      // Высокий вариант набирается заглавными: строчные буквы ниже, и
-      // заголовок выходит «высоким» не целиком.
-      tallTitleExtent == null ? title : title.toUpperCase(),
-      key: TestDetailView.titleKey,
-      style: titleStyle,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+    final topInset = MediaQuery.paddingOf(context).top;
+    final width = MediaQuery.sizeOf(context).width;
+    final minExtent = settings?.minExtent ?? topInset + kToolbarHeight;
+    final maxExtent = settings?.maxExtent ?? minExtent;
+    final currentExtent = settings?.currentExtent ?? maxExtent;
+    final range = maxExtent - minExtent;
+    // 0 — шапка раскрыта, 1 — свёрнута до строки кнопок.
+    final collapse = range <= 0
+        ? 0.0
+        : (1 - (currentExtent - minExtent) / range).clamp(0.0, 1.0);
+    final lead = AppMotion.emphasized.transform(
+      (collapse / _leadSpan).clamp(0.0, 1.0),
+    );
+    final rise = ((collapse - _riseDelay) / (1 - _riseDelay)).clamp(0.0, 1.0);
+    final scale = lerpDouble(1, collapsedTitleScale, lead)!;
+    final left = lerpDouble(_expandedTitleInset, kToolbarHeight, lead)!;
+
+    // Название привязано левым нижним углом строки: от него и уменьшается,
+    // поэтому текст не «плавает». В растянутой шапке оно остаётся у низа.
+    final expandedBottom = math.max(currentExtent, maxExtent) -
+        bottomPadding -
+        titleBlockPadding -
+        subtitleExtent -
+        titleGap;
+    final collapsedBottom = topInset +
+        (kToolbarHeight + collapsedTitleScale * titleExtent) / 2;
+    final scaledTitleExtent = scale * titleExtent;
+    var bottom = lerpDouble(expandedBottom, collapsedBottom, rise)!;
+    // Название не ложится на нижний край шапки…
+    bottom = math.min(bottom, math.max(currentExtent - _edgeGap, collapsedBottom));
+    // …и не заходит на область нажатия «назад», пока стоит под ней.
+    final backButtonBottom = topInset + _backButtonRight;
+    if (left < _backButtonRight) {
+      bottom = math.max(bottom, backButtonBottom + scaledTitleExtent);
+    }
+
+    final titlePressTop = isTallTitle ? 0.0 : titleBlockPadding;
+    final subtitleOpacity = (1 - collapse / _subtitleHiddenAt).clamp(0.0, 1.0);
+    // В свёрнутой шапке названию остаётся место между «назад» и запуском.
+    // Ширина ограничена сразу под него, чтобы многоточие не прыгало в конце.
+    final titleMaxWidth = math.max<double>(
+      0,
+      math.min(
+        width - _expandedTitleInset * 2,
+        (width - kToolbarHeight * 2) / collapsedTitleScale,
+      ),
     );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      // Тап по шапке запускает тест, пока видно крупное название: у
-      // свёрнутой панели для этого есть кнопка.
-      onTap: expandedTitleOpacity > 0 ? onStartPressed : null,
+      // Тап по шапке запускает тест, пока она почти раскрыта: у свёрнутой
+      // панели для этого есть кнопка.
+      onTap: collapse < _startTapUntil ? onStartPressed : null,
       child: ClipRect(
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Крупное название привязано к нижнему краю шапки: уезжает
-            // вверх вместе с ним и по дороге гаснет.
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: bottomPadding,
-              child: IgnorePointer(
-                ignoring: expandedTitleOpacity < 1,
-                child: Opacity(
-                  opacity: expandedTitleOpacity,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: ShapePressable(
-                      onTap: onTitlePressed,
-                      borderRadius: BorderRadius.circular(AppDimens.radius12),
-                      stateLayerColor: stateLayerColor,
-                      child: Padding(
-                        // Высокий заголовок занимает и отступ над собой:
-                        // иначе блок заехал бы на кнопку «назад».
-                        padding: EdgeInsets.only(
-                          left: 12,
-                          right: 12,
-                          top: tallTitleExtent == null ? titleBlockPadding : 0,
-                          bottom: titleBlockPadding,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (tallTitleExtent == null)
-                              titleText
-                            else
-                              Height(
-                                tallTitleExtent,
-                                // widthFactor: без него Align растягивается
-                                // на всю ширину шапки, и вместе с ним —
-                                // область нажатия названия.
-                                child: Align(
-                                  alignment: Alignment.bottomLeft,
-                                  widthFactor: 1,
-                                  child: titleText,
-                                ),
-                              ),
-                            const Height(titleGap),
-                            Text(
-                              subtitle,
-                              style: subtitleStyle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
+            if (subtitleOpacity > 0)
+              Positioned(
+                left: _expandedTitleInset,
+                right: _expandedTitleInset,
+                top: bottom + titleGap,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: subtitleOpacity,
+                    child: Text(
+                      subtitle,
+                      style: subtitleStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
               ),
-            ),
-            if (collapsedTitleProgress > 0)
-              Positioned(
-                top: MediaQuery.paddingOf(context).top,
-                left: kToolbarHeight,
-                right: kToolbarHeight,
-                height: kToolbarHeight,
+            Positioned(
+              left: 0,
+              top: 0,
+              // Название рисуется один раз в крупном кегле; сворачивание
+              // только двигает и уменьшает его, без новой вёрстки текста.
+              child: Transform(
+                transform: Matrix4.translationValues(
+                  left - _titlePressPadding * scale,
+                  bottom - scale * (titleExtent + titlePressTop),
+                  0,
+                )..scaleByDouble(scale, scale, 1, 1),
+                // Название нажимается только в раскрытой шапке: в полёте и
+                // в строке кнопок оно — подпись.
                 child: IgnorePointer(
-                  child: ExcludeSemantics(
-                    child: Opacity(
-                      opacity: collapsedTitleProgress,
-                      child: Transform.translate(
-                        offset: Offset(
-                          0,
-                          _collapsedTitleShift * (1 - collapsedTitleProgress),
-                        ),
+                  ignoring: collapse > 0,
+                  child: ShapePressable(
+                    onTap: onTitlePressed,
+                    borderRadius: BorderRadius.circular(AppDimens.radius12),
+                    stateLayerColor: stateLayerColor,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: _titlePressPadding,
+                        right: _titlePressPadding,
+                        top: titlePressTop,
+                        bottom: titleBlockPadding,
+                      ),
+                      child: SizedBox(
+                        height: titleExtent,
                         child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            tallTitleExtent == null
-                                ? title
-                                : title.toUpperCase(),
-                            style: collapsedTitleStyle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          alignment: Alignment.bottomLeft,
+                          widthFactor: 1,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: titleMaxWidth,
+                            ),
+                            child: Text(
+                              // Высокий вариант набирается заглавными:
+                              // строчные буквы ниже, и заголовок выходит
+                              // «высоким» не целиком.
+                              isTallTitle ? title.toUpperCase() : title,
+                              key: TestDetailView.titleKey,
+                              style: titleStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ),
@@ -573,6 +624,7 @@ class _HeaderSpace extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
           ],
         ),
       ),

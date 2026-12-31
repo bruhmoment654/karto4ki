@@ -33,6 +33,7 @@ class _ViewModel implements ITestDetailViewModel {
   int retryCount = 0;
   int startCount = 0;
   int backCount = 0;
+  int editCount = 0;
 
   @override
   final StateStreamable<TestDetailState> testDetailState;
@@ -68,7 +69,7 @@ class _ViewModel implements ITestDetailViewModel {
   void onAddCardPressed() {}
 
   @override
-  void onEditTestPressed() {}
+  void onEditTestPressed() => editCount++;
 
   @override
   void onImportCsvPressed() {}
@@ -245,9 +246,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(headerHeight(tester), _topInset + kToolbarHeight);
-    // Крупное название погасло, осталось название в строке кнопок.
-    expect(find.text('English B2').hitTestable(), findsNothing);
-    expect(find.text('English B2'), findsNWidgets(2));
+    // Название одно: оно же переехало в строку кнопок.
+    expect(find.text('English B2'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Начать тест'));
     await tester.tap(find.byTooltip('Назад'));
@@ -367,5 +367,160 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('сворачивание шапки', () {
+    const collapseRange = _expandedHeight - kToolbarHeight;
+    const backButton = Rect.fromLTWH(4, _topInset + 4, 48, 48);
+
+    Finder title() => find.byKey(TestDetailView.titleKey);
+
+    Future<void> collapseTo(WidgetTester tester, double expansion) async {
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(collapseRange * (1 - expansion));
+      await tester.pump();
+    }
+
+    for (final (titleFont, shownTitle, collapsedScale) in [
+      (TestDetailTitleFont.current, 'English B2', 22 / 36),
+      (TestDetailTitleFont.tall, 'ENGLISH B2', 32 / 52),
+    ]) {
+      testWidgets('${titleFont.name}: то же название едет в строку кнопок', (
+        tester,
+      ) async {
+        await pumpView(tester, loaded(20), titleFont: titleFont);
+
+        final expanded = tester.getRect(title());
+        expect(expanded.left, 20);
+        expect(find.text(shownTitle), findsOneWidget);
+        expect(find.text('20 карточек'), findsOneWidget);
+
+        await collapseTo(tester, 0.5);
+        final half = tester.getRect(title());
+
+        // На полпути: уже правее и меньше, но ещё не в строке кнопок.
+        expect(half.left, inExclusiveRange(expanded.left, 56));
+        expect(half.height, lessThan(expanded.height));
+        expect(
+          half.center.dy,
+          inExclusiveRange(_topInset + 28, expanded.center.dy),
+        );
+        expect(half.overlaps(backButton), isFalse);
+        expect(find.text(shownTitle), findsOneWidget);
+        // Счётчик к этому времени погас и в строку кнопок не едет.
+        expect(find.text('20 карточек'), findsNothing);
+
+        await collapseTo(tester, 0);
+        final collapsed = tester.getRect(title());
+
+        expect(collapsed.left, closeTo(56, 0.01));
+        expect(
+          collapsed.center.dy,
+          closeTo(_topInset + kToolbarHeight / 2, 0.01),
+        );
+        expect(
+          collapsed.height / expanded.height,
+          closeTo(collapsedScale, 0.01),
+        );
+        expect(collapsed.overlaps(backButton), isFalse);
+        expect(find.text(shownTitle), findsOneWidget);
+        expect(headerHeight(tester), _topInset + kToolbarHeight);
+        expect(tester.takeException(), isNull);
+      });
+
+      for (final textScale in [1.0, 2.0]) {
+        testWidgets(
+          '${titleFont.name}: в полёте название не заходит на «назад» и не '
+          'выходит из шапки, масштаб $textScale',
+          (tester) async {
+            await pumpView(
+              tester,
+              loaded(20),
+              titleFont: titleFont,
+              textScale: textScale,
+            );
+            final range = headerHeight(tester) - _topInset - kToolbarHeight;
+            final position = tester
+                .state<ScrollableState>(find.byType(Scrollable).first)
+                .position;
+
+            var previousLeft = 0.0;
+            for (var step = 0; step <= 48; step++) {
+              position.jumpTo(range * step / 48);
+              await tester.pump();
+              final rect = tester.getRect(title());
+
+              expect(rect.overlaps(backButton), isFalse, reason: 'шаг $step');
+              expect(
+                rect.bottom,
+                lessThanOrEqualTo(_topInset + headerHeight(tester) + 0.01),
+                reason: 'шаг $step',
+              );
+              // Название едет только вправо, без возвратов.
+              expect(rect.left, greaterThanOrEqualTo(previousLeft));
+              previousLeft = rect.left;
+            }
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+
+      testWidgets(
+        '${titleFont.name}: название нажимается только в раскрытой шапке',
+        (tester) async {
+          final viewModel = await pumpView(
+            tester,
+            loaded(20),
+            titleFont: titleFont,
+          );
+
+          await tester.tap(title());
+          expect(viewModel.editCount, 1);
+          expect(viewModel.startCount, 0);
+
+          await collapseTo(tester, 0);
+          await tester.tap(title(), warnIfMissed: false);
+
+          expect(viewModel.editCount, 1);
+          expect(viewModel.startCount, 0);
+        },
+      );
+
+      testWidgets(
+        '${titleFont.name}: длинное название помещается между «назад» и '
+        'запуском',
+        (tester) async {
+          await pumpView(
+            tester,
+            TestDetailState.loaded(
+              test: TestEntity(
+                id: 'test',
+                title:
+                    'Неправильные глаголы английского языка, часть вторая '
+                    'и ещё немного слов для длины',
+                type: TestType.tinder,
+                createdAt: DateTime(2024),
+                updatedAt: DateTime(2024),
+              ),
+              cards: _cards(20),
+            ),
+            titleFont: titleFont,
+          );
+          final width = tester.getSize(find.byType(AppBar)).width;
+
+          expect(tester.getRect(title()).right, lessThanOrEqualTo(width - 20));
+
+          await collapseTo(tester, 0);
+
+          expect(
+            tester.getRect(title()).right,
+            lessThanOrEqualTo(width - kToolbarHeight + 0.01),
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   });
 }

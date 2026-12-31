@@ -392,6 +392,40 @@ void main() {
     );
   }
 
+  // Сворачивание шапки: то же название едет в строку кнопок. Две точки —
+  // полпути и свёрнутая; раскрытая шапка — снимки test_detail_title_* и
+  // test_detail_loaded_with_cards выше. Высота шапки без системного отступа —
+  // 152, строки кнопок — 56.
+  for (final (variant, titleFont) in [
+    ('current', TestDetailTitleFont.current),
+    ('tall', TestDetailTitleFont.tall),
+  ]) {
+    for (final (length, test) in [
+      ('', _testEntity),
+      ('_long', _longTitleTest),
+    ]) {
+      for (final (point, offset) in [('half', 48.0), ('collapsed', 96.0)]) {
+        Zoloto.zolotoTest(
+          'test_detail_title_$variant${length}_$point',
+          widgetBuilder: (context, tester, testCase) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              tester
+                  .state<ScrollableState>(find.byType(Scrollable).first)
+                  .position
+                  .jumpTo(offset);
+            });
+
+            return _buildView(
+              state: TestDetailState.loaded(test: test, cards: _manyCards),
+              disableAnimations: true,
+              titleFont: titleFont,
+            );
+          },
+        );
+      }
+    }
+  }
+
   // 6. Test settings dialog
   Zoloto.zolotoTest(
     'test_settings_dialog_direct',
