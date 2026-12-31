@@ -15,13 +15,17 @@ import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
-import 'package:quizzerg/uikit/motion/count_up_text.dart';
+import 'package:quizzerg/uikit/motion/app_animated_size.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/pressable/shape_morph.dart';
-import 'package:quizzerg/uikit/progress/wave_fill_bar.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
+import 'package:quizzerg/uikit/progress/accuracy_color.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
 class QuestionStatsView extends StatelessWidget {
@@ -101,12 +105,18 @@ class _LoadedContent extends StatelessWidget {
                         sliver: SliverList.separated(
                           itemCount: stats.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
+                              const Height(10),
                           itemBuilder: (_, index) => StaggeredAppear(
                             position: index,
-                            child: _StatsCard(
-                              stat: stats[index],
-                              query: query,
+                            // Своя область перерисовки: заливка числа и
+                            // раскрытие не трогают соседние строки.
+                            child: RepaintBoundary(
+                              child: _StatsCard(
+                                key: ValueKey(stats[index].questionKey),
+                                viewModel: viewModel,
+                                stat: stats[index],
+                                query: query,
+                              ),
                             ),
                           ),
                         ),
@@ -395,13 +405,31 @@ class _EmptyContent extends StatelessWidget {
   }
 }
 
-/// Карточка статистики по карточке: переводы + написание, точность с цветовым
-/// порогом, иконочные статы и прогресс-бар точности.
+/// Карточка статистики по вопросу: вопрос и ответы, счётчики и в конце
+/// строки — точность высоким числом с заливкой.
+///
+/// Если вопрос или ответы не помещаются в одну строку, карточка
+/// нажимается и раскрывает текст целиком; повторное нажатие сворачивает.
+/// У таких карточек внизу по центру стоит шеврон; у остальных его нет, и
+/// они не нажимаются.
 class _StatsCard extends StatelessWidget {
+  /// Число вровень с двумя строками текста: карточка из-за него не растёт.
+  static const _numberFontSize = 56.0;
+
+  /// Знак «%» крупнее доли по умолчанию: при малом числе он нечитаем.
+  static const _suffixFontSize = 12.0;
+  static const _numberGap = 12.0;
+
+  final IQuestionStatsViewModel viewModel;
   final QuestionStatsEntity stat;
   final String query;
 
-  const _StatsCard({required this.stat, required this.query});
+  const _StatsCard({
+    required this.viewModel,
+    required this.stat,
+    required this.query,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -410,90 +438,189 @@ class _StatsCard extends StatelessWidget {
     final colors = AppColors.of(context);
     final total = stat.totalCorrect + stat.totalIncorrect;
     final accuracy = total > 0 ? (stat.totalCorrect / total * 100).round() : 0;
-    final accuracyColor = _accuracyColor(colors, accuracy);
-
     final answers = AnswerParser.parse(stat.backText).join(' | ');
+    final frontStyle = theme.textTheme.titleMedium;
+    final answersStyle = theme.textTheme.bodySmall?.copyWith(
+      color: cs.onSurfaceVariant,
+    );
+    final number = FillNumber(
+      value: accuracy,
+      fraction: accuracy / 100,
+      color: accuracyColorOf(colors, accuracy),
+      trackColor: cs.outlineVariant,
+      fontSize: _numberFontSize,
+      suffix: '%',
+      suffixFontSize: _suffixFontSize,
+      // В списке десятки строк: волна стоит, подъём играет один раз.
+      isWavy: false,
+      isAnimated: viewModel.takeFillAnimation(stat.questionKey),
+      semanticsLabel: context.l10n.profileAccuracySemantics(accuracy),
+    );
 
-    return ContentCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _HighlightedText(
-                      text: stat.frontText,
-                      query: query,
-                      style: theme.textTheme.titleMedium,
-                      maxLines: 1,
-                    ),
-                    const SizedBox(height: 2),
-                    _HighlightedText(
-                      text: answers,
-                      query: query,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: viewModel.expandedQuestionKeys,
+      builder: (context, expandedKeys, _) {
+        final isExpanded = expandedKeys.contains(stat.questionKey);
+        final radius = BorderRadius.circular(AppDimens.radius16);
+
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            // Нажимается, только когда текст действительно обрезан; уже
+            // раскрытую карточку можно свернуть всегда.
+            final canToggle =
+                isExpanded ||
+                _isClipped(
+                  context,
+                  texts: [(stat.frontText, frontStyle), (answers, answersStyle)],
+                  cardWidth: constraints.maxWidth,
+                  numberWidth: _numberWidth(context, accuracy),
+                );
+            final maxLines = isExpanded ? null : 1;
+
+            return Semantics(
+              // Раскрытие — действие всей карточки, шеврон не кнопка.
+              expanded: canToggle ? isExpanded : null,
+              child: ShapePressable.builder(
+                onTap: canToggle
+                    ? () => viewModel.onQuestionExpandToggled(stat.questionKey)
+                    : null,
+                borderRadius: radius,
+                builder: (context, borderRadius) => ContentCard(
+                  borderRadius: borderRadius,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        // Число остаётся сверху и при раскрытии текста.
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: AppAnimatedSize(
+                              alignment: Alignment.topLeft,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _HighlightedText(
+                                    text: stat.frontText,
+                                    query: query,
+                                    style: frontStyle,
+                                    maxLines: maxLines,
+                                  ),
+                                  const Height(2),
+                                  _HighlightedText(
+                                    text: answers,
+                                    query: query,
+                                    style: answersStyle,
+                                    maxLines: maxLines,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Width(_numberGap),
+                          number,
+                        ],
                       ),
-                      maxLines: 1,
-                    ),
-                  ],
+                      const Height(8),
+                      // Шеврон стоит в строке счётчиков, по центру карточки:
+                      // карточки с ним и без него одной высоты.
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              _MiniStat(
+                                icon: Icons.check_circle,
+                                value: stat.totalCorrect,
+                                color: colors.success,
+                              ),
+                              const Width(16),
+                              _MiniStat(
+                                icon: Icons.cancel,
+                                value: stat.totalIncorrect,
+                                color: cs.error,
+                              ),
+                              const Width(16),
+                              _MiniStat(
+                                icon: Icons.local_fire_department,
+                                value: stat.streak,
+                                color: cs.primary,
+                              ),
+                            ],
+                          ),
+                          if (canToggle) _ExpandIndicator(isExpanded: isExpanded),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
-              CountUpText(
-                value: accuracy,
-                suffix: '%',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: accuracyColor,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              _MiniStat(
-                icon: Icons.check_circle,
-                value: stat.totalCorrect,
-                color: colors.success,
-              ),
-              const SizedBox(width: 18),
-              _MiniStat(
-                icon: Icons.cancel,
-                value: stat.totalIncorrect,
-                color: cs.error,
-              ),
-              const SizedBox(width: 18),
-              _MiniStat(
-                icon: Icons.local_fire_department,
-                value: stat.streak,
-                color: cs.primary,
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: WaveFillBar(
-                  value: accuracy / 100,
-                  color: accuracyColor,
-                  backgroundColor: cs.surfaceContainerHighest,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+            );
+          },
+        );
+      },
     );
   }
 
-  /// Цвет точности по порогам: ≥90, ≥60, ниже — шкала из палитры.
-  Color _accuracyColor(AppColors colors, int accuracy) {
-    if (accuracy >= 90) return colors.accuracyHigh;
-    if (accuracy >= 60) return colors.accuracyMid;
-    return colors.accuracyLow;
+  /// Обрезан ли хоть один из [texts] в одну строку при ширине карточки
+  /// [cardWidth] и текущем масштабе шрифта.
+  bool _isClipped(
+    BuildContext context, {
+    required List<(String, TextStyle?)> texts,
+    required double cardWidth,
+    required double numberWidth,
+  }) {
+    final textWidth =
+        cardWidth - _cardPadding * 2 - _numberGap - numberWidth;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final textDirection = Directionality.of(context);
+
+    for (final (text, style) in texts) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: textDirection,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout(maxWidth: textWidth > 0 ? textWidth : 0);
+      final isClipped = painter.didExceedMaxLines;
+      painter.dispose();
+      if (isClipped) return true;
+    }
+
+    return false;
+  }
+
+  /// Ширина числа с «%»: та же, что займёт [FillNumber].
+  double _numberWidth(BuildContext context, int accuracy) => FillNumber.widthOf(
+    context,
+    value: accuracy,
+    fontSize: _numberFontSize,
+    suffix: '%',
+    suffixFontSize: _suffixFontSize,
+  );
+
+  /// Отступ `ContentCard` типа `small`.
+  static const _cardPadding = 16.0;
+}
+
+/// Шеврон раскрытия: переворачивается, когда карточка раскрыта.
+class _ExpandIndicator extends StatelessWidget {
+  final bool isExpanded;
+
+  const _ExpandIndicator({required this.isExpanded});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedRotation(
+      turns: isExpanded ? 0.5 : 0,
+      duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.fast,
+      curve: AppMotion.emphasized,
+      child: Icon(
+        Icons.keyboard_arrow_down_rounded,
+        size: 20,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
   }
 }
 
@@ -515,7 +642,7 @@ class _MiniStat extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 16, color: color),
-        const SizedBox(width: 4),
+        const Width(4),
         Text(
           '$value',
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -550,7 +677,8 @@ class _HighlightedText extends StatelessWidget {
         text,
         style: style,
         maxLines: maxLines,
-        overflow: TextOverflow.ellipsis,
+        // Без ограничения строк многоточие обрезало бы текст до одной.
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
       );
     }
 
@@ -581,7 +709,7 @@ class _HighlightedText extends StatelessWidget {
     return Text.rich(
       TextSpan(style: style, children: spans),
       maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
     );
   }
 }

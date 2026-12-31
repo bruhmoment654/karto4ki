@@ -67,6 +67,14 @@ class FillNumber extends StatefulWidget {
   /// Фаза волны 0..1. Задана — волна стоит в этой фазе (снимки, каталог);
   /// `null` — волна бежит.
   final double? wavePhase;
+
+  /// `false` — граница заливки прямая и ничего не тикает. Для списков:
+  /// бесконечная волна в каждой строке слишком дорога.
+  final bool isWavy;
+
+  /// `false` — число и заливка сразу конечные, без подъёма при появлении.
+  /// Читается один раз, при первом показе.
+  final bool isAnimated;
   final String? semanticsLabel;
 
   const FillNumber({
@@ -79,9 +87,27 @@ class FillNumber extends StatefulWidget {
     this.suffixFontSize,
     this.delay = Duration.zero,
     this.wavePhase,
+    this.isWavy = true,
+    this.isAnimated = true,
     this.semanticsLabel,
     super.key,
   });
+
+  /// Ширина, которую займёт число [value] с [suffix] при кегле [fontSize]:
+  /// чтобы соседний текст мог посчитать своё место до вёрстки.
+  static double widthOf(
+    BuildContext context, {
+    required int value,
+    required double fontSize,
+    String? suffix,
+    double? suffixFontSize,
+  }) => _FillNumberLayout.of(
+    context,
+    value: value,
+    fontSize: fontSize,
+    suffix: suffix,
+    suffixFontSize: suffixFontSize,
+  ).size.width;
 
   @override
   State<FillNumber> createState() => _FillNumberState();
@@ -107,11 +133,17 @@ class _FillNumberState extends State<FillNumber> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (AppMotion.reduced(context)) {
+    final isReduced = AppMotion.reduced(context);
+    if (isReduced || (!widget.isAnimated && !_isStarted)) {
       _delayTimer?.cancel();
-      _drift.stop();
       _rise.value = 1;
       _isStarted = true;
+      // Без подъёма, но с волной: она стартует сразу.
+      if (isReduced || !widget.isWavy || widget.wavePhase != null) {
+        _drift.stop();
+      } else if (!_drift.isAnimating) {
+        _drift.repeat();
+      }
 
       return;
     }
@@ -136,40 +168,18 @@ class _FillNumberState extends State<FillNumber> with TickerProviderStateMixin {
   void _start() {
     if (!mounted) return;
     _rise.forward();
-    if (widget.wavePhase == null) _drift.repeat();
+    if (widget.isWavy && widget.wavePhase == null) _drift.repeat();
   }
 
   @override
   Widget build(BuildContext context) {
     final isReduced = AppMotion.reduced(context);
-    // Крупное число растёт с системным шрифтом, но не безгранично: иначе
-    // оно вытеснит соседние метрики.
-    final textScaler = MediaQuery.textScalerOf(
+    final layout = _FillNumberLayout.of(
       context,
-    ).clamp(maxScaleFactor: 1.3);
-    final suffixFontSize =
-        widget.suffixFontSize ?? widget.fontSize * FillNumber._suffixScale;
-    final layout = _FillNumberLayout(
-      digits: math.max('${widget.value}'.length, FillNumber.minDigits),
-      numberStyle: appDisplayType(
-        size: widget.fontSize,
-        wdth: 25,
-        opsz: 144,
-        weight: FontWeight.w600,
-        height: 0.8,
-      ),
+      value: widget.value,
+      fontSize: widget.fontSize,
       suffix: widget.suffix,
-      // Суффикс — тот же шрифт обычной ширины: высота его глифов известна,
-      // и уровень заливки ложится на ту же долю, что у цифр.
-      suffixStyle: appDisplayType(
-        size: suffixFontSize,
-        wdth: 100,
-        opsz: suffixFontSize.clamp(8, 144),
-        weight: FontWeight.w700,
-        height: 1,
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: textScaler,
+      suffixFontSize: widget.suffixFontSize,
     );
 
     return Semantics(
@@ -188,7 +198,7 @@ class _FillNumberState extends State<FillNumber> with TickerProviderStateMixin {
               progress: _progress,
               drift: _drift,
               wavePhase: widget.wavePhase,
-              isWavy: !isReduced,
+              isWavy: widget.isWavy && !isReduced,
             ),
           ),
         ),
@@ -213,6 +223,41 @@ class _FillNumberLayout {
   late final double baseline;
   late final double suffixWidth;
   late final double suffixBaseline;
+
+  factory _FillNumberLayout.of(
+    BuildContext context, {
+    required int value,
+    required double fontSize,
+    required String? suffix,
+    required double? suffixFontSize,
+  }) {
+    final suffixSize = suffixFontSize ?? fontSize * FillNumber._suffixScale;
+
+    return _FillNumberLayout(
+      digits: math.max('$value'.length, FillNumber.minDigits),
+      numberStyle: appDisplayType(
+        size: fontSize,
+        wdth: 25,
+        opsz: 144,
+        weight: FontWeight.w600,
+        height: 0.8,
+      ),
+      suffix: suffix,
+      // Суффикс — тот же шрифт обычной ширины: высота его глифов известна,
+      // и уровень заливки ложится на ту же долю, что у цифр.
+      suffixStyle: appDisplayType(
+        size: suffixSize,
+        wdth: 100,
+        opsz: suffixSize.clamp(8, 144),
+        weight: FontWeight.w700,
+        height: 1,
+      ),
+      textDirection: Directionality.of(context),
+      // Крупное число растёт с системным шрифтом, но не безгранично: иначе
+      // оно вытеснит соседние метрики.
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+    );
+  }
 
   _FillNumberLayout({
     required int digits,

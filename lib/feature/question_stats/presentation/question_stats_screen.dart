@@ -22,6 +22,15 @@ class _QuestionStatsScreenState extends State<QuestionStatsScreen>
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<bool> _showScrollToTop = ValueNotifier(false);
 
+  /// Развёрнутые карточки — по ключу вопроса, а не в состоянии строки:
+  /// строки списка пересоздаются при прокрутке.
+  final ValueNotifier<Set<String>> _expandedQuestionKeys = ValueNotifier(
+    const {},
+  );
+
+  /// Вопросы, у которых подъём заливки уже сыгран.
+  final Set<String> _filledQuestionKeys = {};
+
   @override
   void initState() {
     super.initState();
@@ -32,6 +41,7 @@ class _QuestionStatsScreenState extends State<QuestionStatsScreen>
   void dispose() {
     _searchController.dispose();
     _showScrollToTop.dispose();
+    _expandedQuestionKeys.dispose();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -75,6 +85,22 @@ class _QuestionStatsScreenState extends State<QuestionStatsScreen>
   void onGoHomePressed() {
     context.tabsRouter.setActiveIndex(0);
   }
+
+  @override
+  ValueListenable<Set<String>> get expandedQuestionKeys =>
+      _expandedQuestionKeys;
+
+  @override
+  void onQuestionExpandToggled(String questionKey) {
+    final keys = _expandedQuestionKeys.value;
+    _expandedQuestionKeys.value = keys.contains(questionKey)
+        ? ({...keys}..remove(questionKey))
+        : {...keys, questionKey};
+  }
+
+  @override
+  bool takeFillAnimation(String questionKey) =>
+      _filledQuestionKeys.add(questionKey);
 
   @override
   void onRetryTap() {
@@ -135,6 +161,16 @@ abstract interface class IQuestionStatsViewModel {
   void onScrollToTopTap();
   void onSearchChanged(String value);
   void onSearchCleared();
+
+  /// Ключи вопросов, чьи карточки развёрнуты. Живёт, пока экран открыт.
+  ValueListenable<Set<String>> get expandedQuestionKeys;
+
+  /// Развернуть или свернуть карточку вопроса.
+  void onQuestionExpandToggled(String questionKey);
+
+  /// Нужно ли играть подъём заливки числа: `true` только при первом показе
+  /// вопроса, при возврате прокруткой — уже нет.
+  bool takeFillAnimation(String questionKey);
 
   /// Перейти на вкладку «Главная» — действие пустого состояния.
   void onGoHomePressed();
