@@ -7,12 +7,12 @@ import 'package:quizzerg/feature/group_detail/presentation/widget/group_summary_
 import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
 import 'package:quizzerg/feature/group_detail/presentation/widget/test_stats_card.dart';
 import 'package:quizzerg/feature/groups_list/domain/entity/test_group_entity.dart';
-import 'package:quizzerg/feature/groups_list/presentation/widget/reorder_toggle_button.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/reorderable_cards_sliver.dart';
 import 'package:quizzerg/feature/question_stats/presentation/study_progress_format.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/appbar/app_header_mode_action.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
@@ -181,40 +181,38 @@ class _GroupDetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPageHeader.withBack(
-      title: group.title,
-      subtitle: StudyProgressFormat.groupSubtitle(
-        l10n: context.l10n,
-        testCount: group.testCount,
-        lastStudiedAt: group.progress.lastStudiedAt,
-        now: DateTime.now(),
-      ),
-      onBackPressed: onBackPressed,
-      onTitlePressed: viewModel.onEditTitlePressed,
-      action: _GroupDetailHeaderAction(viewModel: viewModel),
-    );
-  }
-}
-
-/// Кнопка шапки: настройки, а в режиме перетаскивания — галочка «принять».
-///
-/// Зависит от состояния блока, поэтому подписывается на него сама.
-class _GroupDetailHeaderAction extends StatelessWidget {
-  final IGroupDetailViewModel viewModel;
-
-  const _GroupDetailHeaderAction({required this.viewModel});
-
-  @override
-  Widget build(BuildContext context) {
+    // Режим перетаскивания — состояние всей шапки: подзаголовок сменяет
+    // подсказка, а кнопку настроек — «Готово».
     return StateStreamableBuilder<GroupDetailState>(
       bloc: viewModel.groupDetailState,
-      builder: (context, state) => ReorderToggleButton(
-        isReordering: state.isReorderingOrFalse,
-        reorderTooltip: context.l10n.groupDetailSettingsButton,
-        reorderIcon: Icons.tune_rounded,
-        onReorderPressed: viewModel.onSettingsPressed,
-        onDonePressed: viewModel.onReorderDonePressed,
-      ),
+      builder: (context, state) {
+        final isReordering = state.isReorderingOrFalse;
+
+        return AppPageHeader.withBack(
+          title: group.title,
+          subtitle: isReordering
+              ? context.l10n.commonReorderHint
+              : StudyProgressFormat.groupSubtitle(
+                  l10n: context.l10n,
+                  testCount: group.testCount,
+                  lastStudiedAt: group.progress.lastStudiedAt,
+                  now: DateTime.now(),
+                ),
+          onBackPressed: onBackPressed,
+          onTitlePressed: viewModel.onEditTitlePressed,
+          action: AppHeaderModeAction(
+            isEditing: isReordering,
+            doneKey: const ValueKey('group_reorder_done'),
+            doneTooltip: context.l10n.commonReorderDone,
+            onDonePressed: viewModel.onReorderDonePressed,
+            idle: AppHeaderIconAction(
+              icon: Icons.tune_rounded,
+              tooltip: context.l10n.groupDetailSettingsButton,
+              onPressed: viewModel.onSettingsPressed,
+            ),
+          ),
+        );
+      },
     );
   }
 }

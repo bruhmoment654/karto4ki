@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
 
 /// Ручка перетаскивания карточки в режиме ручного порядка.
 ///
@@ -36,7 +37,9 @@ class ReorderDragHandle extends StatelessWidget {
     return AnimatedBuilder(
       animation: animation,
       builder: (context, child) => Transform.scale(
-        scale: 1 + _liftScale * Curves.easeOut.transform(animation.value),
+        scale: AppMotion.reduced(context)
+            ? 1
+            : 1 + _liftScale * AppMotion.emphasized.transform(animation.value),
         child: child,
       ),
       child: child,

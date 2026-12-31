@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 
 /// Область, в которой открыта не больше чем одна [SwipeRevealAction].
 ///
@@ -141,7 +142,7 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
       _ => _controller.value >= 0.5,
     };
     if (shouldOpen) {
-      _controller.animateTo(1, curve: AppMotion.emphasized);
+      _settle(1);
     } else {
       _close();
     }
@@ -149,7 +150,16 @@ class _SwipeRevealActionState extends State<SwipeRevealAction>
 
   void _close() {
     _scope?._didClose(this);
-    if (mounted) _controller.animateTo(0, curve: AppMotion.emphasized);
+    if (mounted) _settle(0);
+  }
+
+  /// Доводит карточку до [target]; при отключённых анимациях — сразу.
+  void _settle(double target) {
+    if (AppMotion.reduced(context)) {
+      _controller.value = target;
+    } else {
+      _controller.animateTo(target, curve: AppMotion.emphasized);
+    }
   }
 
   void _onActionPressed() {
@@ -256,27 +266,33 @@ class _ActionButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      child: Material(
+      // Нажатие — морфинг углов, как у остальных нажимаемых поверхностей.
+      child: ShapePressable.builder(
         key: SwipeRevealAction.actionKey,
-        color: colorScheme.errorContainer,
+        onTap: onPressed,
+        isEnabled: isActive,
         borderRadius: borderRadius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: isActive ? onPressed : null,
-          // Содержимое свёрстано в полную ширину кнопки и прижато к правому
-          // краю, от которого контейнер растёт. Иконка есть всегда —
-          // контейнер обрезает её своей формой, пока до неё не дорос.
-          child: OverflowBox(
-            alignment: Alignment.centerRight,
-            minWidth: fullWidth,
-            maxWidth: fullWidth,
-            child: Center(
-              child: Transform.translate(
-                offset: Offset(parallaxOffset, 0),
-                child: Icon(
-                  icon,
-                  size: _iconSize,
-                  color: colorScheme.onErrorContainer,
+        stateLayerColor: colorScheme.onErrorContainer,
+        builder: (context, borderRadius) => ClipRRect(
+          borderRadius: borderRadius,
+          child: ColoredBox(
+            color: colorScheme.errorContainer,
+            // Содержимое свёрстано в полную ширину кнопки и прижато к
+            // правому краю, от которого контейнер растёт. Иконка есть
+            // всегда — контейнер обрезает её своей формой, пока до неё не
+            // дорос.
+            child: OverflowBox(
+              alignment: Alignment.centerRight,
+              minWidth: fullWidth,
+              maxWidth: fullWidth,
+              child: Center(
+                child: Transform.translate(
+                  offset: Offset(parallaxOffset, 0),
+                  child: Icon(
+                    icon,
+                    size: _iconSize,
+                    color: colorScheme.onErrorContainer,
+                  ),
                 ),
               ),
             ),

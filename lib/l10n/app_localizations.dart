@@ -566,6 +566,12 @@ abstract class AppLocalizations {
   /// **'Save order'**
   String get commonReorderDone;
 
+  /// No description provided for @commonReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order'**
+  String get commonReorderHint;
+
   /// No description provided for @commonReorderHandle.
   ///
   /// In en, this message translates to:

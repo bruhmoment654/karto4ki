@@ -620,6 +620,7 @@
   "commonCreate": "Создать",
   "commonUndo": "Отменить",
   "commonReorderDone": "Сохранить порядок",
+  "commonReorderHint": "Перетащите, чтобы изменить порядок",
   "commonReorderHandle": "Перетащить",
   "actionSheetAccuracy": "точность {percent}%",
   "@actionSheetAccuracy": {

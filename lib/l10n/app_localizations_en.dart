@@ -272,6 +272,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonReorderDone => 'Save order';
 
   @override
+  String get commonReorderHint => 'Drag to change the order';
+
+  @override
   String get commonReorderHandle => 'Drag to reorder';
 
   @override

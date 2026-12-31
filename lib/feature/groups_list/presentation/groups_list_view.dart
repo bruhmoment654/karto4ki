@@ -9,13 +9,13 @@ import 'package:quizzerg/feature/groups_list/presentation/groups_list_screen.dar
 import 'package:quizzerg/feature/groups_list/presentation/widget/active_session_card.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/group_card.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/groups_list_skeleton.dart';
-import 'package:quizzerg/feature/groups_list/presentation/widget/reorder_toggle_button.dart';
 import 'package:quizzerg/feature/groups_list/presentation/widget/reorderable_cards_sliver.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_reauth_banner.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_badge.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/active_session_bloc.dart';
 import 'package:quizzerg/feature/test_execution/domain/entity/active_test_session.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/appbar/app_header_mode_action.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
@@ -87,52 +87,46 @@ class _GroupsHeaderSliver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
-      child: AppPageHeader(
-        title: context.l10n.groupsListTitle,
-        subtitle: context.l10n.groupsListSubtitle,
-        action: _GroupsHeaderActions(viewModel: viewModel),
-      ),
-    );
-  }
-}
+      // Режим перетаскивания — состояние всей шапки: подзаголовок сменяет
+      // подсказка, а действия экрана — одно «Готово».
+      child: StateStreamableBuilder<GroupsListState>(
+        bloc: viewModel.groupsListState,
+        builder: (context, state) {
+          final isReordering = state.isReorderingOrFalse;
 
-/// Кнопки шапки: индикатор синхронизации и порядок групп.
-///
-/// Зависят от состояния списка, поэтому подписываются на него сами: кнопка
-/// порядка есть, только когда групп больше одной, а в режиме перетаскивания
-/// её сменяет галочка «принять».
-class _GroupsHeaderActions extends StatelessWidget {
-  final IGroupsListViewModel viewModel;
-
-  const _GroupsHeaderActions({required this.viewModel});
-
-  @override
-  Widget build(BuildContext context) {
-    return StateStreamableBuilder<GroupsListState>(
-      bloc: viewModel.groupsListState,
-      builder: (context, state) {
-        final isReordering = state.isReorderingOrFalse;
-
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // У гостя индикатор возвращает пустоту, и шапка выглядит как
-            // раньше.
-            SyncStatusBadge(
-              syncState: viewModel.syncState,
-              onTap: viewModel.onSyncBadgeTap,
-            ),
-            if (isReordering || state.groupsOrEmpty.length > 1)
-              ReorderToggleButton(
-                isReordering: isReordering,
-                reorderTooltip: context.l10n.groupsListReorderButton,
-                reorderIcon: Icons.swap_vert_rounded,
-                onReorderPressed: viewModel.onReorderPressed,
-                onDonePressed: viewModel.onReorderDonePressed,
+          return AppPageHeader(
+            title: context.l10n.groupsListTitle,
+            subtitle: isReordering
+                ? context.l10n.commonReorderHint
+                : context.l10n.groupsListSubtitle,
+            action: AppHeaderModeAction(
+              isEditing: isReordering,
+              doneKey: const ValueKey('groups_reorder_done'),
+              doneTooltip: context.l10n.commonReorderDone,
+              onDonePressed: viewModel.onReorderDonePressed,
+              idle: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // У гостя индикатор возвращает пустоту, и шапка выглядит
+                  // как раньше.
+                  SyncStatusBadge(
+                    syncState: viewModel.syncState,
+                    onTap: viewModel.onSyncBadgeTap,
+                  ),
+                  // Расставлять нечего, пока групп меньше двух.
+                  if (state.groupsOrEmpty.length > 1)
+                    AppHeaderIconAction(
+                      key: const ValueKey('groups_reorder'),
+                      icon: Icons.swap_vert_rounded,
+                      tooltip: context.l10n.groupsListReorderButton,
+                      onPressed: viewModel.onReorderPressed,
+                    ),
+                ],
               ),
-          ],
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

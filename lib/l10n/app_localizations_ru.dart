@@ -274,6 +274,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonReorderDone => 'Сохранить порядок';
 
   @override
+  String get commonReorderHint => 'Перетащите, чтобы изменить порядок';
+
+  @override
   String get commonReorderHandle => 'Перетащить';
 
   @override

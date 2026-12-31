@@ -214,7 +214,10 @@ void main() {
     }
     expect(iconRects.last.center.dx, closeTo(restCenter, 0.001));
     // Обрезает её форма контейнера, а не прозрачность или масштаб.
-    expect(tester.widget<Material>(button).clipBehavior, Clip.antiAlias);
+    expect(
+      find.descendant(of: button, matching: find.byType(ClipRRect)),
+      findsWidgets,
+    );
     expect(
       find.descendant(of: button, matching: find.byType(Opacity)),
       findsNothing,

@@ -182,6 +182,7 @@
   "commonCreate": "Create",
   "commonUndo": "Undo",
   "commonReorderDone": "Save order",
+  "commonReorderHint": "Drag to change the order",
   "commonReorderHandle": "Drag to reorder",
   "actionSheetAccuracy": "accuracy {percent}%",
   "@actionSheetAccuracy": {
