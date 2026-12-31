@@ -16,7 +16,7 @@ import 'package:quizzerg/uikit/theme/palette/seed_palette.dart';
 /// Это app-скоуп, а не View или компонент дизайн-системы, поэтому здесь
 /// [BlocBuilder] по глобальному блоку — единственное место в `uikit`,
 /// где это допустимо (см. `.cursor/rules/presentation-layer.mdc`).
-class AppThemeScope extends StatelessWidget {
+class AppThemeScope extends StatefulWidget {
   final Widget child;
 
   const AppThemeScope({
@@ -38,20 +38,62 @@ class AppThemeScope extends StatelessWidget {
         AppColorStyle.amoled => const AmoledPalette(),
       };
 
+  /// Seed палитры: акцент темы устройства, если «Цвета системы» включены и
+  /// устройство их отдаёт, иначе оттенок из настроек.
+  ///
+  /// Дальше оба идут одним конвейером ([AppPalette]): от системного seed
+  /// палитра строится так же, как от того же цвета, выбранного слайдером.
+  static Color seedOf(SettingsState state) {
+    final systemAccent = state.systemAccent;
+    if (state.settings.useSystemColors && systemAccent != null) {
+      return systemAccent;
+    }
+
+    return AppTheme.seedColorFromHue(state.accentColorHue);
+  }
+
+  @override
+  State<AppThemeScope> createState() => _AppThemeScopeState();
+}
+
+class _AppThemeScopeState extends State<AppThemeScope>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Обои и тему устройства меняют вне приложения: при возврате из фона
+  /// акцент системы перечитывается.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    context.read<SettingsBloc>().add(
+          const SettingsEvent.systemAccentRefreshRequested(),
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SettingsBloc, SettingsState>(
       buildWhen: (previous, current) =>
-          previous.accentColorHue != current.accentColorHue ||
+          AppThemeScope.seedOf(previous) != AppThemeScope.seedOf(current) ||
           previous.settings.themeMode != current.settings.themeMode ||
           previous.settings.colorStyle != current.settings.colorStyle,
       builder: (context, state) => _AppThemeScopeInherited(
         data: AppThemeScopeData(
-          seedColor: AppTheme.seedColorFromHue(state.accentColorHue),
+          seedColor: AppThemeScope.seedOf(state),
           themeMode: _themeMode(state.settings.themeMode),
-          palette: paletteOf(state.settings.colorStyle),
+          palette: AppThemeScope.paletteOf(state.settings.colorStyle),
         ),
-        child: child,
+        child: widget.child,
       ),
     );
   }

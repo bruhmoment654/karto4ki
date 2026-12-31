@@ -22,6 +22,10 @@ SettingsDto _$SettingsDtoFromJson(
       'accentColorHue',
       (v) => (v as num?)?.toDouble() ?? 256.0,
     ),
+    useSystemColors: $checkedConvert(
+      'useSystemColors',
+      (v) => v as bool? ?? false,
+    ),
     mixupEnabled: $checkedConvert('mixupEnabled', (v) => v as bool? ?? false),
     mixupMin: $checkedConvert('mixupMin', (v) => (v as num?)?.toInt() ?? 1),
     mixupMax: $checkedConvert('mixupMax', (v) => (v as num?)?.toInt() ?? 5),
@@ -75,6 +79,7 @@ Map<String, dynamic> _$SettingsDtoToJson(SettingsDto instance) =>
       'animationDurationMs': instance.animationDurationMs,
       'shaderAnimationEnabled': instance.shaderAnimationEnabled,
       'accentColorHue': instance.accentColorHue,
+      'useSystemColors': instance.useSystemColors,
       'mixupEnabled': instance.mixupEnabled,
       'mixupMin': instance.mixupMin,
       'mixupMax': instance.mixupMax,

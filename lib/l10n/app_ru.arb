@@ -1311,5 +1311,7 @@
   "settingsStyleMonochrome": "Монохром",
   "settingsStyleAmoled": "AMOLED",
   "settingsAccentHintColorful": "Из этого цвета строится вся палитра приложения",
-  "settingsAccentHintMonochrome": "В монохроме акцент подсвечивает только главное: кнопки, прогресс, выбранное"
+  "settingsAccentHintMonochrome": "В монохроме акцент подсвечивает только главное: кнопки, прогресс, выбранное",
+  "settingsSystemColorsTitle": "Цвета системы",
+  "settingsSystemColorsHint": "Акцент берётся из обоев и темы устройства"
 }

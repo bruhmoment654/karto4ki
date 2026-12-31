@@ -96,6 +96,9 @@ description: Вёрстка экранов и виджетов karto4ki по Mat
   (стрик). Цвета сверх ролей — `AppColors.of(context)`: `success`, `warning`, `info`,
   `accuracyHigh/Mid/Low`, `cardInk`, `fab`.
 - Литералы `Color(0x…)` и `Colors.*` (кроме `transparent`) запрещены: в монохроме и AMOLED они ломаются.
+- Seed палитры — оттенок из настроек либо акцент темы устройства («Цвета системы», Android 12+):
+  `AppThemeScope.seedOf`. Оба идут одним конвейером `AppPalette`, поэтому на экране цвет берётся только
+  из ролей темы — свой расчёт от акцента в фиче не пиши.
 - Легаси-геттеры `cs.card`, `cs.muted`, `cs.foreground` в новом коде не используй — пиши роли M3.
 
 ### 2.3. Формы

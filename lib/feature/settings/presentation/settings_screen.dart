@@ -48,6 +48,13 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   @override
+  void onSystemColorsChanged({required bool isEnabled}) {
+    context.read<SettingsBloc>().add(
+      SettingsEvent.systemColorsToggled(isEnabled: isEnabled),
+    );
+  }
+
+  @override
   void onAnimationDurationChanged(double value) {
     context.read<SettingsBloc>().add(
       SettingsEvent.animationDurationChanged(value: value),
@@ -174,6 +181,7 @@ abstract interface class ISettingsViewModel {
   void onAccentColorHueChanged(double value);
   void onThemeModeChanged(AppThemeMode mode);
   void onColorStyleChanged(AppColorStyle style);
+  void onSystemColorsChanged({required bool isEnabled});
   void onCardFontSizeChanged(double value);
   void onStatsExportPressed();
   void onAttemptHistoryClearPressed();

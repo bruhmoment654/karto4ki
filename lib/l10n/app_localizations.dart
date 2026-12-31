@@ -2262,6 +2262,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In monochrome the accent highlights only the essentials: buttons, progress, selection'**
   String get settingsAccentHintMonochrome;
+
+  /// No description provided for @settingsSystemColorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System colors'**
+  String get settingsSystemColorsTitle;
+
+  /// No description provided for @settingsSystemColorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The accent follows your device wallpaper and theme'**
+  String get settingsSystemColorsHint;
 }
 
 class _AppLocalizationsDelegate

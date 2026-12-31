@@ -36,6 +36,16 @@ sealed class SettingsEvent with _$SettingsEvent {
     required double value,
   }) = _SettingsEvent$AccentColorHueCommitted;
 
+  /// Включить или выключить цвета системы (Material You).
+  const factory SettingsEvent.systemColorsToggled({
+    required bool isEnabled,
+  }) = _SettingsEvent$SystemColorsToggled;
+
+  /// Перечитать акцент системы: старт и возврат приложения из фона —
+  /// обои могли смениться.
+  const factory SettingsEvent.systemAccentRefreshRequested() =
+      _SettingsEvent$SystemAccentRefreshRequested;
+
   /// Выгрузить статистику в CSV.
   const factory SettingsEvent.statsExportRequested() =
       _SettingsEvent$StatsExportRequested;

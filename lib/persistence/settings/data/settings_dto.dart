@@ -38,6 +38,11 @@ class SettingsDto {
   /// `AppTheme.defaultSeedColor`.
   final double accentColorHue;
 
+  /// Брать акцент из темы устройства (Material You, Android 12+), а не из
+  /// [accentColorHue]. Сам оттенок при этом хранится и возвращается, когда
+  /// настройку выключают. На устройстве без системных цветов не действует.
+  final bool useSystemColors;
+
   /// Включено ли подмешивание вопросов из других тестов группы.
   final bool mixupEnabled;
 
@@ -78,6 +83,7 @@ class SettingsDto {
     this.animationDurationMs = 300,
     this.shaderAnimationEnabled = true,
     this.accentColorHue = 256.0,
+    this.useSystemColors = false,
     this.mixupEnabled = false,
     this.mixupMin = 1,
     this.mixupMax = 5,
@@ -101,6 +107,7 @@ class SettingsDto {
     int? animationDurationMs,
     bool? shaderAnimationEnabled,
     double? accentColorHue,
+    bool? useSystemColors,
     bool? mixupEnabled,
     int? mixupMin,
     int? mixupMax,
@@ -117,6 +124,7 @@ class SettingsDto {
       shaderAnimationEnabled:
           shaderAnimationEnabled ?? this.shaderAnimationEnabled,
       accentColorHue: accentColorHue ?? this.accentColorHue,
+      useSystemColors: useSystemColors ?? this.useSystemColors,
       mixupEnabled: mixupEnabled ?? this.mixupEnabled,
       mixupMin: mixupMin ?? this.mixupMin,
       mixupMax: mixupMax ?? this.mixupMax,

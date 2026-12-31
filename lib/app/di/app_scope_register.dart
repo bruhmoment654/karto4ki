@@ -74,6 +74,7 @@ import 'package:quizzerg/persistence/database/app_database.dart';
 import 'package:quizzerg/persistence/debug/debug_config_storage.dart';
 import 'package:quizzerg/persistence/debug/i_debug_config_storage.dart';
 import 'package:quizzerg/persistence/settings/settings_storage.dart';
+import 'package:quizzerg/uikit/theme/system_color/dynamic_color_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:surf_logger/surf_logger.dart' as surf_logger;
 
@@ -290,6 +291,7 @@ class AppScopeRegister {
         settingsBloc: SettingsBloc(
           settingsStorage: settingsStorage,
           statsExportService: statsExportService,
+          systemColorSource: const DynamicColorSource(),
         )..add(const SettingsEvent.started()),
         cardRepository: CardRepository(
           cardsDatabase: database.cardsDatabase,

@@ -13,6 +13,7 @@ import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_toggle_button_group.dart';
 import 'package:quizzerg/uikit/expandable/expandable_section.dart';
+import 'package:quizzerg/uikit/motion/app_animated_size.dart';
 import 'package:quizzerg/uikit/question_card/question_card.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/skeleton_gif/skeleton_gif.dart';
@@ -20,8 +21,9 @@ import 'package:quizzerg/uikit/slider/app_slider.dart';
 import 'package:quizzerg/uikit/slider/hue_slider.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
+import 'package:quizzerg/uikit/switch/app_switch.dart';
 import 'package:quizzerg/uikit/theme/animated_theme_scope.dart';
-import 'package:quizzerg/uikit/theme/app_theme.dart';
+import 'package:quizzerg/uikit/theme/app_theme_scope.dart';
 
 class SettingsView extends StatelessWidget {
   final ISettingsViewModel viewModel;
@@ -62,13 +64,22 @@ class SettingsView extends StatelessWidget {
                         _ColorStyleSection(
                           viewModel: viewModel,
                           colorStyle: state.settings.colorStyle,
-                          accentColorHue: state.accentColorHue,
+                          accent: AppThemeScope.seedOf(state),
                         ),
-                        const Height(22),
+                        // Переключатель показывается только там, где система
+                        // отдаёт цвета (Android 12+).
+                        if (state.hasSystemColors) ...[
+                          const Height(16),
+                          _SystemColorsSection(
+                            viewModel: viewModel,
+                            isEnabled: state.settings.useSystemColors,
+                          ),
+                        ],
                         _AccentColorSection(
                           viewModel: viewModel,
                           accentColorHue: state.accentColorHue,
                           colorStyle: state.settings.colorStyle,
+                          isCollapsed: state.usesSystemColors,
                         ),
                         const Height(22),
                         _AnimationSpeedSection(
@@ -174,12 +185,90 @@ class _StatsExportCard extends StatelessWidget {
   }
 }
 
+/// «Цвета системы»: акцент из темы устройства вместо слайдера.
+class _SystemColorsSection extends StatelessWidget {
+  final ISettingsViewModel viewModel;
+  final bool isEnabled;
+
+  const _SystemColorsSection({
+    required this.viewModel,
+    required this.isEnabled,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    return MergeSemantics(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SettingsSectionLabel(l10n.settingsSystemColorsTitle),
+                const Height(4),
+                Text(
+                  l10n.settingsSystemColorsHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Width(16),
+          AppSwitch(
+            value: isEnabled,
+            onChanged: (value) =>
+                viewModel.onSystemColorsChanged(isEnabled: value),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Слайдер акцента. С цветами системы блок сворачивается по высоте:
+/// оттенок в настройках остаётся и возвращается вместе с блоком.
 class _AccentColorSection extends StatelessWidget {
   final ISettingsViewModel viewModel;
   final double accentColorHue;
   final AppColorStyle colorStyle;
+  final bool isCollapsed;
 
   const _AccentColorSection({
+    required this.viewModel,
+    required this.accentColorHue,
+    required this.colorStyle,
+    required this.isCollapsed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppAnimatedSize(
+      child: isCollapsed
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              // Отступ от блока выше уходит вместе со слайдером.
+              padding: const EdgeInsets.only(top: 22),
+              child: _AccentColorSlider(
+                viewModel: viewModel,
+                accentColorHue: accentColorHue,
+                colorStyle: colorStyle,
+              ),
+            ),
+    );
+  }
+}
+
+class _AccentColorSlider extends StatelessWidget {
+  final ISettingsViewModel viewModel;
+  final double accentColorHue;
+  final AppColorStyle colorStyle;
+
+  const _AccentColorSlider({
     required this.viewModel,
     required this.accentColorHue,
     required this.colorStyle,
@@ -247,12 +336,14 @@ class _AccentSwatch extends StatelessWidget {
 class _ColorStyleSection extends StatelessWidget {
   final ISettingsViewModel viewModel;
   final AppColorStyle colorStyle;
-  final double accentColorHue;
+
+  /// Акцент превью стилей — тот же seed, из которого строится тема.
+  final Color accent;
 
   const _ColorStyleSection({
     required this.viewModel,
     required this.colorStyle,
-    required this.accentColorHue,
+    required this.accent,
   });
 
   @override
@@ -264,7 +355,7 @@ class _ColorStyleSection extends StatelessWidget {
         const Height(10),
         ColorStylePicker(
           value: colorStyle,
-          accent: AppTheme.seedColorFromHue(accentColorHue),
+          accent: accent,
           onChanged: viewModel.onColorStyleChanged,
         ),
       ],

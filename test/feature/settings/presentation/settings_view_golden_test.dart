@@ -6,6 +6,8 @@ import 'package:quizzerg/feature/settings/presentation/settings_view.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/attempt_history_bloc.dart';
 import 'package:quizzerg/feature/test_execution/domain/entity/attempt_history_usage.dart';
 import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
+import 'package:quizzerg/uikit/theme/app_theme.dart';
+import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
@@ -38,6 +40,9 @@ class _MockViewModel implements ISettingsViewModel {
   void onColorStyleChanged(AppColorStyle style) {}
 
   @override
+  void onSystemColorsChanged({required bool isEnabled}) {}
+
+  @override
   void onCardFontSizeChanged(double value) {}
 
   @override
@@ -50,6 +55,10 @@ class _MockViewModel implements ISettingsViewModel {
   void onBackPressed() {}
 }
 
+/// Акцент «темы устройства» — зелёный, чтобы отличаться от фиолетового
+/// оттенка из настроек.
+const _systemAccent = Color(0xFF2E7D32);
+
 const _loaded = AttemptHistoryState.loaded(
   usage: AttemptHistoryUsage(bytes: 1200000),
 );
@@ -61,6 +70,7 @@ Widget _screen({
   required SettingsDto settings,
   AttemptHistoryState history = _loaded,
   bool isExporting = false,
+  Color? systemAccent,
 }) => Builder(
   builder: (context) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: true),
@@ -73,6 +83,7 @@ Widget _screen({
               settings: settings,
               appVersion: '1.4.0 (52)',
               isExporting: isExporting,
+              systemAccent: systemAccent,
             ),
             history: history,
           ),
@@ -111,6 +122,53 @@ void main() {
         ),
         history: const AttemptHistoryState.loading(),
         isExporting: true,
+      ),
+    ),
+    testHeight: const TestHeight$BasedOnContent(),
+  );
+
+  // Система отдаёт цвета, настройка выключена: переключатель над слайдером
+  // акцента, тема — от оттенка из настроек.
+  Zoloto.zolotoTest(
+    'settings_view_system_colors_off',
+    widgetBuilder: (context, tester, testCase) => _screen(
+      settings: const SettingsDto(themeMode: AppThemeMode.dark),
+      systemAccent: _systemAccent,
+    ),
+    testHeight: const TestHeight$BasedOnContent(),
+  );
+
+  // Настройка включена: слайдер акцента свёрнут, тема — от цвета системы.
+  Zoloto.zolotoTest(
+    'settings_view_system_colors_on',
+    widgetBuilder: (context, tester, testCase) => goldenThemed(
+      AppTheme.dark(seedColor: _systemAccent),
+      _screen(
+        settings: const SettingsDto(
+          themeMode: AppThemeMode.dark,
+          useSystemColors: true,
+        ),
+        systemAccent: _systemAccent,
+      ),
+    ),
+    testHeight: const TestHeight$BasedOnContent(),
+  );
+
+  // Монохром: серая палитра, от системы — только акцент.
+  Zoloto.zolotoTest(
+    'settings_view_system_colors_on_monochrome',
+    widgetBuilder: (context, tester, testCase) => goldenThemed(
+      AppTheme.dark(
+        seedColor: _systemAccent,
+        palette: const MonochromePalette(),
+      ),
+      _screen(
+        settings: const SettingsDto(
+          themeMode: AppThemeMode.dark,
+          colorStyle: AppColorStyle.monochrome,
+          useSystemColors: true,
+        ),
+        systemAccent: _systemAccent,
       ),
     ),
     testHeight: const TestHeight$BasedOnContent(),

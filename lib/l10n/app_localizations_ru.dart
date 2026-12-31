@@ -1372,4 +1372,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsAccentHintMonochrome =>
       'В монохроме акцент подсвечивает только главное: кнопки, прогресс, выбранное';
+
+  @override
+  String get settingsSystemColorsTitle => 'Цвета системы';
+
+  @override
+  String get settingsSystemColorsHint =>
+      'Акцент берётся из обоев и темы устройства';
 }

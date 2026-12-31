@@ -1334,4 +1334,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAccentHintMonochrome =>
       'In monochrome the accent highlights only the essentials: buttons, progress, selection';
+
+  @override
+  String get settingsSystemColorsTitle => 'System colors';
+
+  @override
+  String get settingsSystemColorsHint =>
+      'The accent follows your device wallpaper and theme';
 }
