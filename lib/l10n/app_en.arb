@@ -359,6 +359,14 @@
   "profileStatsCardTitle": "Statistics",
   "profileStatsCardMore": "More",
   "profileRingAccuracy": "Accuracy",
+  "profileAccuracySemantics": "Accuracy {percent}%",
+  "@profileAccuracySemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "profileRingMastered": "Mastered",
   "profileRingFlawless": "Flawless",
   "profileStreakDaysSuffix": "{count, plural, one{day streak} other{day streak}}",

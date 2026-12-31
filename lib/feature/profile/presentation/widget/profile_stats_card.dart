@@ -6,18 +6,17 @@ import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/motion/count_up_text.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
-import 'package:quizzerg/uikit/progress/animated_circular_progress.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
-/// Карточка «Статистика» в профиле: герой-кольцо «Точность» и две метрики
-/// строками («Изучено», «Без ошибок»). Тап открывает таб статистики.
+/// Карточка «Статистика» в профиле: главная метрика «Точность» — высокое
+/// число с заливкой — и две метрики строками («Изучено», «Без ошибок»).
+/// Тап открывает таб статистики.
 class ProfileStatsCard extends StatelessWidget {
-  static const _heroGap = 18.0;
-  static const _heroMaxSize = 132.0;
-  static const _heroMinSize = 88.0;
+  static const _heroGap = 20.0;
 
   /// Ширина, при которой названия метрик в строках не обрезаются.
   static const _rowsMinWidth = 178.0;
@@ -52,7 +51,10 @@ class ProfileStatsCard extends StatelessWidget {
               builder: (context, constraints) => Row(
                 children: [
                   _AccuracyHero(
-                    size: _heroSize(constraints.maxWidth),
+                    // На узком экране число ужимается, чтобы названия
+                    // метрик справа не обрезались.
+                    maxWidth: (constraints.maxWidth - _heroGap - _rowsMinWidth)
+                        .clamp(0, double.infinity),
                     percent: summary.accuracyPercent,
                     label: l10n.profileRingAccuracy,
                     sub: '${summary.correctTotal}/${summary.answersTotal}',
@@ -93,12 +95,6 @@ class ProfileStatsCard extends StatelessWidget {
   }
 }
 
-/// Кольцо по дизайну — 132, но на узких экранах (360) уступает место
-/// строкам метрик, иначе их названия обрезаются.
-double _heroSize(double maxWidth) =>
-    (maxWidth - ProfileStatsCard._heroGap - ProfileStatsCard._rowsMinWidth)
-        .clamp(ProfileStatsCard._heroMinSize, ProfileStatsCard._heroMaxSize);
-
 class _Header extends StatelessWidget {
   const _Header();
 
@@ -127,17 +123,22 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Главная метрика: кольцо с процентом, названием и «верные/всего» внутри.
+/// Главная метрика: высокое число, залитое снизу на долю точности, низкий
+/// «%» у базовой линии и подписи под ним.
 class _AccuracyHero extends StatelessWidget {
   static const _delay = Duration(milliseconds: 140);
 
-  final double size;
+  /// Цифры высотой с кольцо, которое стояло здесь раньше.
+  static const _fontSize = 132.0;
+
+  /// Предел ширины числа; подписи под ним не ужимаются.
+  final double maxWidth;
   final int percent;
   final String label;
   final String sub;
 
   const _AccuracyHero({
-    required this.size,
+    required this.maxWidth,
     required this.percent,
     required this.label,
     required this.sub,
@@ -146,42 +147,51 @@ class _AccuracyHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final secondaryColor = cs.onSurfaceVariant;
 
-    return AnimatedCircularProgress(
-      value: percent / 100,
-      color: colors.success,
-      trackColor: cs.surfaceContainerHigh,
-      size: size,
-      strokeWidth: size >= 120 ? 10 : 8,
-      delay: _delay,
-      semanticsLabel: label,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CountUpText(
-            value: percent,
-            suffix: '%',
-            delay: _delay,
-            style: textTheme.headlineMedium?.copyWith(
-              // 30 при кольце 132, как в дизайне.
-              fontSize: (size * 0.23).roundToDouble(),
-              fontWeight: FontWeight.w800,
-              height: 1,
-              color: colors.success,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: FillNumber(
+              value: percent,
+              fraction: percent / 100,
+              color: _accuracyColor(AppColors.of(context)),
+              // Пустая часть цифр должна читаться как цифра: тон на шаг
+              // заметнее, чем у пустого трека полос.
+              trackColor: cs.outlineVariant,
+              fontSize: _fontSize,
+              suffix: '%',
+              suffixStyle: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              delay: _delay,
+              semanticsLabel: context.l10n.profileAccuracySemantics(percent),
             ),
           ),
-          const Height(4),
-          Text(
-            label,
-            style: textTheme.labelMedium?.copyWith(color: secondaryColor),
-          ),
-          Text(sub, style: textTheme.bodySmall?.copyWith(color: secondaryColor)),
-        ],
-      ),
+        ),
+        const Height(4),
+        Text(
+          label,
+          style: textTheme.labelMedium?.copyWith(color: secondaryColor),
+        ),
+        Text(sub, style: textTheme.bodySmall?.copyWith(color: secondaryColor)),
+      ],
     );
+  }
+
+  /// Шкала точности, как у полос и колец: ≥90 %, ≥60 %, ниже.
+  Color _accuracyColor(AppColors colors) {
+    if (percent >= 90) return colors.accuracyHigh;
+    if (percent >= 60) return colors.accuracyMid;
+
+    return colors.accuracyLow;
   }
 }
 

@@ -5,6 +5,7 @@ import 'package:quizzerg/uikit/progress/animated_circular_progress.dart';
 import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
 import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
 import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/progress/liquid_score_ring.dart';
 import 'package:quizzerg/uikit/progress/streak_week_days.dart';
 import 'package:quizzerg/uikit/progress/wave_fill_bar.dart';
@@ -135,6 +136,30 @@ class ProgressSection extends StatelessWidget {
                 icon: Icons.emoji_events_outlined,
                 size: 180,
               ),
+            ),
+          ),
+        ),
+        CatalogItem(
+          title: 'FillNumber',
+          description:
+              'Высокое число, залитое снизу на долю значения; низкий '
+              'суффикс у базовой линии',
+          child: CatalogReplay(
+            child: Row(
+              children: [
+                for (final percent in const [0, 50, 89, 100]) ...[
+                  FillNumber(
+                    value: percent,
+                    fraction: percent / 100,
+                    color: AppColors.of(context).accuracyHigh,
+                    trackColor: colorScheme.surfaceContainerHighest,
+                    fontSize: 72,
+                    suffix: '%',
+                    suffixStyle: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  const Width(16),
+                ],
+              ],
             ),
           ),
         ),

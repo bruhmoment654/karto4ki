@@ -797,6 +797,14 @@
   "profileStatsCardTitle": "Статистика",
   "profileStatsCardMore": "Подробнее",
   "profileRingAccuracy": "Точность",
+  "profileAccuracySemantics": "Точность {percent} %",
+  "@profileAccuracySemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "profileRingMastered": "Изучено",
   "profileRingFlawless": "Без ошибок",
   "profileStreakDaysSuffix": "{count, plural, one{день подряд} few{дня подряд} many{дней подряд} other{дней подряд}}",

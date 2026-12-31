@@ -13,7 +13,7 @@ import 'package:quizzerg/uikit/theme/app_display_type.dart';
 /// - сегодня без прохождения — пилюля в тоне выбора, контурный огонёк,
 ///   подпись жирнее: день ещё можно засчитать;
 /// - пропущенный день — бледная пилюля с крестиком;
-/// - будущий день — самая бледная пилюля без значка.
+/// - будущий день — самая бледная пилюля с точкой на месте значка.
 ///
 /// [activity] и [dayLabels] должны быть длиной 7 (Пн..Вс).
 class StreakWeekDays extends StatelessWidget {
@@ -85,6 +85,7 @@ class _DayPill extends StatelessWidget {
   /// линии, и у будущего дня без значка тоже.
   static const _iconSlot = 28.0;
   static const _iconSize = 22.0;
+  static const _dotSize = 6.0;
 
   final _DayStatus status;
   final String label;
@@ -167,7 +168,7 @@ class _DayPill extends StatelessWidget {
     ),
   };
 
-  Widget? _icon(_DayLook look) => switch (status) {
+  Widget _icon(_DayLook look) => switch (status) {
     _DayStatus.done => Icon(
       Icons.local_fire_department,
       size: _iconSize,
@@ -191,6 +192,12 @@ class _DayPill extends StatelessWidget {
       size: 18,
       color: look.content,
     ),
-    _DayStatus.future => null,
+    // Точка держит ту же структуру «значок + день», что у остальных дней.
+    _DayStatus.future => ShapePlate(
+      kind: ShapePlateKind.circle,
+      size: _dotSize,
+      color: look.content,
+      child: const SizedBox.shrink(),
+    ),
   };
 }

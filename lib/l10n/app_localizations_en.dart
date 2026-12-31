@@ -585,6 +585,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRingAccuracy => 'Accuracy';
 
   @override
+  String profileAccuracySemantics(int percent) {
+    return 'Accuracy $percent%';
+  }
+
+  @override
   String get profileRingMastered => 'Mastered';
 
   @override

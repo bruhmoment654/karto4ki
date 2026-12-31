@@ -1112,6 +1112,12 @@ abstract class AppLocalizations {
   /// **'Accuracy'**
   String get profileRingAccuracy;
 
+  /// No description provided for @profileAccuracySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy {percent}%'**
+  String profileAccuracySemantics(int percent);
+
   /// No description provided for @profileRingMastered.
   ///
   /// In en, this message translates to:
