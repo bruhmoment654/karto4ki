@@ -456,7 +456,9 @@ class _HeaderSpace extends StatelessWidget {
         (1 - expansion / _collapsedTitleShownAt).clamp(0.0, 1.0);
     final tallTitleExtent = this.tallTitleExtent;
     final titleText = Text(
-      title,
+      // Высокий вариант набирается заглавными: строчные буквы ниже, и
+      // заголовок выходит «высоким» не целиком.
+      tallTitleExtent == null ? title : title.toUpperCase(),
       key: TestDetailView.titleKey,
       style: titleStyle,
       maxLines: 1,
