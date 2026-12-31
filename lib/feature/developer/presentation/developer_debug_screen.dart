@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quizzerg/app/navigation/app_router.dart';
 import 'package:quizzerg/feature/developer/domain/bloc/debug_bloc.dart';
 import 'package:quizzerg/feature/developer/presentation/developer_debug_view.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiment.dart';
 import 'package:quizzerg/uikit/snackbars/snack_controller.dart';
 
 /// Презентационная логика дебаг-экрана.
@@ -52,6 +53,19 @@ class _DeveloperDebugScreenState extends State<DeveloperDebugScreen>
   }
 
   @override
+  void onExperimentVariantSelected(
+    Experiment<ExperimentVariant> experiment,
+    ExperimentVariant variant,
+  ) {
+    context.read<DebugBloc>().add(
+      DebugEvent.experimentVariantSelected(
+        experiment: experiment,
+        variant: variant,
+      ),
+    );
+  }
+
+  @override
   void onUikitCatalogPressed() {
     context.router.push(const UikitCatalogRoute());
   }
@@ -97,6 +111,12 @@ abstract interface class IDeveloperDebugViewModel {
 
   /// Выключить прокси.
   void onClearProxyPressed();
+
+  /// Выбрать вариант эксперимента интерфейса.
+  void onExperimentVariantSelected(
+    Experiment<ExperimentVariant> experiment,
+    ExperimentVariant variant,
+  );
 
   /// Открыть каталог компонентов UIKit.
   void onUikitCatalogPressed();

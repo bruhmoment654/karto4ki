@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:quizzerg/app/di/app_scope.dart';
 import 'package:quizzerg/core/feature/core/failure.dart';
 import 'package:quizzerg/core/shader/shader_handler.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiments.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
@@ -29,8 +30,13 @@ class _MockViewModel implements ITestDetailViewModel {
   _MockViewModel(
     TestDetailState state, {
     CsvImportState csvImport = const CsvImportState(),
+    TestDetailTitleFont titleFont = TestDetailTitleFont.current,
   })  : testDetailState = FakeStateStreamable(state),
-        csvImportState = FakeStateStreamable(csvImport);
+        csvImportState = FakeStateStreamable(csvImport),
+        titleFont = ValueNotifier(titleFont);
+
+  @override
+  final ValueListenable<TestDetailTitleFont> titleFont;
 
   @override
   final StateStreamable<TestDetailState> testDetailState;
@@ -119,6 +125,14 @@ final _testEntity = TestEntity(
   updatedAt: DateTime(2024),
 );
 
+final _longTitleTest = TestEntity(
+  id: '1',
+  title: 'Неправильные глаголы английского языка',
+  type: TestType.tinder,
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+);
+
 final _sampleCards = [
   CardEntity(
     id: '1',
@@ -166,12 +180,15 @@ Widget _buildView({
   bool disableAnimations = false,
   bool freezeTickers = false,
   ThemeData? theme,
+  TestDetailTitleFont titleFont = TestDetailTitleFont.current,
 }) {
   Widget view = Provider<IAppScope>.value(
     value: _appScope,
     child: ShaderScope(
       handler: ShaderHandler.forTesting(),
-      child: TestDetailView(viewModel: _MockViewModel(state)),
+      child: TestDetailView(
+        viewModel: _MockViewModel(state, titleFont: titleFont),
+      ),
     ),
   );
   // Индикатор загрузки крутится бесконечно, и pumpAndSettle зависает;
@@ -311,6 +328,42 @@ void main() {
       theme: AppTheme.dark(palette: const MonochromePalette()),
     ),
   );
+
+  // Эксперимент testDetailTitleFont: шапка в вариантах A (current) и
+  // B (tall), короткое и длинное название. A с коротким названием — снимки
+  // test_detail_loaded_with_cards выше.
+  for (final (name, titleFont, test, theme) in [
+    ('title_tall', TestDetailTitleFont.tall, _testEntity, null),
+    (
+      'title_tall_light',
+      TestDetailTitleFont.tall,
+      _testEntity,
+      AppTheme.light(),
+    ),
+    ('title_current_long', TestDetailTitleFont.current, _longTitleTest, null),
+    (
+      'title_current_long_light',
+      TestDetailTitleFont.current,
+      _longTitleTest,
+      AppTheme.light(),
+    ),
+    ('title_tall_long', TestDetailTitleFont.tall, _longTitleTest, null),
+    (
+      'title_tall_long_light',
+      TestDetailTitleFont.tall,
+      _longTitleTest,
+      AppTheme.light(),
+    ),
+  ]) {
+    Zoloto.zolotoTest(
+      'test_detail_$name',
+      widgetBuilder: (context, tester, testCase) => _buildView(
+        state: TestDetailState.loaded(test: test, cards: _sampleCards),
+        titleFont: titleFont,
+        theme: theme,
+      ),
+    );
+  }
 
   // 5. Loaded — list scrolled, header collapsed to the toolbar
   for (final (name, theme) in [

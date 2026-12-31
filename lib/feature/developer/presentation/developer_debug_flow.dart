@@ -17,7 +17,10 @@ class DeveloperDebugFlow extends StatelessWidget implements AutoRouteWrapper {
     final scope = context.read<IAppScope>();
 
     return BlocProvider(
-      create: (_) => DebugBloc(repository: scope.debugRepository),
+      create: (_) => DebugBloc(
+        repository: scope.debugRepository,
+        experimentsRepository: scope.experimentsRepository,
+      ),
       child: this,
     );
   }

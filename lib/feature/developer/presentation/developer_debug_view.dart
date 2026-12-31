@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
 import 'package:quizzerg/feature/developer/domain/bloc/debug_bloc.dart';
 import 'package:quizzerg/feature/developer/presentation/developer_debug_screen.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiment.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiments.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/karto4ki_app_bar.dart';
+import 'package:quizzerg/uikit/buttons/app_button_group.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
@@ -31,6 +34,11 @@ class DeveloperDebugView extends StatelessWidget {
           children: [
             _EnvironmentCard(baseUrl: state.baseUrl),
             const Height(16),
+            _ExperimentsCard(
+              selectedVariants: state.experimentVariants,
+              onVariantSelected: viewModel.onExperimentVariantSelected,
+            ),
+            const Height(16),
             _ProxyCard(viewModel: viewModel, savedProxyUrl: state.proxyUrl),
             const Height(16),
             _UikitCatalogCard(onOpenPressed: viewModel.onUikitCatalogPressed),
@@ -54,6 +62,58 @@ class _EnvironmentCard extends StatelessWidget {
       title: 'Окружение',
       children: [
         SelectableText(baseUrl, style: Theme.of(context).textTheme.bodyMedium),
+      ],
+    );
+  }
+}
+
+/// Эксперименты интерфейса из реестра [Experiments]: у каждого название,
+/// пояснение и выбор варианта. Выбор действует сразу, без перезапуска.
+class _ExperimentsCard extends StatelessWidget {
+  final Map<String, ExperimentVariant> selectedVariants;
+  final void Function(Experiment<ExperimentVariant>, ExperimentVariant)
+      onVariantSelected;
+
+  const _ExperimentsCard({
+    required this.selectedVariants,
+    required this.onVariantSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return _DebugCard(
+      icon: Icons.science_rounded,
+      title: 'Эксперименты',
+      fadeInDelay: const Duration(milliseconds: 40),
+      children: [
+        for (final (index, experiment) in Experiments.all.indexed) ...[
+          if (index > 0) const Height(20),
+          Text(experiment.title, style: theme.textTheme.labelLarge),
+          const Height(4),
+          Text(
+            experiment.description,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const Height(12),
+          AppButtonGroup(
+            key: ValueKey(experiment.key),
+            items: [
+              for (final variant in experiment.variants)
+                AppButtonGroupItem(label: variant.label),
+            ],
+            selectedIndex: experiment.variants.indexOf(
+              selectedVariants[experiment.key] ?? experiment.defaultVariant,
+            ),
+            onSelectedChanged: (variantIndex) => onVariantSelected(
+              experiment,
+              experiment.variants[variantIndex],
+            ),
+          ),
+        ],
       ],
     );
   }

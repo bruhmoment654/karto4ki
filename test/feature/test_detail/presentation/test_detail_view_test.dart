@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:quizzerg/app/di/app_scope.dart';
 import 'package:quizzerg/core/feature/core/failure.dart';
 import 'package:quizzerg/core/shader/shader_handler.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiments.dart';
 import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
@@ -18,6 +19,7 @@ import 'package:quizzerg/feature/tests_list/domain/entity/test_type.dart';
 import 'package:quizzerg/l10n/app_localizations.dart';
 import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
 import 'package:quizzerg/persistence/settings/i_settings_storage.dart';
+import 'package:quizzerg/uikit/theme/app_display_type.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 import '../../../util/fake_state_streamable.dart';
@@ -41,6 +43,11 @@ class _ViewModel implements ITestDetailViewModel {
 
   @override
   final ValueListenable<Set<String>> deletedCardIds = ValueNotifier(const {});
+
+  @override
+  final ValueNotifier<TestDetailTitleFont> titleFont = ValueNotifier(
+    TestDetailTitleFont.current,
+  );
 
   @override
   void onBackPressed() => backCount++;
@@ -136,8 +143,9 @@ void main() {
     WidgetTester tester,
     TestDetailState state, {
     double textScale = 1,
+    TestDetailTitleFont titleFont = TestDetailTitleFont.current,
   }) async {
-    final viewModel = _ViewModel(state);
+    final viewModel = _ViewModel(state)..titleFont.value = titleFont;
     await tester.pumpWidget(
       Provider<IAppScope>.value(
         value: _AppScope(),
@@ -246,5 +254,118 @@ void main() {
 
     expect(viewModel.startCount, 1);
     expect(viewModel.backCount, 1);
+  });
+
+  group('эксперимент testDetailTitleFont', () {
+    Finder title() => find.byKey(TestDetailView.titleKey);
+
+    Rect backButtonRect(WidgetTester tester) => tester.getRect(
+      find.ancestor(
+        of: find.byTooltip('Назад'),
+        matching: find.byType(IconButton),
+      ),
+    );
+
+    for (final textScale in [1.0, 1.3, 2.0]) {
+      testWidgets('высота шапки в A и B одинаковая, масштаб $textScale', (
+        tester,
+      ) async {
+        final viewModel = await pumpView(
+          tester,
+          loaded(20),
+          textScale: textScale,
+        );
+        final expandedA = headerHeight(tester);
+        final subtitleA = tester.getRect(find.text('20 карточек'));
+
+        viewModel.titleFont.value = TestDetailTitleFont.tall;
+        await tester.pump();
+
+        expect(headerHeight(tester), expandedA);
+        // Подзаголовок остаётся на месте.
+        expect(tester.getRect(find.text('20 карточек')), subtitleA);
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+        await tester.pumpAndSettle();
+        final collapsedB = headerHeight(tester);
+
+        viewModel.titleFont.value = TestDetailTitleFont.current;
+        await tester.pump();
+
+        expect(headerHeight(tester), collapsedB);
+        expect(collapsedB, _topInset + kToolbarHeight);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets(
+        'высокий заголовок не заезжает на область «назад», масштаб $textScale',
+        (tester) async {
+          await pumpView(
+            tester,
+            loaded(3),
+            textScale: textScale,
+            titleFont: TestDetailTitleFont.tall,
+          );
+
+          final back = backButtonRect(tester);
+          final titleRect = tester.getRect(title());
+
+          expect(back.size, const Size(48, 48));
+          expect(titleRect.top, greaterThanOrEqualTo(back.bottom));
+          // Заголовок занимает всё место вплоть до кнопки.
+          expect(titleRect.top, closeTo(back.bottom, 1));
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('смена варианта перестраивает заголовок без перезапуска', (
+      tester,
+    ) async {
+      final viewModel = await pumpView(tester, loaded(3));
+      final currentStyle = tester.widget<Text>(title()).style;
+      final currentHeight = tester.getSize(title()).height;
+
+      viewModel.titleFont.value = TestDetailTitleFont.tall;
+      await tester.pump();
+
+      final tallStyle = tester.widget<Text>(title()).style;
+      expect(tallStyle?.fontFamily, appDisplayFontFamily);
+      expect(
+        tallStyle?.fontVariations,
+        contains(const FontVariation('wdth', 25)),
+      );
+      expect(tallStyle?.fontSize, greaterThan(currentStyle!.fontSize!));
+      expect(tester.getSize(title()).height, greaterThan(currentHeight));
+
+      viewModel.titleFont.value = TestDetailTitleFont.current;
+      await tester.pump();
+
+      expect(tester.widget<Text>(title()).style, currentStyle);
+    });
+
+    testWidgets('длинное название в B остаётся в одной строке', (tester) async {
+      await pumpView(
+        tester,
+        TestDetailState.loaded(
+          test: TestEntity(
+            id: 'test',
+            title: 'Неправильные глаголы английского языка, часть вторая',
+            type: TestType.tinder,
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+          ),
+          cards: _cards(3),
+        ),
+        titleFont: TestDetailTitleFont.tall,
+      );
+
+      expect(tester.widget<Text>(title()).maxLines, 1);
+      expect(
+        tester.getRect(title()).right,
+        lessThanOrEqualTo(tester.getSize(find.byType(AppBar)).width),
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

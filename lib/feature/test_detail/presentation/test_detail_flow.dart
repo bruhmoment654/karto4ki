@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:quizzerg/app/di/app_scope.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiments.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_screen.dart';
@@ -60,6 +61,10 @@ class TestDetailFlow extends StatelessWidget implements AutoRouteWrapper {
   Widget build(BuildContext context) {
     return TestDetailScreen(
       testId: testId,
+      titleFont: context
+          .read<IAppScope>()
+          .experimentsRepository
+          .watch(Experiments.testDetailTitleFont),
       mixup: mixup,
       mixupMin: mixupMin,
       mixupMax: mixupMax,

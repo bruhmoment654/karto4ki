@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiments.dart';
 import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
@@ -21,6 +22,7 @@ import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
+import 'package:quizzerg/uikit/theme/app_display_type.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 /// UI layer for test detail screen.
@@ -28,6 +30,9 @@ import 'package:quizzerg/uikit/theme/app_theme.dart';
 /// Responsible for visual representation of test detail:
 /// test info, list of cards, add/edit/delete functionality.
 class TestDetailView extends StatelessWidget {
+  /// Ключ крупного названия теста в шапке — для тестов.
+  static const titleKey = ValueKey('test_detail_title');
+
   final ITestDetailViewModel viewModel;
 
   const TestDetailView({required this.viewModel, super.key});
@@ -163,12 +168,18 @@ class _TestDetailLoadedBody extends StatelessWidget {
             parent: AlwaysScrollableScrollPhysics(),
           ),
           slivers: [
-            _TestDetailHeader(
-              test: test,
-              cardsCount: cards.length,
-              canStart: cards.isNotEmpty,
-              viewModel: viewModel,
-              onBackPressed: onBackPressed,
+            // Шрифт названия — эксперимент: смена варианта на экране
+            // разработчика перестраивает шапку сразу.
+            ValueListenableBuilder<TestDetailTitleFont>(
+              valueListenable: viewModel.titleFont,
+              builder: (context, titleFont, _) => _TestDetailHeader(
+                test: test,
+                cardsCount: cards.length,
+                canStart: cards.isNotEmpty,
+                titleFont: titleFont,
+                viewModel: viewModel,
+                onBackPressed: onBackPressed,
+              ),
             ),
             SliverToBoxAdapter(
               child: _ActionsRow(
@@ -235,13 +246,23 @@ class _TestDetailHeader extends StatelessWidget {
   final TestEntity test;
   final int cardsCount;
   final bool canStart;
+  final TestDetailTitleFont titleFont;
   final ITestDetailViewModel viewModel;
   final VoidCallback onBackPressed;
+
+  /// Область нажатия иконки-кнопки в строке кнопок.
+  static const _toolbarButtonSize = 48.0;
+
+  /// Пропорции высокого шрифта — как у чисел в плитках профиля.
+  static const _tallTitleHeight = 0.9;
+  static const _tallTitleWidth = 25.0;
+  static const _tallTitleOpticalSize = 144.0;
 
   const _TestDetailHeader({
     required this.test,
     required this.cardsCount,
     required this.canStart,
+    required this.titleFont,
     required this.viewModel,
     required this.onBackPressed,
   });
@@ -260,6 +281,14 @@ class _TestDetailHeader extends StatelessWidget {
     final countStyle = textTheme.bodyMedium?.copyWith(
       color: onContainer.withValues(alpha: 0.78),
     );
+    // Высоту шапки в обоих вариантах задаёт обычный заголовок.
+    final titleLineHeight = _lineHeight(context, titleStyle);
+    // Высокому заголовку отдано всё место до области нажатия «назад»:
+    // строка обычного заголовка, отступ над ней и поле строки кнопок под
+    // кнопкой. Подзаголовок при этом остаётся на месте.
+    final tallTitleExtent = titleLineHeight +
+        _HeaderSpace.titleBlockPadding +
+        (kToolbarHeight - _toolbarButtonSize) / 2;
 
     return SliverAppBar(
       backgroundColor: colors.heroContainer,
@@ -280,7 +309,7 @@ class _TestDetailHeader extends StatelessWidget {
       // меряется с системным масштабом шрифта, иначе крупный шрифт не влезет.
       expandedHeight: kToolbarHeight +
           _HeaderSpace.titleBlockPadding * 2 +
-          _lineHeight(context, titleStyle) +
+          titleLineHeight +
           _HeaderSpace.titleGap +
           _lineHeight(context, countStyle) +
           _HeaderSpace.bottomPadding,
@@ -307,7 +336,17 @@ class _TestDetailHeader extends StatelessWidget {
       flexibleSpace: _HeaderSpace(
         title: test.title,
         subtitle: context.l10n.testDetailCardsCount(cardsCount),
-        titleStyle: titleStyle,
+        titleStyle: switch (titleFont) {
+          TestDetailTitleFont.current => titleStyle,
+          TestDetailTitleFont.tall => _tallTitleStyle(
+              context,
+              extent: tallTitleExtent,
+            ).copyWith(color: onContainer),
+        },
+        tallTitleExtent: switch (titleFont) {
+          TestDetailTitleFont.current => null,
+          TestDetailTitleFont.tall => tallTitleExtent,
+        },
         subtitleStyle: countStyle,
         collapsedTitleStyle: textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w600,
@@ -318,6 +357,28 @@ class _TestDetailHeader extends StatelessWidget {
         onTitlePressed: viewModel.onEditTestPressed,
       ),
     );
+  }
+
+  /// Высокий шрифт самого крупного размера, строка которого с системным
+  /// масштабом шрифта занимает ровно [extent].
+  static TextStyle _tallTitleStyle(
+    BuildContext context, {
+    required double extent,
+  }) {
+    TextStyle styleOf(double size) => appDisplayType(
+          size: size,
+          wdth: _tallTitleWidth,
+          opsz: _tallTitleOpticalSize,
+          weight: FontWeight.w600,
+          height: _tallTitleHeight,
+        );
+
+    // Строка растёт пропорционально размеру шрифта: меряем строку пробного
+    // размера и берём размер, при котором она равна extent.
+    const probeSize = 100.0;
+    final probeLineHeight = _lineHeight(context, styleOf(probeSize));
+
+    return styleOf(probeSize * extent / probeLineHeight);
   }
 
   /// Высота одной строки [style] с учётом системного масштаба шрифта.
@@ -357,6 +418,10 @@ class _HeaderSpace extends StatelessWidget {
   final String title;
   final String subtitle;
   final TextStyle? titleStyle;
+
+  /// Высота, отведённая высокому заголовку; `null` — заголовок обычный и
+  /// занимает свою строку.
+  final double? tallTitleExtent;
   final TextStyle? subtitleStyle;
   final TextStyle? collapsedTitleStyle;
   final Color stateLayerColor;
@@ -367,6 +432,7 @@ class _HeaderSpace extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.titleStyle,
+    required this.tallTitleExtent,
     required this.subtitleStyle,
     required this.collapsedTitleStyle,
     required this.stateLayerColor,
@@ -388,6 +454,14 @@ class _HeaderSpace extends StatelessWidget {
         .clamp(0.0, 1.0);
     final collapsedTitleProgress =
         (1 - expansion / _collapsedTitleShownAt).clamp(0.0, 1.0);
+    final tallTitleExtent = this.tallTitleExtent;
+    final titleText = Text(
+      title,
+      key: TestDetailView.titleKey,
+      style: titleStyle,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -415,19 +489,27 @@ class _HeaderSpace extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppDimens.radius12),
                       stateLayerColor: stateLayerColor,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: titleBlockPadding,
+                        // Высокий заголовок занимает и отступ над собой:
+                        // иначе блок заехал бы на кнопку «назад».
+                        padding: EdgeInsets.only(
+                          left: 12,
+                          right: 12,
+                          top: tallTitleExtent == null ? titleBlockPadding : 0,
+                          bottom: titleBlockPadding,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              title,
-                              style: titleStyle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            if (tallTitleExtent == null)
+                              titleText
+                            else
+                              Height(
+                                tallTitleExtent,
+                                child: Align(
+                                  alignment: Alignment.bottomLeft,
+                                  child: titleText,
+                                ),
+                              ),
                             const Height(titleGap),
                             Text(
                               subtitle,

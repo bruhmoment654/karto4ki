@@ -10,4 +10,10 @@ sealed class DebugEvent with _$DebugEvent {
 
   /// Выключить прокси.
   const factory DebugEvent.proxyCleared() = _DebugEvent$ProxyCleared;
+
+  /// Выбрать вариант эксперимента интерфейса.
+  const factory DebugEvent.experimentVariantSelected({
+    required Experiment<ExperimentVariant> experiment,
+    required ExperimentVariant variant,
+  }) = _DebugEvent$ExperimentVariantSelected;
 }

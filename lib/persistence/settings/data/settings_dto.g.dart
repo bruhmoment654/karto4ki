@@ -58,6 +58,14 @@ SettingsDto _$SettingsDtoFromJson(
       'streakPositivePenalty',
       (v) => (v as num?)?.toDouble() ?? 0.35,
     ),
+    experiments: $checkedConvert(
+      'experiments',
+      (v) =>
+          (v as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, e as String),
+          ) ??
+          const {},
+    ),
   );
   return val;
 });
@@ -76,6 +84,7 @@ Map<String, dynamic> _$SettingsDtoToJson(SettingsDto instance) =>
       'cardFontSize': instance.cardFontSize,
       'streakNegativeBonus': instance.streakNegativeBonus,
       'streakPositivePenalty': instance.streakPositivePenalty,
+      'experiments': instance.experiments,
     };
 
 const _$AppThemeModeEnumMap = {

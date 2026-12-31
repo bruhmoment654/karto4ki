@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quizzerg/app/navigation/app_router.dart';
 import 'package:quizzerg/core/services/csv_import_service.dart';
 import 'package:quizzerg/core/utils/answer_parser.dart';
+import 'package:quizzerg/feature/experiments/domain/entity/experiments.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
@@ -26,6 +27,9 @@ import 'package:quizzerg/uikit/spacing/height.dart';
 class TestDetailScreen extends StatefulWidget {
   /// Тест экрана — нужен, чтобы повторить загрузку после ошибки.
   final String testId;
+
+  /// Вариант шрифта названия в шапке (эксперимент).
+  final ValueListenable<TestDetailTitleFont> titleFont;
   final bool mixup;
   final int mixupMin;
   final int mixupMax;
@@ -36,6 +40,7 @@ class TestDetailScreen extends StatefulWidget {
 
   const TestDetailScreen({
     required this.testId,
+    required this.titleFont,
     this.mixup = false,
     this.mixupMin = 1,
     this.mixupMax = 5,
@@ -62,6 +67,9 @@ class _TestDetailScreenState extends State<TestDetailScreen>
 
   @override
   ValueListenable<Set<String>> get deletedCardIds => _cardRemoval.pending;
+
+  @override
+  ValueListenable<TestDetailTitleFont> get titleFont => widget.titleFont;
 
   @override
   void dispose() {
@@ -454,6 +462,9 @@ abstract interface class ITestDetailViewModel {
 
   /// Удалённые карточки, пока удаление можно отменить: в списке их нет.
   ValueListenable<Set<String>> get deletedCardIds;
+
+  /// Вариант шрифта названия в шапке (эксперимент).
+  ValueListenable<TestDetailTitleFont> get titleFont;
 
   void onEditTestPressed();
 

@@ -70,6 +70,10 @@ class SettingsDto {
   /// Штраф за положительный streak (вес в скоринге, 0.0–1.0).
   final double streakPositivePenalty;
 
+  /// Выбранные варианты экспериментов интерфейса: ключ эксперимента → ключ
+  /// варианта. Эксперимента нет в словаре — действует вариант по умолчанию.
+  final Map<String, String> experiments;
+
   const SettingsDto({
     this.animationDurationMs = 300,
     this.shaderAnimationEnabled = true,
@@ -83,6 +87,7 @@ class SettingsDto {
     this.cardFontSize = 96.0,
     this.streakNegativeBonus = 0.35,
     this.streakPositivePenalty = 0.35,
+    this.experiments = const {},
   });
 
   factory SettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -105,6 +110,7 @@ class SettingsDto {
     double? cardFontSize,
     double? streakNegativeBonus,
     double? streakPositivePenalty,
+    Map<String, String>? experiments,
   }) {
     return SettingsDto(
       animationDurationMs: animationDurationMs ?? this.animationDurationMs,
@@ -121,6 +127,7 @@ class SettingsDto {
       streakNegativeBonus: streakNegativeBonus ?? this.streakNegativeBonus,
       streakPositivePenalty:
           streakPositivePenalty ?? this.streakPositivePenalty,
+      experiments: experiments ?? this.experiments,
     );
   }
 

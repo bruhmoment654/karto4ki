@@ -19,6 +19,7 @@ import 'package:quizzerg/feature/auth/domain/bloc/auth_bloc.dart';
 import 'package:quizzerg/feature/auth/domain/entity/auth_status.dart';
 import 'package:quizzerg/feature/auth/domain/repository/i_auth_status_repository.dart';
 import 'package:quizzerg/feature/developer/data/repository/debug_repository.dart';
+import 'package:quizzerg/feature/experiments/data/repository/experiments_repository.dart';
 import 'package:quizzerg/feature/group_detail/data/repository/group_detail_repository.dart';
 import 'package:quizzerg/feature/group_detail/domain/repository/i_group_detail_repository.dart';
 import 'package:quizzerg/feature/groups_list/data/repository/groups_api_repository.dart';
@@ -152,6 +153,9 @@ class AppScopeRegister {
         apiConfig: network.config,
         dio: network.client.dio,
         errorLogger: errorLogger,
+      ),
+      experimentsRepository: ExperimentsRepository(
+        settingsStorage: settingsStorage,
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:quizzerg/feature/auth/domain/bloc/auth_bloc.dart';
 import 'package:quizzerg/feature/auth/domain/repository/i_auth_api_repository.dart';
 import 'package:quizzerg/feature/auth/domain/repository/i_auth_status_repository.dart';
 import 'package:quizzerg/feature/developer/domain/repository/i_debug_repository.dart';
+import 'package:quizzerg/feature/experiments/domain/repository/i_experiments_repository.dart';
 import 'package:quizzerg/feature/group_detail/domain/repository/i_group_detail_repository.dart';
 import 'package:quizzerg/feature/groups_list/domain/repository/i_groups_api_repository.dart';
 import 'package:quizzerg/feature/groups_list/domain/repository/i_groups_list_repository.dart';
@@ -152,6 +153,9 @@ final class AppScope implements IAppScope {
   @override
   final IDebugRepository debugRepository;
 
+  @override
+  final IExperimentsRepository experimentsRepository;
+
   const AppScope({
     required this.database,
     required this.mainRepository,
@@ -191,6 +195,7 @@ final class AppScope implements IAppScope {
     required this.healthApiRepository,
     required this.debugConfigStorage,
     required this.debugRepository,
+    required this.experimentsRepository,
   });
 }
 
@@ -283,4 +288,7 @@ abstract interface class IAppScope {
 
   /// Репозиторий дебаг-экрана.
   IDebugRepository get debugRepository;
+
+  /// Выбранные варианты экспериментов интерфейса.
+  IExperimentsRepository get experimentsRepository;
 }

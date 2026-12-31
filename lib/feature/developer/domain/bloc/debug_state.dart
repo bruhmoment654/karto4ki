@@ -10,6 +10,9 @@ sealed class DebugState with _$DebugState {
     /// Base URL текущего окружения.
     required String baseUrl,
 
+    /// Выбранный вариант каждого эксперимента, по ключу эксперимента.
+    required Map<String, ExperimentVariant> experimentVariants,
+
     /// Сохранённый адрес прокси или `null`, если прокси выключен.
     String? proxyUrl,
 
