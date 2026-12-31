@@ -6,6 +6,7 @@ import 'package:quizzerg/feature/sync/domain/bloc/sync_bloc.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_status_visual.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_glyph.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
@@ -73,7 +74,7 @@ class SyncStatusBadgeView extends StatelessWidget {
 
     // Размеры не задаём: дефолт `IconButton` — ступень S (40 / 24, нажатие
     // 48), как у соседних кнопок шапки.
-    return IconButton(
+    return AppContainerIconButton(
       onPressed: onTap,
       tooltip: visual.title,
       style: IconButton.styleFrom(

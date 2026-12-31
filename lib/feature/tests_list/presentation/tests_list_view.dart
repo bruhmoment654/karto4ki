@@ -8,6 +8,7 @@ import 'package:quizzerg/feature/tests_list/presentation/tests_list_screen.dart'
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/appbar/karto4ki_app_bar.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog_action.dart';
@@ -59,7 +60,7 @@ class _Body extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
-                ElevatedButton(
+                AppFilledButton.tonal(
                   onPressed: () {},
                   child: Text(context.l10n.testsListRetryButton),
                 ),
@@ -175,7 +176,7 @@ class _TestListItem extends StatelessWidget {
               context.l10n.testsListDeleteDialogMessage(test.title),
             ),
             actions: [
-              TextButton(
+              AppTextButton(
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(context.l10n.testsListDeleteDialogCancel),
               ),

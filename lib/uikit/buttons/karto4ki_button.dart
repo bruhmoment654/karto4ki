@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
@@ -66,8 +67,8 @@ class Karto4kiButton extends StatelessWidget {
     switch (variant) {
       case Karto4kiButtonVariant.primary:
         return iconWidget == null
-            ? FilledButton(onPressed: onPressed, child: child)
-            : FilledButton.icon(
+            ? AppFilledButton(onPressed: onPressed, child: child)
+            : AppFilledButton.icon(
                 onPressed: onPressed,
                 icon: iconWidget,
                 label: child,
@@ -76,16 +77,16 @@ class Karto4kiButton extends StatelessWidget {
       // ignore: deprecated_member_use_from_same_package
       case Karto4kiButtonVariant.outline:
         return iconWidget == null
-            ? FilledButton.tonal(onPressed: onPressed, child: child)
-            : FilledButton.tonalIcon(
+            ? AppFilledButton.tonal(onPressed: onPressed, child: child)
+            : AppFilledButton.tonalIcon(
                 onPressed: onPressed,
                 icon: iconWidget,
                 label: child,
               );
       case Karto4kiButtonVariant.ghost:
         return iconWidget == null
-            ? TextButton(onPressed: onPressed, child: child)
-            : TextButton.icon(
+            ? AppTextButton(onPressed: onPressed, child: child)
+            : AppTextButton.icon(
                 onPressed: onPressed,
                 icon: iconWidget,
                 label: child,
@@ -129,8 +130,8 @@ class Karto4kiButton extends StatelessWidget {
       foregroundColor: foreground,
     );
     return iconWidget == null
-        ? FilledButton(onPressed: onPressed, style: style, child: child)
-        : FilledButton.icon(
+        ? AppFilledButton(onPressed: onPressed, style: style, child: child)
+        : AppFilledButton.icon(
             onPressed: onPressed,
             style: style,
             icon: iconWidget,

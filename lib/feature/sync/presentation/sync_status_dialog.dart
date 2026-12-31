@@ -10,6 +10,7 @@ import 'package:quizzerg/feature/sync/presentation/widget/sync_status_glyph.dart
 import 'package:quizzerg/l10n/app_localizations.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -112,7 +113,7 @@ class SyncStatusDialogView extends StatelessWidget {
     final action = visual.action;
 
     return [
-      TextButton(
+      AppTextButton(
         onPressed: onCloseTap,
         child: Text(context.l10n.syncDialogClose),
       ),
@@ -140,14 +141,14 @@ class _ActionButton extends StatelessWidget {
     final icon = Icon(action.icon);
 
     if (action == SyncStatusAction.signIn) {
-      return FilledButton.icon(
+      return AppFilledButton.icon(
         onPressed: onPressed,
         icon: icon,
         label: label,
       );
     }
 
-    return FilledButton.tonalIcon(
+    return AppFilledButton.tonalIcon(
       onPressed: onPressed,
       icon: icon,
       label: label,

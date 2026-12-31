@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
+import 'package:quizzerg/uikit/pressable/shape_morph.dart';
 
 /// Крупный expressive FAB (64dp, r28, primaryContainer/onPrimaryContainer).
 ///
@@ -104,6 +106,17 @@ class _AppFloatingActionButtonState extends State<AppFloatingActionButton>
     super.dispose();
   }
 
+  /// Форма покоя — из темы (`floatingActionButtonTheme`).
+  OutlinedBorder _restShape(BuildContext context) {
+    final shape = Theme.of(context).floatingActionButtonTheme.shape;
+
+    return shape is OutlinedBorder
+        ? shape
+        : RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppDimens.radius28),
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
@@ -112,10 +125,16 @@ class _AppFloatingActionButtonState extends State<AppFloatingActionButton>
         excluding: !widget.isVisible,
         child: ScaleTransition(
           scale: _scale,
-          child: FloatingActionButton(
-            onPressed: widget.onPressed,
-            tooltip: widget.label,
-            child: Icon(widget.icon ?? Icons.add, size: 28),
+          // Нажатие M3 Expressive: скруглённый квадрат r28 сжимается до r14.
+          child: ShapeMorph(
+            shape: _restShape(context),
+            detectsPointer: true,
+            builder: (context, shape, _) => FloatingActionButton(
+              onPressed: widget.onPressed,
+              tooltip: widget.label,
+              shape: shape,
+              child: Icon(widget.icon ?? Icons.add, size: 28),
+            ),
           ),
         ),
       ),

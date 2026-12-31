@@ -7,6 +7,7 @@ import 'package:quizzerg/feature/sync/presentation/sync_status_visual.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_glyph.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/motion/app_animated_size.dart';
@@ -216,7 +217,7 @@ class _ActionButton extends StatelessWidget {
     final foreground = isSignIn ? colorScheme.onPrimary : colorScheme.onSurface;
     final isIdle = !isLoading && action != null;
 
-    return IconButton(
+    return AppContainerIconButton(
       onPressed: isIdle ? onPressed : null,
       tooltip: isIdle ? action.label(context.l10n) : null,
       icon: AppAnimatedSwitcher(

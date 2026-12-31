@@ -6,6 +6,7 @@ import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_screen.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
@@ -92,11 +93,11 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
           ),
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.csvImportDialogCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: state.canImport
                 ? () => Navigator.of(context).pop(true)
                 : null,

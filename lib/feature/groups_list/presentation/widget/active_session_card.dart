@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/feature/test_execution/domain/entity/active_test_session.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
@@ -116,7 +117,7 @@ class ActiveSessionCard extends StatelessWidget {
                     ),
                   ),
                   const Width(12),
-                  FilledButton.icon(
+                  AppFilledButton.icon(
                     onPressed: onResume,
                     icon: const Icon(Icons.play_arrow),
                     label: Text(context.l10n.groupsListActiveSessionResume),

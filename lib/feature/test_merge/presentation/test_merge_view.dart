@@ -6,6 +6,7 @@ import 'package:quizzerg/feature/test_merge/presentation/test_merge_screen.dart'
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/appbar/karto4ki_app_bar.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 
 class TestMergeView extends StatelessWidget {
@@ -36,7 +37,7 @@ class _Body extends StatelessWidget {
         onBackPressed: viewModel.onBackPressed,
         actions: [
           if (state is TestMergeState$Loaded)
-            TextButton(
+            AppTextButton(
               onPressed: _isMergeEnabled(state as TestMergeState$Loaded)
                   ? viewModel.onMergePressed
                   : null,

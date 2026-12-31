@@ -25,7 +25,10 @@
 | Нужно | Виджет | Файл |
 |-------|--------|------|
 | Кнопка с подписью, S (40) | `Karto4kiButton` + `Karto4kiButtonVariant` | `buttons/karto4ki_button.dart` |
+| Кнопка со своим содержимым или стилем | `AppFilledButton`, `AppFilledButton.tonal`, `AppTextButton`, `AppOutlinedButton` | `buttons/app_material_buttons.dart` |
 | Кнопка M / L / XL или квадратная | `M3EButton` в `M3EScope` | пакет |
+| Иконка-кнопка с заливкой, в том числе в диалоге | `AppIconButton`; со своим стилем — `AppContainerIconButton` | `buttons/app_icon_button.dart`, `buttons/app_material_buttons.dart` |
+| Нажатие своего контрола с формой | `ShapeMorph` | `pressable/shape_morph.dart` |
 | Иконка-кнопка S без контейнера | `IconButton` (без параметров размера) | Flutter |
 | Иконка-кнопка с заливкой, другой ступени, переключатель | `M3EIconButton` в `M3EScope` | пакет |
 | Главное действие экрана | `AppFloatingActionButton` | `buttons/app_fab.dart` |

@@ -12,6 +12,7 @@ import 'package:quizzerg/feature/group_detail/presentation/widget/group_mixup_sh
 import 'package:quizzerg/feature/mixup/domain/bloc/mixup_bloc.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/dialogs/app_action_sheet.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/dialogs/dialog_controller.dart';
@@ -163,11 +164,11 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
           ],
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupDetailNewTestCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {
@@ -294,11 +295,11 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
           autofocus: true,
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty && title != test.title) {
@@ -356,12 +357,12 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
                   ],
                 ),
           actions: [
-            TextButton(
+            AppTextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(this.context.l10n.groupDetailAddToGroupCancel),
             ),
             if (allGroups.length > 1)
-              FilledButton(
+              AppFilledButton(
                 onPressed: () {
                   Navigator.of(dialogContext).pop();
                   bloc.add(GroupDetailEvent.testGroupsUpdated(
@@ -406,11 +407,11 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
           autofocus: true,
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupDetailEditTitleCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {

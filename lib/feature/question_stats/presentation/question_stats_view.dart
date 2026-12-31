@@ -8,13 +8,16 @@ import 'package:quizzerg/feature/question_stats/domain/entity/question_stats_ent
 import 'package:quizzerg/feature/question_stats/domain/entity/question_stats_sort.dart';
 import 'package:quizzerg/feature/question_stats/presentation/question_stats_screen.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
 import 'package:quizzerg/uikit/motion/count_up_text.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
+import 'package:quizzerg/uikit/pressable/shape_morph.dart';
 import 'package:quizzerg/uikit/progress/wave_fill_bar.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
@@ -190,19 +193,25 @@ class _InfoPanel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: Row(
         children: [
-          ActionChip(
-            avatar: Icon(Icons.sort, size: 18, color: cs.onSecondaryContainer),
-            label: Text(sortLabel),
-            labelStyle: theme.textTheme.bodyMedium?.copyWith(
-              color: cs.onSecondaryContainer,
-              fontWeight: FontWeight.w600,
+          ShapeMorph(
+            shape: const StadiumBorder(),
+            detectsPointer: true,
+            builder: (context, shape, _) => ActionChip(
+              avatar:
+                  Icon(Icons.sort, size: 18, color: cs.onSecondaryContainer),
+              label: Text(sortLabel),
+              labelStyle: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSecondaryContainer,
+                fontWeight: FontWeight.w600,
+              ),
+              backgroundColor: cs.secondaryContainer,
+              side: BorderSide.none,
+              shape: shape,
+              onPressed: viewModel.onSortTap,
             ),
-            backgroundColor: cs.secondaryContainer,
-            side: BorderSide.none,
-            onPressed: viewModel.onSortTap,
           ),
           const SizedBox(width: 8),
-          IconButton(
+          AppContainerIconButton(
             icon: Icon(
               isAsc ? Icons.arrow_upward : Icons.arrow_downward,
               size: 20,
@@ -308,9 +317,17 @@ class _ScrollToTopFab extends StatelessWidget {
           child: child,
         ),
       ),
-      child: FloatingActionButton.small(
-        onPressed: viewModel.onScrollToTopTap,
-        child: const Icon(Icons.keyboard_arrow_up),
+      // Нажатие M3 Expressive: форма темы (r28) сжимается вдвое.
+      child: ShapeMorph(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimens.radius28),
+        ),
+        detectsPointer: true,
+        builder: (context, shape, _) => FloatingActionButton.small(
+          onPressed: viewModel.onScrollToTopTap,
+          shape: shape,
+          child: const Icon(Icons.keyboard_arrow_up),
+        ),
       ),
     );
   }
@@ -340,7 +357,7 @@ class _ErrorContent extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            FilledButton(
+            AppFilledButton(
               onPressed: onRetry,
               child: Text(context.l10n.testsListRetryButton),
             ),

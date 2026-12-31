@@ -107,7 +107,7 @@ description: Вёрстка экранов и виджетов karto4ki по Mat
 - Фигуры Material Shapes — [ShapePlate](mdc:lib/uikit/shape/shape_plate.dart) с `ShapePlateKind`. Только для
   иконок метрик, статусов и декора; контейнер с текстом фигурой не делай. Разные метрики — разные
   фигуры. Новая фигура — новый элемент `ShapePlateKind`, а не `M3EShapeContainer` в фиче.
-- Нажатие — морфинг углов, не масштаб и не затемнение: [ShapePressable](mdc:lib/uikit/pressable/shape_pressable.dart).
+- Нажатие — морфинг углов, не масштаб и не затемнение: раздел 2.5.
 
 ### 2.4. Размеры и отступы
 
@@ -118,6 +118,30 @@ description: Вёрстка экранов и виджетов karto4ki по Mat
   `EdgeInsets.symmetric` вместо `fromLTRB`, когда стороны равны.
 - Текст — стили `Theme.of(context).textTheme`. Акцент — весом (`w600`–`w800`) на том же стиле, а не
   своим `fontSize`.
+
+### 2.5. Нажатие
+
+Всё нажимаемое отвечает двумя средствами сразу: state layer с ripple по форме элемента и пружинное
+уменьшение радиуса углов (`AppMotion.shapeSpring`). Масштаб и затемнение не используются.
+
+| Что | Чем | Радиус покой → нажатие |
+|-----|-----|------------------------|
+| Кнопка с подписью | `Karto4kiButton`; свой `child` или стиль — `AppFilledButton` / `.tonal` / `AppTextButton` / `AppOutlinedButton` ([app_material_buttons.dart](mdc:lib/uikit/buttons/app_material_buttons.dart)) | «пилюля» → 8 (ступень S, 40); для M (56) — `pillPressedRadius: AppDimens.radius12` |
+| Кнопка M3E | `M3EButton`, `AppButtonGroup`, `AppToggleButtonGroup` — морфинг даёт пакет | XS, S → 8; M → 12; L, XL → 16 |
+| Иконка-кнопка с заливкой | `AppIconButton` (M3E) или `AppContainerIconButton` (свой стиль) | круг → 8 |
+| Иконка-кнопка без контейнера | `IconButton` — круглый state layer, морфить нечего | — |
+| FAB | `AppFloatingActionButton` | 28 → 14 |
+| Карточка, плитка, строка | `ShapePressable` / `ShapePressable.builder` | r → r / 2 |
+| Свой контрол с формой (чип) | `ShapeMorph` вокруг него, форму из билдера отдать контролу | по правилам выше |
+
+- `FilledButton`, `TextButton`, `OutlinedButton`, `ElevatedButton`, `InkWell` и `GestureDetector` как кнопка
+  в фичах запрещены: у них форма при нажатии не меняется. `ElevatedButton` запрещён ещё и тенью.
+- Скруглённый прямоугольник сжимается до половины радиуса; «пилюля» — до радиуса ступени, а не до половины
+  высоты: иначе сжатие незаметно.
+- Строка списка без собственного контейнера (`ShapePressable` без радиуса, `ListTile`) даёт только state layer.
+- Недоступная кнопка и кнопка в загрузке не морфятся. Reduced motion — форма меняется сразу, без пружины;
+  это делает [ShapeMorphController](mdc:lib/uikit/pressable/shape_morph_controller.dart), свой контроллер не пиши.
+- Кнопка внутри нажимаемой карточки — отдельная цель: нажатие карточки она не запускает.
 
 ## 3. Какой виджет брать
 
@@ -180,7 +204,7 @@ description: Вёрстка экранов и виджетов karto4ki по Mat
 | `Opacity` / `AnimatedOpacity` для появления | Раскрытие формы: размер, масштаб, сдвиг |
 | `CircularProgressIndicator` | `AppLoadingIndicator`, в кнопке — `AppWavyCircularProgress` |
 | Два залитых действия рядом | Одно `primary`, остальные `secondary` / `ghost` |
-| `Container` + `InkWell` / `GestureDetector` вместо кнопки | `Karto4kiButton`, `M3EIconButton`, `ShapePressable` |
+| `Container` + `InkWell` / `GestureDetector` вместо кнопки; `FilledButton` / `TextButton` напрямую | `Karto4kiButton`, `AppFilledButton`, `AppTextButton`, `AppIconButton`, `ShapePressable` (раздел 2.5) |
 | Четыре одинаковые карточки подряд | Одна акцентная (`…Container`), остальные `surfaceContainer` |
 | Фон контейнера `primary.withValues(alpha:)`, когда есть роль `primaryContainer` | Готовая тональная роль; альфа — только для цветов `AppColors`, у которых контейнера нет |
 

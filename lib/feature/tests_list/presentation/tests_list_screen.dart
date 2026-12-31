@@ -8,6 +8,7 @@ import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/feature/tests_list/presentation/tests_list_view.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
@@ -110,11 +111,11 @@ class _TestsListScreenState extends State<TestsListScreen>
           ],
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Отмена'),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {

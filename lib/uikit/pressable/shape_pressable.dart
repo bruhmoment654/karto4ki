@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
+import 'package:quizzerg/uikit/pressable/shape_morph_controller.dart';
 
 /// Строит контейнер с текущим (анимируемым) радиусом углов.
 typedef ShapePressableBuilder =
@@ -80,20 +78,22 @@ class _ShapePressableState extends State<ShapePressable>
   static const _stateLayerOpacity = 0.1;
   static const _pressedRadiusFactor = 0.5;
 
-  /// Быстрый тап короче кадра: держим форму нажатой, чтобы морфинг был виден.
-  static const _minPressDuration = Duration(milliseconds: 120);
   static const _stateLayerFade = Duration(milliseconds: 150);
 
   /// 0 — покой, 1 — зажато. Пружина с overshoot выходит за границы.
-  late final AnimationController _morph = AnimationController.unbounded(
+  late final ShapeMorphController _controller = ShapeMorphController(
     vsync: this,
+    onPressedChanged: () {
+      if (mounted) setState(() {});
+    },
   );
   final _inkKey = GlobalKey();
   final _splashes = <InteractiveInkFeature>{};
   InteractiveInkFeature? _currentSplash;
-  Timer? _minPressTimer;
-  bool _isPressed = false;
-  bool _isReleasePending = false;
+
+  Animation<double> get _morph => _controller.animation;
+
+  bool get _isPressed => _controller.isPressed;
 
   bool get _isInteractive =>
       widget.isEnabled && (widget.onTap != null || widget.onLongPress != null);
@@ -104,7 +104,7 @@ class _ShapePressableState extends State<ShapePressable>
 
   BorderRadius get _currentRadius {
     final rest = widget.borderRadius;
-    final t = _morph.value;
+    final t = _controller.value;
     if (t == 0) return rest;
 
     final pressed = widget.pressedBorderRadius ?? rest * _pressedRadiusFactor;
@@ -121,7 +121,9 @@ class _ShapePressableState extends State<ShapePressable>
   @override
   void didUpdateWidget(covariant ShapePressable oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_isInteractive && _isPressed) _release();
+    if (!_isInteractive && _isPressed) {
+      _controller.cancel(isReduced: AppMotion.reduced(context));
+    }
   }
 
   @override
@@ -137,8 +139,7 @@ class _ShapePressableState extends State<ShapePressable>
 
   @override
   void dispose() {
-    _minPressTimer?.cancel();
-    _morph.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -150,53 +151,11 @@ class _ShapePressableState extends State<ShapePressable>
       // Отмену жеста уже обработал `_onTapCancel`; сюда доходит отпускание.
       _currentSplash?.confirm();
       _currentSplash = null;
-      if (_minPressTimer?.isActive ?? false) {
-        _isReleasePending = true;
-      } else {
-        _release();
-      }
+      _controller.release(isReduced: AppMotion.reduced(context));
     }
   }
 
-  void _press() {
-    _isReleasePending = false;
-    _minPressTimer?.cancel();
-    _minPressTimer = Timer(_minPressDuration, () {
-      if (mounted && _isReleasePending) _release();
-    });
-    setState(() => _isPressed = true);
-    _animateMorph(1);
-  }
-
-  void _release() {
-    _isReleasePending = false;
-    if (!_isPressed) return;
-    setState(() => _isPressed = false);
-    _animateMorph(0);
-  }
-
-  void _animateMorph(double target) {
-    if (AppMotion.reduced(context)) {
-      _morph.value = target;
-
-      return;
-    }
-    unawaited(
-      _morph
-          .animateWith(
-            SpringSimulation(
-              AppMotion.shapeSpring,
-              _morph.value,
-              target,
-              _morph.velocity,
-            ),
-          )
-          // Пружина останавливается в пределах допуска, а не точно в цели.
-          .then<void>((_) {
-            if (mounted) _morph.value = target;
-          }),
-    );
-  }
+  void _press() => _controller.press(isReduced: AppMotion.reduced(context));
 
   void _onTapDown(TapDownDetails details) {
     // InkWell зовёт onTapDown и тогда, когда нажата вложенная кнопка, —

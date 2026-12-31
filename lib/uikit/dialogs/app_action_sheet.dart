@@ -3,6 +3,7 @@ import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EButton, M3EButtonDecoration, M3EButtonStyle;
 import 'package:quizzerg/uikit/dialogs/dialog_controller.dart';
 import 'package:quizzerg/uikit/m3e/m3e_scope.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 
@@ -197,7 +198,7 @@ class _ItemRow<T> extends StatelessWidget {
         ? colorScheme.error
         : colorScheme.onSurface;
 
-    return InkWell(
+    return ShapePressable(
       onTap: () => Navigator.of(context).pop(item.value),
       child: SizedBox(
         height: _height,

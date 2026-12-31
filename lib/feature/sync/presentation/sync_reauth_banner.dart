@@ -5,6 +5,7 @@ import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
 import 'package:quizzerg/feature/sync/domain/bloc/sync_bloc.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/motion/app_animated_size.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -121,7 +122,7 @@ class _Banner extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton(
+                      AppTextButton(
                         onPressed: onLaterTap,
                         style: TextButton.styleFrom(
                           foregroundColor: colorScheme.onErrorContainer,
@@ -129,7 +130,7 @@ class _Banner extends StatelessWidget {
                         child: Text(l10n.syncReauthLater),
                       ),
                       const Width(8),
-                      FilledButton(
+                      AppFilledButton(
                         onPressed: onSignInTap,
                         style: FilledButton.styleFrom(
                           backgroundColor: colorScheme.onErrorContainer,

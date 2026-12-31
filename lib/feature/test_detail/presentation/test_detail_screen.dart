@@ -15,6 +15,7 @@ import 'package:quizzerg/feature/test_detail/presentation/test_detail_view.dart'
 import 'package:quizzerg/feature/test_detail/presentation/test_settings_dialog.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_type.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
 import 'package:quizzerg/uikit/snackbars/deferred_removal.dart';
@@ -179,11 +180,11 @@ class _TestDetailScreenState extends State<TestDetailScreen>
           ],
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(dialogContext.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final front = frontController.text.trim();
               final back = backController.text.trim();
@@ -229,11 +230,11 @@ class _TestDetailScreenState extends State<TestDetailScreen>
           ],
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(dialogContext.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final front = frontController.text.trim();
               final back = backController.text.trim();
@@ -288,11 +289,11 @@ class _TestDetailScreenState extends State<TestDetailScreen>
           ],
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(dialogContext.l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {

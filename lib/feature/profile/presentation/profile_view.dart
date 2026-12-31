@@ -12,10 +12,12 @@ import 'package:quizzerg/feature/profile/presentation/widget/profile_stats_card.
 import 'package:quizzerg/feature/sync/presentation/sync_status_card.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/motion/count_up_text.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/streak_week_days.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/shape/shape_plate.dart';
@@ -299,7 +301,7 @@ class _SettingsTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final foreground = color ?? cs.onSurfaceVariant;
 
-    return InkWell(
+    return ShapePressable(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
@@ -346,7 +348,7 @@ class _ErrorContent extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const Height(16),
-            FilledButton(
+            AppFilledButton(
               onPressed: onRetry,
               child: Text(context.l10n.profileRetryButton),
             ),

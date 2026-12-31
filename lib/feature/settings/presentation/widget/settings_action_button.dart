@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
 
 /// Тональная кнопка действия в карточке настроек: пока действие идёт,
@@ -28,7 +29,7 @@ class SettingsActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = FilledButton.tonalIcon(
+    final button = AppFilledButton.tonalIcon(
       onPressed: isLoading ? null : onPressed,
       icon: isLoading
           ? AppWavyCircularProgress(

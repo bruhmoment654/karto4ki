@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:quizzerg/gen/assets.gen.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 
@@ -40,8 +42,10 @@ class AuthProviderButton extends StatelessWidget {
 
     return SizedBox(
       height: 56,
-      child: OutlinedButton(
+      child: AppOutlinedButton(
         onPressed: onPressed,
+        // Высота 56 — ступень M.
+        pillPressedRadius: AppDimens.radius12,
         style: OutlinedButton.styleFrom(
           backgroundColor: style.background,
           foregroundColor: style.foreground,

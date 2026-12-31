@@ -15,6 +15,7 @@ import 'package:quizzerg/feature/sync/presentation/sync_status_dialog.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/active_session_bloc.dart';
 import 'package:quizzerg/feature/test_execution/domain/entity/active_test_session.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_action_sheet.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
@@ -184,11 +185,11 @@ class _GroupsListScreenState extends State<GroupsListScreen>
           autofocus: true,
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupsListNewGroupCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {
@@ -218,11 +219,11 @@ class _GroupsListScreenState extends State<GroupsListScreen>
           autofocus: true,
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupDetailEditTitleCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty && title != group.title) {
@@ -266,7 +267,7 @@ class _GroupsListScreenState extends State<GroupsListScreen>
         title: Text(context.l10n.groupsListDeleteGroupTitle(group.title)),
         content: Text(context.l10n.groupsListDeleteGroupBody),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupsListDeleteDialogCancel),
           ),

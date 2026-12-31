@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/buttons/app_button_group.dart';
 import 'package:quizzerg/uikit/buttons/app_icon_button.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/motion/app_animated_size.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
@@ -158,11 +159,11 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
           ],
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.commonCancel),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () => Navigator.of(context).pop(settings),
             child: Text(l10n.testSettingsApply),
           ),

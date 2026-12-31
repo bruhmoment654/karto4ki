@@ -4,6 +4,7 @@ import 'package:quizzerg/feature/question_stats/presentation/widgets/study_progr
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/chip/app_stat_chip.dart';
 import 'package:quizzerg/uikit/progress/app_accuracy_ring.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
@@ -100,7 +101,7 @@ class TestStatsCard extends StatelessWidget {
               child: handle,
             )
           else if (isEmpty)
-            TextButton.icon(
+            AppTextButton.icon(
               onPressed: onAddCardsPressed,
               icon: const Icon(Icons.add_rounded),
               label: Text(context.l10n.groupDetailTestAddCards),
