@@ -1,0 +1,250 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:quizzerg/app/di/app_scope.dart';
+import 'package:quizzerg/core/feature/core/failure.dart';
+import 'package:quizzerg/core/shader/shader_handler.dart';
+import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
+import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
+import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
+import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
+import 'package:quizzerg/feature/test_detail/presentation/test_detail_screen.dart';
+import 'package:quizzerg/feature/test_detail/presentation/test_detail_view.dart';
+import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
+import 'package:quizzerg/feature/tests_list/domain/entity/test_type.dart';
+import 'package:quizzerg/l10n/app_localizations.dart';
+import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
+import 'package:quizzerg/persistence/settings/i_settings_storage.dart';
+import 'package:quizzerg/uikit/theme/app_theme.dart';
+
+import '../../../util/fake_state_streamable.dart';
+
+class _ViewModel implements ITestDetailViewModel {
+  _ViewModel(TestDetailState state)
+    : testDetailState = FakeStateStreamable(state);
+
+  final deleted = <String>[];
+  final tapped = <String>[];
+  int retryCount = 0;
+  int startCount = 0;
+  int backCount = 0;
+
+  @override
+  final StateStreamable<TestDetailState> testDetailState;
+
+  @override
+  final StateStreamable<CsvImportState> csvImportState =
+      const FakeStateStreamable(CsvImportState());
+
+  @override
+  final ValueListenable<Set<String>> deletedCardIds = ValueNotifier(const {});
+
+  @override
+  void onBackPressed() => backCount++;
+
+  @override
+  void onRetryPressed() => retryCount++;
+
+  @override
+  void onCardTapped(CardEntity card) => tapped.add(card.id);
+
+  @override
+  void onCardDeletePressed(CardEntity card) => deleted.add(card.id);
+
+  @override
+  void onStartTestPressed() => startCount++;
+
+  @override
+  void onAddCardPressed() {}
+
+  @override
+  void onEditTestPressed() {}
+
+  @override
+  void onImportCsvPressed() {}
+
+  @override
+  void onTestSettingsPressed() {}
+
+  @override
+  void onCsvFilesPickPressed() {}
+
+  @override
+  void onCsvFileRemovePressed(int index) {}
+
+  @override
+  void onCsvDelimiterChanged(String delimiter) {}
+}
+
+class _SettingsStorage implements ISettingsStorage {
+  static const _settings = SettingsDto(shaderAnimationEnabled: false);
+
+  @override
+  SettingsDto get() => _settings;
+
+  @override
+  ValueListenable<SettingsDto> get listenable => ValueNotifier(_settings);
+
+  @override
+  void save(SettingsDto dto) {}
+}
+
+class _AppScope implements IAppScope {
+  final _settings = _SettingsStorage();
+
+  @override
+  ISettingsStorage get settingsStorage => _settings;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _Failure extends Failure {
+  const _Failure();
+}
+
+const _topInset = 47.0;
+
+/// Высота развёрнутой шапки без системного отступа при обычном шрифте.
+const _expandedHeight = 152.0;
+
+final _test = TestEntity(
+  id: 'test',
+  title: 'English B2',
+  type: TestType.tinder,
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+);
+
+List<CardEntity> _cards(int count) => [
+  for (var i = 1; i <= count; i++)
+    CardEntity(
+      id: '$i',
+      testId: 'test',
+      front: 'Word $i',
+      answers: ['Слово $i'],
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    ),
+];
+
+void main() {
+  Future<_ViewModel> pumpView(
+    WidgetTester tester,
+    TestDetailState state, {
+    double textScale = 1,
+  }) async {
+    final viewModel = _ViewModel(state);
+    await tester.pumpWidget(
+      Provider<IAppScope>.value(
+        value: _AppScope(),
+        child: ShaderScope(
+          handler: ShaderHandler.forTesting(),
+          child: MaterialApp(
+            theme: AppTheme.dark(),
+            locale: const Locale('ru'),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                padding: const EdgeInsets.only(top: _topInset),
+                textScaler: TextScaler.linear(textScale),
+                // Каскад появления и фигуры состояний не нужны проверкам.
+                disableAnimations: true,
+              ),
+              child: child!,
+            ),
+            home: TestDetailView(viewModel: viewModel),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    return viewModel;
+  }
+
+  TestDetailState loaded(int cardCount) =>
+      TestDetailState.loaded(test: _test, cards: _cards(cardCount));
+
+  double headerHeight(WidgetTester tester) =>
+      tester.getSize(find.byType(AppBar)).height;
+
+  testWidgets('смах открывает кнопку удаления, удаляет только нажатие на неё', (
+    tester,
+  ) async {
+    final viewModel = await pumpView(tester, loaded(3));
+
+    await tester.drag(find.text('Word 2'), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+
+    expect(viewModel.deleted, isEmpty);
+    expect(find.text('Word 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(SwipeRevealAction.actionKey));
+    await tester.pumpAndSettle();
+
+    expect(viewModel.deleted, ['2']);
+    expect(viewModel.tapped, isEmpty);
+  });
+
+  testWidgets('«Повторить» на экране ошибки перезапускает загрузку', (
+    tester,
+  ) async {
+    final viewModel = await pumpView(
+      tester,
+      const TestDetailState.error(failure: _Failure()),
+    );
+
+    await tester.tap(find.text('Повторить'));
+    await tester.tap(find.byTooltip('Назад'));
+
+    expect(viewModel.retryCount, 1);
+    expect(viewModel.backCount, 1);
+  });
+
+  testWidgets('системный отступ входит в высоту шапки один раз', (
+    tester,
+  ) async {
+    await pumpView(tester, loaded(3));
+
+    expect(headerHeight(tester), _topInset + _expandedHeight);
+  });
+
+  testWidgets('с крупным шрифтом шапка растёт и не переполняется', (
+    tester,
+  ) async {
+    await pumpView(tester, loaded(3), textScale: 2);
+
+    expect(headerHeight(tester), greaterThan(_topInset + _expandedHeight));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('в свёрнутой шапке остаются «назад», название и запуск', (
+    tester,
+  ) async {
+    final viewModel = await pumpView(tester, loaded(20));
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    expect(headerHeight(tester), _topInset + kToolbarHeight);
+    // Крупное название погасло, осталось название в строке кнопок.
+    expect(find.text('English B2').hitTestable(), findsNothing);
+    expect(find.text('English B2'), findsNWidgets(2));
+
+    await tester.tap(find.byTooltip('Начать тест'));
+    await tester.tap(find.byTooltip('Назад'));
+
+    expect(viewModel.startCount, 1);
+    expect(viewModel.backCount, 1);
+  });
+}

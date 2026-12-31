@@ -141,27 +141,13 @@
   },
   "testDetailLoadingTitle": "Loading...",
   "testDetailEditTooltip": "Edit test",
-  "testDetailErrorMessage": "Error: {message}",
-  "@testDetailErrorMessage": {
-    "placeholders": {
-      "message": {
-        "type": "String",
-        "example": "Unknown error"
-      }
-    }
-  },
-  "testDetailUnknownError": "Unknown error",
   "testDetailRetryButton": "Retry",
+  "testDetailErrorTitle": "Couldn't open the test",
+  "testDetailErrorDescription": "Try again. If that doesn't help, go back and open the test again.",
   "testDetailStartButton": "Start test",
-  "testDetailCardsTitle": "Cards ({count})",
-  "@testDetailCardsTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "12"
-      }
-    }
-  },
+  "testDetailCardsSectionTitle": "Cards",
+  "testDetailImportShortButton": "Import",
+  "testDetailDeleteCardAction": "Delete card",
   "testDetailCardsCount": "{count, plural, =0{No cards} one{{count} card} other{{count} cards}}",
   "@testDetailCardsCount": {
     "placeholders": {
@@ -210,6 +196,8 @@
   "testSettingsSwapSidesSubtitle": "Swap question and answer",
   "testSettingsSidesChaosSubtitle": "The side is picked at random for every question",
   "testSettingsAnswerVariant": "Answer variant",
+  "testSettingsAnswerVariantPrevious": "Previous variant",
+  "testSettingsAnswerVariantNext": "Next variant",
   "testSettingsApply": "Apply",
   "groupDetailMixup": "Question mixup",
   "groupDetailMixupDescription": "Adds questions from other tests in the group",
@@ -232,6 +220,7 @@
   "csvImportDelimiterLabel": "Delimiter",
   "csvImportDelimiterHint": ";",
   "csvImportAddFiles": "Add files",
+  "csvImportRemoveFile": "Remove file",
   "csvImportFilesTitle": "Files",
   "csvImportNoFiles": "No files selected",
   "csvImportDialogContinue": "Import",
@@ -239,7 +228,7 @@
   "csvImportErrorEmpty": "File is empty or contains no data",
   "csvImportErrorFormat": "Invalid file format. Minimum 2 columns required.",
   "csvImportErrorRead": "Could not read file",
-  "csvImportSuccess": "Imported cards: {count} from {fileCount} files",
+  "csvImportSuccess": "Imported cards: {count} from {fileCount, plural, one{{fileCount} file} other{{fileCount} files}}",
   "@csvImportSuccess": {
     "placeholders": {
       "count": {

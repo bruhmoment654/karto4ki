@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:quizzerg/app/di/app_scope.dart';
 import 'package:quizzerg/core/feature/core/failure.dart';
@@ -8,12 +9,16 @@ import 'package:quizzerg/core/shader/shader_handler.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
+import 'package:quizzerg/feature/test_detail/presentation/csv_import_dialog.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_screen.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_view.dart';
+import 'package:quizzerg/feature/test_detail/presentation/test_settings_dialog.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/feature/tests_list/domain/entity/test_type.dart';
 import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
 import 'package:quizzerg/persistence/settings/i_settings_storage.dart';
+import 'package:quizzerg/uikit/theme/app_theme.dart';
+import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
@@ -21,15 +26,17 @@ import '../../../util/fake_state_streamable.dart';
 // --- Mocks ---
 
 class _MockViewModel implements ITestDetailViewModel {
-  _MockViewModel(TestDetailState state)
-      : testDetailState = FakeStateStreamable(state);
+  _MockViewModel(
+    TestDetailState state, {
+    CsvImportState csvImport = const CsvImportState(),
+  })  : testDetailState = FakeStateStreamable(state),
+        csvImportState = FakeStateStreamable(csvImport);
 
   @override
   final StateStreamable<TestDetailState> testDetailState;
 
   @override
-  final StateStreamable<CsvImportState> csvImportState =
-      const FakeStateStreamable(CsvImportState());
+  final StateStreamable<CsvImportState> csvImportState;
 
   @override
   void onCsvFilesPickPressed() {}
@@ -42,6 +49,9 @@ class _MockViewModel implements ITestDetailViewModel {
 
   @override
   void onBackPressed() {}
+
+  @override
+  void onRetryPressed() {}
 
   @override
   void onAddCardPressed() {}
@@ -109,15 +119,6 @@ final _testEntity = TestEntity(
   updatedAt: DateTime(2024),
 );
 
-final _testEntityWithDescription = TestEntity(
-  id: '1',
-  title: 'English B2',
-  type: TestType.tinder,
-  createdAt: DateTime(2024),
-  updatedAt: DateTime(2024),
-  description: 'B2 level vocabulary for exam preparation',
-);
-
 final _sampleCards = [
   CardEntity(
     id: '1',
@@ -145,19 +146,38 @@ final _sampleCards = [
   ),
 ];
 
+/// Длинный список: шапка сворачивается при прокрутке.
+final _manyCards = [
+  for (var i = 1; i <= 14; i++)
+    CardEntity(
+      id: '$i',
+      testId: '1',
+      front: 'Word $i',
+      answers: ['Слово $i'],
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    ),
+];
+
 // --- Dependencies Wrapper ---
 
 Widget _buildView({
   required TestDetailState state,
   bool disableAnimations = false,
+  bool freezeTickers = false,
+  ThemeData? theme,
 }) {
-  final view = Provider<IAppScope>.value(
+  Widget view = Provider<IAppScope>.value(
     value: _appScope,
     child: ShaderScope(
       handler: ShaderHandler.forTesting(),
       child: TestDetailView(viewModel: _MockViewModel(state)),
     ),
   );
+  // Индикатор загрузки крутится бесконечно, и pumpAndSettle зависает;
+  // с выключенными тикерами он стоит на первом кадре.
+  if (freezeTickers) view = TickerMode(enabled: false, child: view);
+  if (theme != null) view = Theme(data: theme, child: view);
   if (!disableAnimations) return view;
 
   // Фигура пустого состояния крутится бесконечно, и pumpAndSettle зависает;
@@ -170,22 +190,48 @@ Widget _buildView({
   );
 }
 
+/// Диалог на фоне экрана, как его показывает `showDialog`.
+Widget _buildDialog(Widget dialog, {ThemeData? theme}) {
+  final content = Builder(
+    builder: (context) => ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: ColoredBox(
+        color: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.54),
+        child: dialog,
+      ),
+    ),
+  );
+
+  return theme == null ? content : Theme(data: theme, child: content);
+}
+
+Widget _importDialog({List<String> files = const []}) => CsvImportDialog(
+      viewModel: _MockViewModel(
+        const TestDetailState.loading(),
+        csvImport: CsvImportState(files: files),
+      ),
+    );
+
 // --- Golden Tests ---
 
 void main() {
   // 1. Loading state
-  //
-  // TODO(ArcaBoga): uncomment after adding customPump to zolotoTest
-  //  (see .claude/ZOLOTO-CUSTOM-PUMP-ISSUE.md).
-  //  CircularProgressIndicator — infinite animation, pumpAndSettle hangs.
-  //
-  // Zoloto.zolotoTest(
-  //   'test_detail_loading',
-  //   widgetBuilder: (context, tester, testCase) => _buildView(
-  //     state: const TestDetailState.loading(),
-  //   ),
-  //   customPump: (tester) async => tester.pump(),
-  // );
+  Zoloto.zolotoTest(
+    'test_detail_loading',
+    widgetBuilder: (context, tester, testCase) => _buildView(
+      state: const TestDetailState.loading(),
+      freezeTickers: true,
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'test_detail_loading_light',
+    widgetBuilder: (context, tester, testCase) => _buildView(
+      state: const TestDetailState.loading(),
+      freezeTickers: true,
+      theme: AppTheme.light(),
+    ),
+  );
 
   // 2. Error state
   Zoloto.zolotoTest(
@@ -194,6 +240,18 @@ void main() {
       state: const TestDetailState.error(
         failure: _TestFailure(message: 'Test not found'),
       ),
+      disableAnimations: true,
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'test_detail_error_light',
+    widgetBuilder: (context, tester, testCase) => _buildView(
+      state: const TestDetailState.error(
+        failure: _TestFailure(message: 'Test not found'),
+      ),
+      disableAnimations: true,
+      theme: AppTheme.light(),
     ),
   );
 
@@ -209,6 +267,18 @@ void main() {
     ),
   );
 
+  Zoloto.zolotoTest(
+    'test_detail_loaded_empty_light',
+    widgetBuilder: (context, tester, testCase) => _buildView(
+      state: TestDetailState.loaded(
+        test: _testEntity,
+        cards: const [],
+      ),
+      disableAnimations: true,
+      theme: AppTheme.light(),
+    ),
+  );
+
   // 4. Loaded — with cards
   Zoloto.zolotoTest(
     'test_detail_loaded_with_cards',
@@ -220,25 +290,119 @@ void main() {
     ),
   );
 
-  // 5. Loaded — with test description (AppBar bottom)
   Zoloto.zolotoTest(
-    'test_detail_loaded_with_description',
-    widgetBuilder: (context, tester, testCase) => _buildView(
-      state: TestDetailState.loaded(
-        test: _testEntityWithDescription,
-        cards: _sampleCards,
-      ),
-    ),
-  );
-
-  // 6. Loaded — with settings button visible
-  Zoloto.zolotoTest(
-    'test_detail_loaded_settings_button',
+    'test_detail_loaded_with_cards_light',
     widgetBuilder: (context, tester, testCase) => _buildView(
       state: TestDetailState.loaded(
         test: _testEntity,
         cards: _sampleCards,
       ),
+      theme: AppTheme.light(),
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'test_detail_loaded_with_cards_monochrome',
+    widgetBuilder: (context, tester, testCase) => _buildView(
+      state: TestDetailState.loaded(
+        test: _testEntity,
+        cards: _sampleCards,
+      ),
+      theme: AppTheme.dark(palette: const MonochromePalette()),
+    ),
+  );
+
+  // 5. Loaded — list scrolled, header collapsed to the toolbar
+  for (final (name, theme) in [
+    ('test_detail_loaded_collapsed', null),
+    ('test_detail_loaded_collapsed_light', AppTheme.light()),
+  ]) {
+    Zoloto.zolotoTest(
+      name,
+      widgetBuilder: (context, tester, testCase) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position
+              .jumpTo(240);
+        });
+
+        return _buildView(
+          state: TestDetailState.loaded(
+            test: _testEntity,
+            cards: _manyCards,
+          ),
+          disableAnimations: true,
+          theme: theme,
+        );
+      },
+    );
+  }
+
+  // 6. Test settings dialog
+  Zoloto.zolotoTest(
+    'test_settings_dialog_direct',
+    widgetBuilder: (context, tester, testCase) => _buildDialog(
+      const TestSettingsDialog(
+        sidesMode: TestSidesMode.direct,
+        answerIndex: 0,
+        maxAnswerVariants: 3,
+      ),
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'test_settings_dialog_swapped',
+    widgetBuilder: (context, tester, testCase) => _buildDialog(
+      const TestSettingsDialog(
+        sidesMode: TestSidesMode.swapped,
+        answerIndex: 0,
+        maxAnswerVariants: 3,
+      ),
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'test_settings_dialog_swapped_light',
+    widgetBuilder: (context, tester, testCase) => _buildDialog(
+      const TestSettingsDialog(
+        sidesMode: TestSidesMode.swapped,
+        answerIndex: 1,
+        maxAnswerVariants: 3,
+      ),
+      theme: AppTheme.light(),
+    ),
+  );
+
+  // 7. CSV import dialog
+  Zoloto.zolotoTest(
+    'csv_import_dialog_empty',
+    widgetBuilder: (context, tester, testCase) =>
+        _buildDialog(_importDialog()),
+  );
+
+  Zoloto.zolotoTest(
+    'csv_import_dialog_empty_light',
+    widgetBuilder: (context, tester, testCase) =>
+        _buildDialog(_importDialog(), theme: AppTheme.light()),
+  );
+
+  Zoloto.zolotoTest(
+    'csv_import_dialog_files',
+    widgetBuilder: (context, tester, testCase) => _buildDialog(
+      _importDialog(
+        files: const ['/docs/kanji_1-20.csv', '/docs/english_b2_verbs.tsv'],
+      ),
+    ),
+  );
+
+  Zoloto.zolotoTest(
+    'csv_import_dialog_files_monochrome',
+    widgetBuilder: (context, tester, testCase) => _buildDialog(
+      _importDialog(
+        files: const ['/docs/kanji_1-20.csv', '/docs/english_b2_verbs.tsv'],
+      ),
+      theme: AppTheme.dark(palette: const MonochromePalette()),
     ),
   );
 }

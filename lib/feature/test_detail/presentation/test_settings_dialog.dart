@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EIconButton, M3EIconButtonSize, M3EIconButtonVariant;
 
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/buttons/app_button_group.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
+import 'package:quizzerg/uikit/m3e/m3e_scope.dart';
+import 'package:quizzerg/uikit/motion/app_animated_size.dart';
+import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// С какой стороны показывать вопросы теста.
 enum TestSidesMode {
@@ -43,6 +50,9 @@ class TestSettingsDialog extends StatefulWidget {
 }
 
 class _TestSettingsDialogState extends State<TestSettingsDialog> {
+  /// Высота группы кнопок ступени XS; от масштаба шрифта не зависит.
+  static const _sidesGroupHeight = 32.0;
+
   late final ValueNotifier<TestSettingsResult> _settings = ValueNotifier(
     TestSettingsResult(
       sidesMode: widget.sidesMode,
@@ -92,59 +102,64 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
           children: [
             Text(l10n.testSettingsSides, style: textTheme.titleMedium),
             const Height(8),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<TestSidesMode>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: TestSidesMode.direct,
-                    label: Text(l10n.testSettingsSidesDirect),
-                  ),
-                  ButtonSegment(
-                    value: TestSidesMode.swapped,
-                    label: Text(l10n.testSettingsSidesSwapped),
-                  ),
-                  ButtonSegment(
-                    value: TestSidesMode.chaos,
-                    label: Text(l10n.testSettingsSidesChaos),
-                  ),
+            // Высота задана явно: диалог меряет содержимое intrinsic-размерами,
+            // а группа кнопок построена на LayoutBuilder и их не отдаёт.
+            Height(
+              _sidesGroupHeight,
+              child: AppButtonGroup(
+                items: [
+                  AppButtonGroupItem(label: l10n.testSettingsSidesDirect),
+                  AppButtonGroupItem(label: l10n.testSettingsSidesSwapped),
+                  AppButtonGroupItem(label: l10n.testSettingsSidesChaos),
                 ],
-                selected: {settings.sidesMode},
-                onSelectionChanged: (selection) =>
-                    _onSidesModeChanged(selection.first),
+                selectedIndex: settings.sidesMode.index,
+                onSelectedChanged: (index) =>
+                    _onSidesModeChanged(TestSidesMode.values[index]),
               ),
             ),
             const Height(8),
-            Text(
-              switch (settings.sidesMode) {
-                TestSidesMode.direct => l10n.testSettingsSidesDirectSubtitle,
-                TestSidesMode.swapped => l10n.testSettingsSwapSidesSubtitle,
-                TestSidesMode.chaos => l10n.testSettingsSidesChaosSubtitle,
-              },
-              style: textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            AnimatedCrossFade(
-              firstChild: widget.maxAnswerVariants > 1
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: _AnswerIndexSelector(
+            // Подпись режима и выбор варианта меняют высоту диалога — она
+            // доезжает, а не прыгает.
+            AppAnimatedSize(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppAnimatedSwitcher(
+                      alignment: Alignment.topLeft,
+                      transition: AppSwitcherTransition.slideUp,
+                      child: Text(
+                        switch (settings.sidesMode) {
+                          TestSidesMode.direct =>
+                            l10n.testSettingsSidesDirectSubtitle,
+                          TestSidesMode.swapped =>
+                            l10n.testSettingsSwapSidesSubtitle,
+                          TestSidesMode.chaos =>
+                            l10n.testSettingsSidesChaosSubtitle,
+                        },
+                        key: ValueKey(settings.sidesMode),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    // Вариант для вопроса нужен везде, где есть перевёрнутые
+                    // карточки, — и в «Хаосе» тоже.
+                    if (widget.maxAnswerVariants > 1 &&
+                        settings.sidesMode != TestSidesMode.direct) ...[
+                      const Height(12),
+                      _AnswerIndexSelector(
                         answerIndex: settings.answerIndex,
                         maxVariants: widget.maxAnswerVariants,
                         onChanged: _onAnswerIndexChanged,
                       ),
-                    )
-                  : const SizedBox(width: double.infinity),
-              secondChild: const SizedBox(width: double.infinity),
-              // Вариант для вопроса нужен везде, где есть перевёрнутые
-              // карточки, — и в «Хаосе» тоже.
-              crossFadeState: settings.sidesMode == TestSidesMode.direct
-                  ? CrossFadeState.showSecond
-                  : CrossFadeState.showFirst,
-              sizeCurve: Curves.fastEaseInToSlowEaseOut,
-              duration: const Duration(milliseconds: 200),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -186,14 +201,16 @@ class _AnswerIndexSelector extends StatelessWidget {
             style: textTheme.titleMedium,
           ),
         ),
-        const SizedBox(width: 16),
+        const Width(16),
         _StepperButton(
-          icon: Icons.remove,
-          filled: false,
+          icon: Icons.remove_rounded,
+          variant: M3EIconButtonVariant.tonal,
+          tooltip: context.l10n.testSettingsAnswerVariantPrevious,
           onPressed: answerIndex > 0 ? () => onChanged(answerIndex - 1) : null,
         ),
-        SizedBox(
-          width: 40,
+        // Ширина фиксирована: число меняется, кнопки не должны ездить.
+        Width(
+          32,
           child: Text(
             '${answerIndex + 1}',
             textAlign: TextAlign.center,
@@ -201,8 +218,9 @@ class _AnswerIndexSelector extends StatelessWidget {
           ),
         ),
         _StepperButton(
-          icon: Icons.add,
-          filled: true,
+          icon: Icons.add_rounded,
+          variant: M3EIconButtonVariant.filled,
+          tooltip: context.l10n.testSettingsAnswerVariantNext,
           onPressed: answerIndex < maxVariants - 1
               ? () => onChanged(answerIndex + 1)
               : null,
@@ -212,42 +230,36 @@ class _AnswerIndexSelector extends StatelessWidget {
   }
 }
 
-/// Круглая кнопка шага для степпера выбора варианта ответа.
+/// Кнопка шага: иконка-кнопка M3E ступени XS (контейнер 32, иконка 20).
 class _StepperButton extends StatelessWidget {
+  /// Область нажатия ступени XS.
+  static const _hitSize = 48.0;
+
   final IconData icon;
-  final bool filled;
+  final M3EIconButtonVariant variant;
+  final String tooltip;
   final VoidCallback? onPressed;
 
   const _StepperButton({
     required this.icon,
-    required this.filled,
+    required this.variant,
+    required this.tooltip,
     required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final enabled = onPressed != null;
-
-    final background =
-        filled ? colorScheme.primary : colorScheme.surfaceContainerHighest;
-    final foreground =
-        filled ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
-
-    return Material(
-      color: enabled ? background : background.withValues(alpha: 0.4),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        child: SizedBox(
-          width: 32,
-          height: 32,
-          child: Icon(
-            icon,
-            size: 18,
-            color: enabled ? foreground : foreground.withValues(alpha: 0.5),
-          ),
+    // Размер задан явно: диалог меряет содержимое intrinsic-размерами, а
+    // кнопка пакета построена на LayoutBuilder и их не отдаёт.
+    return SizedBox.square(
+      dimension: _hitSize,
+      child: M3EScope(
+        child: M3EIconButton(
+          icon: Icon(icon),
+          variant: variant,
+          size: M3EIconButtonSize.xs,
+          tooltip: tooltip,
+          onPressed: onPressed,
         ),
       ),
     );

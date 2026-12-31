@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
+import 'package:quizzerg/feature/group_detail/presentation/widget/swipe_reveal_action.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/feature/test_detail/domain/bloc/test_detail_bloc.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_screen.dart';
@@ -10,12 +11,15 @@ import 'package:quizzerg/feature/tests_list/domain/entity/test_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
+import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
+import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
 /// UI layer for test detail screen.
@@ -63,25 +67,18 @@ class _Body extends StatelessWidget {
     return AppScaffold(
       useSafeArea: false,
       body: switch (state) {
-        TestDetailState$Loading() => const Center(
-            child: CircularProgressIndicator(),
+        TestDetailState$Loading() => _StatusBody(
+            onBackPressed: viewModel.onBackPressed,
+            child: const Center(child: AppLoadingIndicator(size: 48)),
           ),
-        TestDetailState$Error(:final failure) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  context.l10n.testDetailErrorMessage(
-                    failure.message ?? context.l10n.testDetailUnknownError,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const Height(16),
-                ElevatedButton(
-                  onPressed: () {},
-                  child: Text(context.l10n.testDetailRetryButton),
-                ),
-              ],
+        TestDetailState$Error() => _StatusBody(
+            onBackPressed: viewModel.onBackPressed,
+            child: AppEmptyState(
+              title: context.l10n.testDetailErrorTitle,
+              message: context.l10n.testDetailErrorDescription,
+              primaryLabel: context.l10n.testDetailRetryButton,
+              primaryIcon: Icons.refresh_rounded,
+              onPrimaryPressed: viewModel.onRetryPressed,
             ),
           ),
         TestDetailState$Loaded(:final test, :final cards) =>
@@ -99,11 +96,46 @@ class _Body extends StatelessWidget {
           AppFloatingActionButton(
             label: context.l10n.testDetailAddCardFab,
             onPressed: viewModel.onAddCardPressed,
-            icon: Icons.add,
+            icon: Icons.add_rounded,
           ),
         _ => null,
       },
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+    );
+  }
+}
+
+/// Загрузка и ошибка: шапки теста ещё нет, но «назад» стоит на том же
+/// месте, что и в ней.
+class _StatusBody extends StatelessWidget {
+  final VoidCallback onBackPressed;
+  final Widget child;
+
+  const _StatusBody({required this.onBackPressed, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SafeArea(
+          bottom: false,
+          child: Height(
+            kToolbarHeight,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: IconButton(
+                  onPressed: onBackPressed,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: const Icon(Icons.arrow_back_rounded),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 }
@@ -124,67 +156,75 @@ class _TestDetailLoadedBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimationLimiter(
-      child: CustomScrollView(
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          _TestDetailHeader(
-            test: test,
-            cardsCount: cards.length,
-            canStart: cards.isNotEmpty,
-            viewModel: viewModel,
-            onBackPressed: onBackPressed,
+      child: SwipeRevealScope(
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
-          SliverToBoxAdapter(
-            child: _ActionsRow(
+          slivers: [
+            _TestDetailHeader(
+              test: test,
               cardsCount: cards.length,
-              onImportCsvPressed: viewModel.onImportCsvPressed,
-              onSettingsPressed: viewModel.onTestSettingsPressed,
+              canStart: cards.isNotEmpty,
+              viewModel: viewModel,
+              onBackPressed: onBackPressed,
             ),
-          ),
-          if (cards.isEmpty)
-            // Не SliverFillRemaining: тот меряет заглушку intrinsic-высотой,
-            // M3E-кнопки её занижают, и на низком экране низ обрезается.
-            // Здесь заглушка занимает остаток вьюпорта, но может быть выше.
-            SliverLayoutBuilder(
-              builder: (context, constraints) => SliverToBoxAdapter(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: math.max(
-                      0,
-                      constraints.viewportMainAxisExtent -
-                          constraints.precedingScrollExtent,
+            SliverToBoxAdapter(
+              child: _ActionsRow(
+                hasCards: cards.isNotEmpty,
+                onImportCsvPressed: viewModel.onImportCsvPressed,
+                onSettingsPressed: viewModel.onTestSettingsPressed,
+              ),
+            ),
+            if (cards.isEmpty)
+              // Не SliverFillRemaining: тот меряет заглушку intrinsic-высотой,
+              // M3E-кнопки её занижают, и на низком экране низ обрезается.
+              // Здесь заглушка занимает остаток вьюпорта, но может быть выше.
+              SliverLayoutBuilder(
+                builder: (context, constraints) => SliverToBoxAdapter(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: math.max(
+                        0,
+                        constraints.viewportMainAxisExtent -
+                            constraints.precedingScrollExtent,
+                      ),
+                    ),
+                    child: _EmptyCardsPlaceholder(
+                      onAddCardPressed: viewModel.onAddCardPressed,
+                      onImportCsvPressed: viewModel.onImportCsvPressed,
                     ),
                   ),
-                  child: _EmptyCardsPlaceholder(
-                    onAddCardPressed: viewModel.onAddCardPressed,
-                    onImportCsvPressed: viewModel.onImportCsvPressed,
-                  ),
+                ),
+              )
+            else ...[
+              SliverList.builder(
+                itemCount: cards.length,
+                itemBuilder: (context, index) {
+                  final card = cards[index];
+                  return StaggeredAppear(
+                    // Ключ на самом элементе списка: после удаления карточки
+                    // открытый смах не переезжает на следующую.
+                    key: ValueKey(card.id),
+                    position: index,
+                    child: _CardListItem(
+                      card: card,
+                      onTap: () => viewModel.onCardTapped(card),
+                      onDelete: () => viewModel.onCardDeletePressed(card),
+                    ),
+                  );
+                },
+              ),
+              // Место под FAB. В пустом тесте его нет: заглушка уже добрана
+              // до высоты вьюпорта, лишний отступ дал бы прокрутку.
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).padding.bottom + 80,
                 ),
               ),
-            )
-          else
-            SliverList.builder(
-              itemCount: cards.length,
-              itemBuilder: (context, index) {
-                final card = cards[index];
-                return StaggeredAppear(
-                  position: index,
-                  child: _CardListItem(
-                    card: card,
-                    onTap: () => viewModel.onCardTapped(card),
-                    onDelete: () => viewModel.onCardDeletePressed(card),
-                  ),
-                );
-              },
-            ),
-          SliverPadding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).padding.bottom + 80,
-            ),
-          ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -211,101 +251,235 @@ class _TestDetailHeader extends StatelessWidget {
     // Шапка цветная во всех палитрах: в монохроме primaryContainer серый.
     final colors = AppColors.of(context);
     final onContainer = colors.onHeroContainer;
-    final topInset = MediaQuery.of(context).padding.top;
+    final titleStyle = textTheme.displaySmall?.copyWith(
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.5,
+      color: onContainer,
+    );
+    final countStyle = textTheme.bodyMedium?.copyWith(
+      color: onContainer.withValues(alpha: 0.78),
+    );
 
     return SliverAppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: colors.heroContainer,
       surfaceTintColor: Colors.transparent,
-      toolbarHeight: 0,
-      expandedHeight: topInset + _contentHeight,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(AppDimens.radius28),
+        ),
+      ),
+      // Верхний системный отступ SliverAppBar добавляет сам. Высота текста
+      // меряется с системным масштабом шрифта, иначе крупный шрифт не влезет.
+      expandedHeight: kToolbarHeight +
+          _HeaderSpace.titleBlockPadding * 2 +
+          _lineHeight(context, titleStyle) +
+          _HeaderSpace.titleGap +
+          _lineHeight(context, countStyle) +
+          _HeaderSpace.bottomPadding,
       pinned: true,
       stretch: true,
       automaticallyImplyLeading: false,
-      flexibleSpace: FlexibleSpaceBar(
-        background: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.heroContainer,
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(AppDimens.radius28),
-            ),
-          ),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: canStart ? viewModel.onStartTestPressed : null,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 56,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            onPressed: onBackPressed,
-                            icon: Icon(Icons.arrow_back, color: onContainer),
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            onPressed:
-                                canStart ? viewModel.onStartTestPressed : null,
-                            icon: Icon(Icons.play_arrow, color: onContainer),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: viewModel.onEditTestPressed,
+      leading: IconButton(
+        onPressed: onBackPressed,
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        color: onContainer,
+        icon: const Icon(Icons.arrow_back_rounded),
+      ),
+      actions: [
+        IconButton(
+          onPressed: canStart ? viewModel.onStartTestPressed : null,
+          tooltip: context.l10n.testDetailStartButton,
+          color: onContainer,
+          // Роли «выключено» для цвета шапки нет — стандартные 38 %.
+          disabledColor: onContainer.withValues(alpha: 0.38),
+          icon: const Icon(Icons.play_arrow_rounded),
+        ),
+        const Width(4),
+      ],
+      flexibleSpace: _HeaderSpace(
+        title: test.title,
+        subtitle: context.l10n.testDetailCardsCount(cardsCount),
+        titleStyle: titleStyle,
+        subtitleStyle: countStyle,
+        collapsedTitleStyle: textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: onContainer,
+        ),
+        stateLayerColor: onContainer,
+        onStartPressed: canStart ? viewModel.onStartTestPressed : null,
+        onTitlePressed: viewModel.onEditTestPressed,
+      ),
+    );
+  }
+
+  /// Высота одной строки [style] с учётом системного масштаба шрифта.
+  static double _lineHeight(BuildContext context, TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(text: ' ', style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+
+    return height;
+  }
+}
+
+/// Содержимое шапки под кнопками: крупное название со счётчиком в
+/// развёрнутой шапке и название в строке кнопок — в свёрнутой.
+///
+/// Свёрнутая шапка остаётся цветной панелью с «назад», названием и запуском,
+/// а не пустой полосой под статус-баром.
+class _HeaderSpace extends StatelessWidget {
+  static const titleBlockPadding = 4.0;
+  static const titleGap = 4.0;
+  static const bottomPadding = 20.0;
+
+  /// Доля раскрытия, ниже которой крупное название уже не видно.
+  static const _expandedTitleHiddenAt = 0.6;
+
+  /// Доля раскрытия, ниже которой проявляется название в строке кнопок.
+  static const _collapsedTitleShownAt = 0.3;
+
+  /// Сдвиг названия в строке кнопок, пока оно проявляется.
+  static const _collapsedTitleShift = 8.0;
+
+  final String title;
+  final String subtitle;
+  final TextStyle? titleStyle;
+  final TextStyle? subtitleStyle;
+  final TextStyle? collapsedTitleStyle;
+  final Color stateLayerColor;
+  final VoidCallback? onStartPressed;
+  final VoidCallback onTitlePressed;
+
+  const _HeaderSpace({
+    required this.title,
+    required this.subtitle,
+    required this.titleStyle,
+    required this.subtitleStyle,
+    required this.collapsedTitleStyle,
+    required this.stateLayerColor,
+    required this.onStartPressed,
+    required this.onTitlePressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final settings =
+        context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+    final range = settings == null ? 0 : settings.maxExtent - settings.minExtent;
+    // 1 — шапка раскрыта, 0 — свёрнута до строки кнопок.
+    final expansion = settings == null || range <= 0
+        ? 1.0
+        : ((settings.currentExtent - settings.minExtent) / range).clamp(0.0, 1.0);
+    final expandedTitleOpacity = ((expansion - _expandedTitleHiddenAt) /
+            (1 - _expandedTitleHiddenAt))
+        .clamp(0.0, 1.0);
+    final collapsedTitleProgress =
+        (1 - expansion / _collapsedTitleShownAt).clamp(0.0, 1.0);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // Тап по шапке запускает тест, пока видно крупное название: у
+      // свёрнутой панели для этого есть кнопка.
+      onTap: expandedTitleOpacity > 0 ? onStartPressed : null,
+      child: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Крупное название привязано к нижнему краю шапки: уезжает
+            // вверх вместе с ним и по дороге гаснет.
+            Positioned(
+              left: 8,
+              right: 8,
+              bottom: bottomPadding,
+              child: IgnorePointer(
+                ignoring: expandedTitleOpacity < 1,
+                child: Opacity(
+                  opacity: expandedTitleOpacity,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ShapePressable(
+                      onTap: onTitlePressed,
+                      borderRadius: BorderRadius.circular(AppDimens.radius12),
+                      stateLayerColor: stateLayerColor,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: titleBlockPadding,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              test.title,
-                              style: textTheme.displaySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.5,
-                                color: onContainer,
-                              ),
+                              title,
+                              style: titleStyle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const Height(6),
+                            const Height(titleGap),
                             Text(
-                              context.l10n.testDetailCardsCount(cardsCount),
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: onContainer.withValues(alpha: 0.78),
-                              ),
+                              subtitle,
+                              style: subtitleStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+            if (collapsedTitleProgress > 0)
+              Positioned(
+                top: MediaQuery.paddingOf(context).top,
+                left: kToolbarHeight,
+                right: kToolbarHeight,
+                height: kToolbarHeight,
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: Opacity(
+                      opacity: collapsedTitleProgress,
+                      child: Transform.translate(
+                        offset: Offset(
+                          0,
+                          _collapsedTitleShift * (1 - collapsedTitleProgress),
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            title,
+                            style: collapsedTitleStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
-
-  /// Высота контента шапки без учёта верхнего системного отступа.
-  static const double _contentHeight = 152;
 }
 
 class _ActionsRow extends StatelessWidget {
-  final int cardsCount;
+  final bool hasCards;
   final VoidCallback onImportCsvPressed;
   final VoidCallback onSettingsPressed;
 
   const _ActionsRow({
-    required this.cardsCount,
+    required this.hasCards,
     required this.onImportCsvPressed,
     required this.onSettingsPressed,
   });
@@ -314,36 +488,34 @@ class _ActionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.l10n.testDetailCardsTitle(cardsCount),
-                  style: Theme.of(context).textTheme.titleMedium,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton.tonalIcon(
-                onPressed: onSettingsPressed,
-                icon: const Icon(Icons.tune, size: 18),
-                label: Text(context.l10n.testDetailSettingsButton),
-              ),
-            ],
-          ),
-          // В пустом тесте импорт предлагает пустое состояние.
-          if (cardsCount > 0)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: onImportCsvPressed,
-                icon: const Icon(Icons.upload_file, size: 18),
-                label: Text(context.l10n.csvImportButton),
-              ),
+          Expanded(
+            child: Text(
+              context.l10n.testDetailCardsSectionTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+              softWrap: false,
+              overflow: TextOverflow.fade,
             ),
+          ),
+          // В пустом тесте импорт предлагает пустое состояние. Зазоры вокруг
+          // текстовой кнопки дают её собственные поля: на ширине 360 строка
+          // помещается без обрезки заголовка.
+          if (hasCards)
+            Karto4kiButton(
+              label: context.l10n.testDetailImportShortButton,
+              icon: Icons.upload_file_rounded,
+              variant: Karto4kiButtonVariant.ghost,
+              onPressed: onImportCsvPressed,
+            )
+          else
+            const Width(8),
+          Karto4kiButton(
+            label: context.l10n.testDetailSettingsButton,
+            icon: Icons.tune_rounded,
+            variant: Karto4kiButtonVariant.secondary,
+            onPressed: onSettingsPressed,
+          ),
         ],
       ),
     );
@@ -367,7 +539,7 @@ class _EmptyCardsPlaceholder extends StatelessWidget {
       primaryLabel: context.l10n.testDetailEmptyAddCardButton,
       onPrimaryPressed: onAddCardPressed,
       secondaryLabel: context.l10n.csvImportButton,
-      secondaryIcon: Icons.upload_file,
+      secondaryIcon: Icons.upload_file_rounded,
       onSecondaryPressed: onImportCsvPressed,
     );
   }
@@ -389,16 +561,15 @@ class _CardListItem extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Dismissible(
-      key: ValueKey(card.id),
-      direction: DismissDirection.endToStart,
-      background: Icon(
-        Icons.delete,
-        color: colorScheme.onSurface,
-      ),
-      onDismissed: (_) => onDelete(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      // Тот же смах, что у теста в деталке группы: кнопка удаления
+      // открывается жестом, удаляет только нажатие на неё.
+      child: SwipeRevealAction(
+        icon: Icons.delete_outline_rounded,
+        actionLabel: context.l10n.testDetailDeleteCardAction,
+        borderRadius: BorderRadius.circular(AppDimens.radius16),
+        onActionPressed: onDelete,
         child: ShapePressable.builder(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppDimens.radius16),
@@ -432,7 +603,7 @@ class _CardListItem extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right,
+                  Icons.chevron_right_rounded,
                   size: 22,
                   color: colorScheme.onSurfaceVariant,
                 ),

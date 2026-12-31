@@ -6,9 +6,12 @@ import 'package:quizzerg/feature/test_detail/domain/bloc/csv_import_bloc.dart';
 import 'package:quizzerg/feature/test_detail/presentation/test_detail_screen.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
+import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// Диалог выбора файлов и разделителя для импорта CSV.
 ///
@@ -66,7 +69,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                 ),
-                const Height(14),
+                const Height(12),
                 _ExampleBlock(text: l10n.csvImportDialogExample),
                 const Height(16),
                 Karto4kiTextField(
@@ -76,23 +79,13 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
                   inputFormatters: [LengthLimitingTextInputFormatter(2)],
                   onChanged: widget.viewModel.onCsvDelimiterChanged,
                 ),
-                if (state.files.isNotEmpty) ...[
-                  const Height(12),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: state.files.length,
-                    itemBuilder: (context, index) => _FileListItem(
-                      fileName: _baseName(state.files[index]),
-                      onRemove: () =>
-                          widget.viewModel.onCsvFileRemovePressed(index),
-                    ),
-                  ),
-                ],
                 const Height(16),
-                _FileDropZone(
-                  hasFiles: state.files.isNotEmpty,
+                _FilesBlock(
+                  fileNames: [
+                    for (final path in state.files) _baseName(path),
+                  ],
                   onAddFiles: widget.viewModel.onCsvFilesPickPressed,
+                  onRemoveFile: widget.viewModel.onCsvFileRemovePressed,
                 ),
               ],
             ),
@@ -126,7 +119,7 @@ class _ExampleBlock extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppDimens.radius12),
@@ -143,7 +136,7 @@ class _ExampleBlock extends StatelessWidget {
   }
 }
 
-/// Заголовок диалога импорта: плашка-иконка + текст в две строки.
+/// Заголовок диалога импорта: плашка-фигура с иконкой и текст.
 class _DialogTitle extends StatelessWidget {
   final String text;
 
@@ -155,21 +148,16 @@ class _DialogTitle extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(AppDimens.radius12),
-          ),
+        ShapePlate(
+          kind: ShapePlateKind.cookie4Sided,
+          size: 48,
+          color: colorScheme.primaryContainer,
           child: Icon(
-            Icons.upload_file,
-            size: 24,
+            Icons.upload_file_rounded,
             color: colorScheme.onPrimaryContainer,
           ),
         ),
-        const SizedBox(width: 12),
+        const Width(12),
         Expanded(
           child: Text(
             text,
@@ -183,128 +171,135 @@ class _DialogTitle extends StatelessWidget {
   }
 }
 
-/// Пунктирная зона выбора файлов с outlined-кнопкой.
-class _FileDropZone extends StatelessWidget {
-  final bool hasFiles;
-  final VoidCallback onAddFiles;
+/// Выбранные файлы и кнопка их добавления.
+///
+/// Пока файлов нет — тональная зона с подсказкой и кнопкой. Выбранные файлы
+/// идут связанными сегментами, кнопка добавления остаётся под ними.
+class _FilesBlock extends StatelessWidget {
+  /// Зазор между сегментами списка и радиус их внутренних углов.
+  static const _segmentGap = 2.0;
 
-  const _FileDropZone({
-    required this.hasFiles,
+  final List<String> fileNames;
+  final VoidCallback onAddFiles;
+  final ValueChanged<int> onRemoveFile;
+
+  const _FilesBlock({
+    required this.fileNames,
     required this.onAddFiles,
+    required this.onRemoveFile,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final addButton = Karto4kiButton(
+      label: l10n.csvImportAddFiles,
+      icon: Icons.attach_file_rounded,
+      variant: Karto4kiButtonVariant.secondary,
+      onPressed: onAddFiles,
+    );
 
-    return SizedBox(
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _DashedBorderPainter(
-          color: colorScheme.outline,
-          radius: AppDimens.radius12,
+    if (fileNames.isEmpty) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(AppDimens.radius12),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            children: [
-              Icon(Icons.add_circle, size: 28, color: colorScheme.primary),
-              const Height(10),
-              if (!hasFiles) ...[
+          padding: const EdgeInsets.all(16),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Text(
                   l10n.csvImportNoFiles,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
                 ),
-                const Height(10),
+                const Height(12),
+                addButton,
               ],
-              OutlinedButton.icon(
-                onPressed: onAddFiles,
-                icon: const Icon(Icons.attach_file, size: 18),
-                label: Text(l10n.csvImportAddFiles),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Рисует пунктирную рамку со скруглёнными углами.
-class _DashedBorderPainter extends CustomPainter {
-  final Color color;
-  final double radius;
-
-  const _DashedBorderPainter({
-    required this.color,
-    required this.radius,
-  });
-
-  static const _dashWidth = 6.0;
-  static const _dashGap = 4.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    final path = Path()..addRRect(rrect);
-
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final end = distance + _dashWidth;
-        canvas.drawPath(
-          metric.extractPath(distance, end.clamp(0, metric.length)),
-          paint,
-        );
-        distance = end + _dashGap;
-      }
+      );
     }
-  }
 
-  @override
-  bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
+    const outer = Radius.circular(AppDimens.radius12);
+    const inner = Radius.circular(AppDimens.radius4);
+    final lastIndex = fileNames.length - 1;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, fileName) in fileNames.indexed) ...[
+          if (index > 0) const Height(_segmentGap),
+          _FileListItem(
+            fileName: fileName,
+            borderRadius: BorderRadius.vertical(
+              top: index == 0 ? outer : inner,
+              bottom: index == lastIndex ? outer : inner,
+            ),
+            onRemove: () => onRemoveFile(index),
+          ),
+        ],
+        const Height(12),
+        addButton,
+      ],
+    );
+  }
 }
 
+/// Сегмент списка выбранных файлов.
 class _FileListItem extends StatelessWidget {
   final String fileName;
+  final BorderRadius borderRadius;
   final VoidCallback onRemove;
 
   const _FileListItem({
     required this.fileName,
+    required this.borderRadius,
     required this.onRemove,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Icon(Icons.insert_drive_file_outlined, size: 16),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            fileName,
-            overflow: TextOverflow.ellipsis,
-          ),
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: borderRadius,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16, right: 4),
+        child: Row(
+          children: [
+            Icon(
+              Icons.insert_drive_file_rounded,
+              color: colorScheme.onSurfaceVariant,
+            ),
+            const Width(12),
+            Expanded(
+              child: Text(
+                fileName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            IconButton(
+              onPressed: onRemove,
+              tooltip: context.l10n.csvImportRemoveFile,
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
         ),
-        IconButton(
-          onPressed: onRemove,
-          icon: const Icon(Icons.close, size: 16),
-          constraints: const BoxConstraints(),
-          padding: const EdgeInsets.all(4),
-        ),
-      ],
+      ),
     );
   }
 }

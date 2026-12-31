@@ -207,23 +207,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testDetailEditTooltip => 'Edit test';
 
   @override
-  String testDetailErrorMessage(String message) {
-    return 'Error: $message';
-  }
-
-  @override
-  String get testDetailUnknownError => 'Unknown error';
-
-  @override
   String get testDetailRetryButton => 'Retry';
+
+  @override
+  String get testDetailErrorTitle => 'Couldn\'t open the test';
+
+  @override
+  String get testDetailErrorDescription =>
+      'Try again. If that doesn\'t help, go back and open the test again.';
 
   @override
   String get testDetailStartButton => 'Start test';
 
   @override
-  String testDetailCardsTitle(int count) {
-    return 'Cards ($count)';
-  }
+  String get testDetailCardsSectionTitle => 'Cards';
+
+  @override
+  String get testDetailImportShortButton => 'Import';
+
+  @override
+  String get testDetailDeleteCardAction => 'Delete card';
 
   @override
   String testDetailCardsCount(int count) {
@@ -339,6 +342,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testSettingsAnswerVariant => 'Answer variant';
 
   @override
+  String get testSettingsAnswerVariantPrevious => 'Previous variant';
+
+  @override
+  String get testSettingsAnswerVariantNext => 'Next variant';
+
+  @override
   String get testSettingsApply => 'Apply';
 
   @override
@@ -384,6 +393,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get csvImportAddFiles => 'Add files';
 
   @override
+  String get csvImportRemoveFile => 'Remove file';
+
+  @override
   String get csvImportFilesTitle => 'Files';
 
   @override
@@ -407,7 +419,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String csvImportSuccess(int count, int fileCount) {
-    return 'Imported cards: $count from $fileCount files';
+    String _temp0 = intl.Intl.pluralLogic(
+      fileCount,
+      locale: localeName,
+      other: '$fileCount files',
+      one: '$fileCount file',
+    );
+    return 'Imported cards: $count from $_temp0';
   }
 
   @override

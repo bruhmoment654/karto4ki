@@ -207,23 +207,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get testDetailEditTooltip => 'Редактировать тест';
 
   @override
-  String testDetailErrorMessage(String message) {
-    return 'Ошибка: $message';
-  }
-
-  @override
-  String get testDetailUnknownError => 'Неизвестная ошибка';
-
-  @override
   String get testDetailRetryButton => 'Повторить';
+
+  @override
+  String get testDetailErrorTitle => 'Не удалось открыть тест';
+
+  @override
+  String get testDetailErrorDescription =>
+      'Попробуйте ещё раз. Если не поможет, вернитесь назад и откройте тест заново.';
 
   @override
   String get testDetailStartButton => 'Начать тест';
 
   @override
-  String testDetailCardsTitle(int count) {
-    return 'Карточки ($count)';
-  }
+  String get testDetailCardsSectionTitle => 'Карточки';
+
+  @override
+  String get testDetailImportShortButton => 'Импорт';
+
+  @override
+  String get testDetailDeleteCardAction => 'Удалить карточку';
 
   @override
   String testDetailCardsCount(int count) {
@@ -340,6 +343,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get testSettingsAnswerVariant => 'Вариант для вопроса';
 
   @override
+  String get testSettingsAnswerVariantPrevious => 'Предыдущий вариант';
+
+  @override
+  String get testSettingsAnswerVariantNext => 'Следующий вариант';
+
+  @override
   String get testSettingsApply => 'Применить';
 
   @override
@@ -385,6 +394,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get csvImportAddFiles => 'Добавить файлы';
 
   @override
+  String get csvImportRemoveFile => 'Убрать файл';
+
+  @override
   String get csvImportFilesTitle => 'Файлы';
 
   @override
@@ -408,7 +420,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String csvImportSuccess(int count, int fileCount) {
-    return 'Импортировано карточек: $count из $fileCount файлов';
+    String _temp0 = intl.Intl.pluralLogic(
+      fileCount,
+      locale: localeName,
+      other: '$fileCount файлов',
+      one: '$fileCount файла',
+    );
+    return 'Импортировано карточек: $count из $_temp0';
   }
 
   @override

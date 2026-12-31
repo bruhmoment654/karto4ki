@@ -60,24 +60,26 @@ class HomeView extends StatelessWidget {
             destinations: [
               NavigationDestination(
                 icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
+                selectedIcon: const Icon(Icons.home_rounded),
                 label: context.l10n.navigationMain,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.bar_chart_outlined),
-                selectedIcon: const Icon(Icons.bar_chart),
+                icon: const Icon(Icons.bar_chart_rounded),
+                selectedIcon: const Icon(Icons.bar_chart_rounded),
                 label: context.l10n.questionStatsTitle,
               ),
               NavigationDestination(
                 icon: _ProfileTabIcon(
                   syncState: viewModel.syncState,
                   child: const _DebugEntryPoint(
-                    child: Icon(Icons.person_outline),
+                    child: Icon(Icons.person_outline_rounded),
                   ),
                 ),
                 selectedIcon: _ProfileTabIcon(
                   syncState: viewModel.syncState,
-                  child: const _DebugEntryPoint(child: Icon(Icons.person)),
+                  child: const _DebugEntryPoint(
+                    child: Icon(Icons.person_rounded),
+                  ),
                 ),
                 label: context.l10n.navigationProfile,
               ),

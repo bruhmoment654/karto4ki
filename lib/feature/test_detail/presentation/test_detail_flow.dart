@@ -59,6 +59,7 @@ class TestDetailFlow extends StatelessWidget implements AutoRouteWrapper {
   @override
   Widget build(BuildContext context) {
     return TestDetailScreen(
+      testId: testId,
       mixup: mixup,
       mixupMin: mixupMin,
       mixupMax: mixupMax,

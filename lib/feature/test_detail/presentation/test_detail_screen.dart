@@ -24,6 +24,8 @@ import 'package:quizzerg/uikit/spacing/height.dart';
 ///
 /// Contains logic for displaying test info, managing cards.
 class TestDetailScreen extends StatefulWidget {
+  /// Тест экрана — нужен, чтобы повторить загрузку после ошибки.
+  final String testId;
   final bool mixup;
   final int mixupMin;
   final int mixupMax;
@@ -33,6 +35,7 @@ class TestDetailScreen extends StatefulWidget {
   final bool openImport;
 
   const TestDetailScreen({
+    required this.testId,
     this.mixup = false,
     this.mixupMin = 1,
     this.mixupMax = 5,
@@ -101,6 +104,12 @@ class _TestDetailScreenState extends State<TestDetailScreen>
     Navigator.of(context).pop();
   }
 
+  @override
+  void onRetryPressed() {
+    context.read<TestDetailBloc>().add(
+      TestDetailEvent.started(testId: widget.testId),
+    );
+  }
 
   @override
   void onAddCardPressed() {
@@ -441,6 +450,9 @@ abstract interface class ITestDetailViewModel {
   StateStreamable<CsvImportState> get csvImportState;
 
   void onBackPressed();
+
+  /// Загрузить тест заново после ошибки.
+  void onRetryPressed();
 
   void onAddCardPressed();
 

@@ -464,23 +464,23 @@ abstract class AppLocalizations {
   /// **'Edit test'**
   String get testDetailEditTooltip;
 
-  /// No description provided for @testDetailErrorMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {message}'**
-  String testDetailErrorMessage(String message);
-
-  /// No description provided for @testDetailUnknownError.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown error'**
-  String get testDetailUnknownError;
-
   /// No description provided for @testDetailRetryButton.
   ///
   /// In en, this message translates to:
   /// **'Retry'**
   String get testDetailRetryButton;
+
+  /// No description provided for @testDetailErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the test'**
+  String get testDetailErrorTitle;
+
+  /// No description provided for @testDetailErrorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again. If that doesn\'t help, go back and open the test again.'**
+  String get testDetailErrorDescription;
 
   /// No description provided for @testDetailStartButton.
   ///
@@ -488,11 +488,23 @@ abstract class AppLocalizations {
   /// **'Start test'**
   String get testDetailStartButton;
 
-  /// No description provided for @testDetailCardsTitle.
+  /// No description provided for @testDetailCardsSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cards ({count})'**
-  String testDetailCardsTitle(int count);
+  /// **'Cards'**
+  String get testDetailCardsSectionTitle;
+
+  /// No description provided for @testDetailImportShortButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get testDetailImportShortButton;
+
+  /// No description provided for @testDetailDeleteCardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete card'**
+  String get testDetailDeleteCardAction;
 
   /// No description provided for @testDetailCardsCount.
   ///
@@ -692,6 +704,18 @@ abstract class AppLocalizations {
   /// **'Answer variant'**
   String get testSettingsAnswerVariant;
 
+  /// No description provided for @testSettingsAnswerVariantPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous variant'**
+  String get testSettingsAnswerVariantPrevious;
+
+  /// No description provided for @testSettingsAnswerVariantNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next variant'**
+  String get testSettingsAnswerVariantNext;
+
   /// No description provided for @testSettingsApply.
   ///
   /// In en, this message translates to:
@@ -776,6 +800,12 @@ abstract class AppLocalizations {
   /// **'Add files'**
   String get csvImportAddFiles;
 
+  /// No description provided for @csvImportRemoveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get csvImportRemoveFile;
+
   /// No description provided for @csvImportFilesTitle.
   ///
   /// In en, this message translates to:
@@ -821,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @csvImportSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Imported cards: {count} from {fileCount} files'**
+  /// **'Imported cards: {count} from {fileCount, plural, one{{fileCount} file} other{{fileCount} files}}'**
   String csvImportSuccess(int count, int fileCount);
 
   /// No description provided for @csvImportPartialSuccess.
