@@ -522,9 +522,8 @@ class _StatsCard extends StatelessWidget {
                         ],
                       ),
                       const Height(8),
-                      // Шеврон стоит в строке счётчиков, по центру свободного
-                      // места справа от них: карточки с ним и без него одной
-                      // высоты, и на плашки счётчиков он не наезжает.
+                      // Шеврон стоит в строке счётчиков: карточки с ним и без
+                      // него одной высоты.
                       Row(
                             children: [
                               _MiniStat(
@@ -544,14 +543,19 @@ class _StatsCard extends StatelessWidget {
                                 value: stat.streak,
                                 color: cs.primary,
                               ),
-                              if (canToggle)
-                                Expanded(
+                              // Шеврон — ровно под числом процента: в
+                              // колонке той же ширины у правого края.
+                              if (canToggle) ...[
+                                const Spacer(),
+                                SizedBox(
+                                  width: _numberWidth(context, accuracy),
                                   child: Center(
                                     child: _ExpandIndicator(
                                       isExpanded: isExpanded,
                                     ),
                                   ),
                                 ),
+                              ],
                             ],
                           ),
                     ],
