@@ -55,13 +55,14 @@ extension SettingsEventPatterns on SettingsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _SettingsEvent$Started value)?  started,TResult Function( _SettingsEvent$ThemeModeChanged value)?  themeModeChanged,TResult Function( _SettingsEvent$ColorStyleChanged value)?  colorStyleChanged,TResult Function( _SettingsEvent$AnimationDurationChanged value)?  animationDurationChanged,TResult Function( _SettingsEvent$CardFontSizeChanged value)?  cardFontSizeChanged,TResult Function( _SettingsEvent$AccentColorHueChanged value)?  accentColorHueChanged,TResult Function( _SettingsEvent$AccentColorHueCommitted value)?  accentColorHueCommitted,TResult Function( _SettingsEvent$SystemColorsToggled value)?  systemColorsToggled,TResult Function( _SettingsEvent$SystemAccentRefreshRequested value)?  systemAccentRefreshRequested,TResult Function( _SettingsEvent$StatsExportRequested value)?  statsExportRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _SettingsEvent$Started value)?  started,TResult Function( _SettingsEvent$ThemeModeChanged value)?  themeModeChanged,TResult Function( _SettingsEvent$ColorStyleChanged value)?  colorStyleChanged,TResult Function( _SettingsEvent$LanguageChanged value)?  languageChanged,TResult Function( _SettingsEvent$AnimationDurationChanged value)?  animationDurationChanged,TResult Function( _SettingsEvent$CardFontSizeChanged value)?  cardFontSizeChanged,TResult Function( _SettingsEvent$AccentColorHueChanged value)?  accentColorHueChanged,TResult Function( _SettingsEvent$AccentColorHueCommitted value)?  accentColorHueCommitted,TResult Function( _SettingsEvent$SystemColorsToggled value)?  systemColorsToggled,TResult Function( _SettingsEvent$SystemAccentRefreshRequested value)?  systemAccentRefreshRequested,TResult Function( _SettingsEvent$StatsExportRequested value)?  statsExportRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _SettingsEvent$Started() when started != null:
 return started(_that);case _SettingsEvent$ThemeModeChanged() when themeModeChanged != null:
 return themeModeChanged(_that);case _SettingsEvent$ColorStyleChanged() when colorStyleChanged != null:
-return colorStyleChanged(_that);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
+return colorStyleChanged(_that);case _SettingsEvent$LanguageChanged() when languageChanged != null:
+return languageChanged(_that);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
 return animationDurationChanged(_that);case _SettingsEvent$CardFontSizeChanged() when cardFontSizeChanged != null:
 return cardFontSizeChanged(_that);case _SettingsEvent$AccentColorHueChanged() when accentColorHueChanged != null:
 return accentColorHueChanged(_that);case _SettingsEvent$AccentColorHueCommitted() when accentColorHueCommitted != null:
@@ -86,13 +87,14 @@ return statsExportRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _SettingsEvent$Started value)  started,required TResult Function( _SettingsEvent$ThemeModeChanged value)  themeModeChanged,required TResult Function( _SettingsEvent$ColorStyleChanged value)  colorStyleChanged,required TResult Function( _SettingsEvent$AnimationDurationChanged value)  animationDurationChanged,required TResult Function( _SettingsEvent$CardFontSizeChanged value)  cardFontSizeChanged,required TResult Function( _SettingsEvent$AccentColorHueChanged value)  accentColorHueChanged,required TResult Function( _SettingsEvent$AccentColorHueCommitted value)  accentColorHueCommitted,required TResult Function( _SettingsEvent$SystemColorsToggled value)  systemColorsToggled,required TResult Function( _SettingsEvent$SystemAccentRefreshRequested value)  systemAccentRefreshRequested,required TResult Function( _SettingsEvent$StatsExportRequested value)  statsExportRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _SettingsEvent$Started value)  started,required TResult Function( _SettingsEvent$ThemeModeChanged value)  themeModeChanged,required TResult Function( _SettingsEvent$ColorStyleChanged value)  colorStyleChanged,required TResult Function( _SettingsEvent$LanguageChanged value)  languageChanged,required TResult Function( _SettingsEvent$AnimationDurationChanged value)  animationDurationChanged,required TResult Function( _SettingsEvent$CardFontSizeChanged value)  cardFontSizeChanged,required TResult Function( _SettingsEvent$AccentColorHueChanged value)  accentColorHueChanged,required TResult Function( _SettingsEvent$AccentColorHueCommitted value)  accentColorHueCommitted,required TResult Function( _SettingsEvent$SystemColorsToggled value)  systemColorsToggled,required TResult Function( _SettingsEvent$SystemAccentRefreshRequested value)  systemAccentRefreshRequested,required TResult Function( _SettingsEvent$StatsExportRequested value)  statsExportRequested,}){
 final _that = this;
 switch (_that) {
 case _SettingsEvent$Started():
 return started(_that);case _SettingsEvent$ThemeModeChanged():
 return themeModeChanged(_that);case _SettingsEvent$ColorStyleChanged():
-return colorStyleChanged(_that);case _SettingsEvent$AnimationDurationChanged():
+return colorStyleChanged(_that);case _SettingsEvent$LanguageChanged():
+return languageChanged(_that);case _SettingsEvent$AnimationDurationChanged():
 return animationDurationChanged(_that);case _SettingsEvent$CardFontSizeChanged():
 return cardFontSizeChanged(_that);case _SettingsEvent$AccentColorHueChanged():
 return accentColorHueChanged(_that);case _SettingsEvent$AccentColorHueCommitted():
@@ -113,13 +115,14 @@ return statsExportRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _SettingsEvent$Started value)?  started,TResult? Function( _SettingsEvent$ThemeModeChanged value)?  themeModeChanged,TResult? Function( _SettingsEvent$ColorStyleChanged value)?  colorStyleChanged,TResult? Function( _SettingsEvent$AnimationDurationChanged value)?  animationDurationChanged,TResult? Function( _SettingsEvent$CardFontSizeChanged value)?  cardFontSizeChanged,TResult? Function( _SettingsEvent$AccentColorHueChanged value)?  accentColorHueChanged,TResult? Function( _SettingsEvent$AccentColorHueCommitted value)?  accentColorHueCommitted,TResult? Function( _SettingsEvent$SystemColorsToggled value)?  systemColorsToggled,TResult? Function( _SettingsEvent$SystemAccentRefreshRequested value)?  systemAccentRefreshRequested,TResult? Function( _SettingsEvent$StatsExportRequested value)?  statsExportRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _SettingsEvent$Started value)?  started,TResult? Function( _SettingsEvent$ThemeModeChanged value)?  themeModeChanged,TResult? Function( _SettingsEvent$ColorStyleChanged value)?  colorStyleChanged,TResult? Function( _SettingsEvent$LanguageChanged value)?  languageChanged,TResult? Function( _SettingsEvent$AnimationDurationChanged value)?  animationDurationChanged,TResult? Function( _SettingsEvent$CardFontSizeChanged value)?  cardFontSizeChanged,TResult? Function( _SettingsEvent$AccentColorHueChanged value)?  accentColorHueChanged,TResult? Function( _SettingsEvent$AccentColorHueCommitted value)?  accentColorHueCommitted,TResult? Function( _SettingsEvent$SystemColorsToggled value)?  systemColorsToggled,TResult? Function( _SettingsEvent$SystemAccentRefreshRequested value)?  systemAccentRefreshRequested,TResult? Function( _SettingsEvent$StatsExportRequested value)?  statsExportRequested,}){
 final _that = this;
 switch (_that) {
 case _SettingsEvent$Started() when started != null:
 return started(_that);case _SettingsEvent$ThemeModeChanged() when themeModeChanged != null:
 return themeModeChanged(_that);case _SettingsEvent$ColorStyleChanged() when colorStyleChanged != null:
-return colorStyleChanged(_that);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
+return colorStyleChanged(_that);case _SettingsEvent$LanguageChanged() when languageChanged != null:
+return languageChanged(_that);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
 return animationDurationChanged(_that);case _SettingsEvent$CardFontSizeChanged() when cardFontSizeChanged != null:
 return cardFontSizeChanged(_that);case _SettingsEvent$AccentColorHueChanged() when accentColorHueChanged != null:
 return accentColorHueChanged(_that);case _SettingsEvent$AccentColorHueCommitted() when accentColorHueCommitted != null:
@@ -143,19 +146,20 @@ return statsExportRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( AppThemeMode mode)?  themeModeChanged,TResult Function( AppColorStyle style)?  colorStyleChanged,TResult Function( double value)?  animationDurationChanged,TResult Function( double value)?  cardFontSizeChanged,TResult Function( double value)?  accentColorHueChanged,TResult Function( double value)?  accentColorHueCommitted,TResult Function( bool isEnabled)?  systemColorsToggled,TResult Function()?  systemAccentRefreshRequested,TResult Function()?  statsExportRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( AppThemeMode mode)?  themeModeChanged,TResult Function( AppColorStyle style)?  colorStyleChanged,TResult Function( AppLanguage language)?  languageChanged,TResult Function( double value)?  animationDurationChanged,TResult Function( double value)?  cardFontSizeChanged,TResult Function( double value)?  accentColorHueChanged,TResult Function( double value)?  accentColorHueCommitted,TResult Function( bool isEnabled)?  systemColorsToggled,TResult Function()?  systemAccentRefreshRequested,TResult Function( String dialogTitle)?  statsExportRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettingsEvent$Started() when started != null:
 return started();case _SettingsEvent$ThemeModeChanged() when themeModeChanged != null:
 return themeModeChanged(_that.mode);case _SettingsEvent$ColorStyleChanged() when colorStyleChanged != null:
-return colorStyleChanged(_that.style);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
+return colorStyleChanged(_that.style);case _SettingsEvent$LanguageChanged() when languageChanged != null:
+return languageChanged(_that.language);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
 return animationDurationChanged(_that.value);case _SettingsEvent$CardFontSizeChanged() when cardFontSizeChanged != null:
 return cardFontSizeChanged(_that.value);case _SettingsEvent$AccentColorHueChanged() when accentColorHueChanged != null:
 return accentColorHueChanged(_that.value);case _SettingsEvent$AccentColorHueCommitted() when accentColorHueCommitted != null:
 return accentColorHueCommitted(_that.value);case _SettingsEvent$SystemColorsToggled() when systemColorsToggled != null:
 return systemColorsToggled(_that.isEnabled);case _SettingsEvent$SystemAccentRefreshRequested() when systemAccentRefreshRequested != null:
 return systemAccentRefreshRequested();case _SettingsEvent$StatsExportRequested() when statsExportRequested != null:
-return statsExportRequested();case _:
+return statsExportRequested(_that.dialogTitle);case _:
   return orElse();
 
 }
@@ -173,19 +177,20 @@ return statsExportRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( AppThemeMode mode)  themeModeChanged,required TResult Function( AppColorStyle style)  colorStyleChanged,required TResult Function( double value)  animationDurationChanged,required TResult Function( double value)  cardFontSizeChanged,required TResult Function( double value)  accentColorHueChanged,required TResult Function( double value)  accentColorHueCommitted,required TResult Function( bool isEnabled)  systemColorsToggled,required TResult Function()  systemAccentRefreshRequested,required TResult Function()  statsExportRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( AppThemeMode mode)  themeModeChanged,required TResult Function( AppColorStyle style)  colorStyleChanged,required TResult Function( AppLanguage language)  languageChanged,required TResult Function( double value)  animationDurationChanged,required TResult Function( double value)  cardFontSizeChanged,required TResult Function( double value)  accentColorHueChanged,required TResult Function( double value)  accentColorHueCommitted,required TResult Function( bool isEnabled)  systemColorsToggled,required TResult Function()  systemAccentRefreshRequested,required TResult Function( String dialogTitle)  statsExportRequested,}) {final _that = this;
 switch (_that) {
 case _SettingsEvent$Started():
 return started();case _SettingsEvent$ThemeModeChanged():
 return themeModeChanged(_that.mode);case _SettingsEvent$ColorStyleChanged():
-return colorStyleChanged(_that.style);case _SettingsEvent$AnimationDurationChanged():
+return colorStyleChanged(_that.style);case _SettingsEvent$LanguageChanged():
+return languageChanged(_that.language);case _SettingsEvent$AnimationDurationChanged():
 return animationDurationChanged(_that.value);case _SettingsEvent$CardFontSizeChanged():
 return cardFontSizeChanged(_that.value);case _SettingsEvent$AccentColorHueChanged():
 return accentColorHueChanged(_that.value);case _SettingsEvent$AccentColorHueCommitted():
 return accentColorHueCommitted(_that.value);case _SettingsEvent$SystemColorsToggled():
 return systemColorsToggled(_that.isEnabled);case _SettingsEvent$SystemAccentRefreshRequested():
 return systemAccentRefreshRequested();case _SettingsEvent$StatsExportRequested():
-return statsExportRequested();}
+return statsExportRequested(_that.dialogTitle);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -199,19 +204,20 @@ return statsExportRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( AppThemeMode mode)?  themeModeChanged,TResult? Function( AppColorStyle style)?  colorStyleChanged,TResult? Function( double value)?  animationDurationChanged,TResult? Function( double value)?  cardFontSizeChanged,TResult? Function( double value)?  accentColorHueChanged,TResult? Function( double value)?  accentColorHueCommitted,TResult? Function( bool isEnabled)?  systemColorsToggled,TResult? Function()?  systemAccentRefreshRequested,TResult? Function()?  statsExportRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( AppThemeMode mode)?  themeModeChanged,TResult? Function( AppColorStyle style)?  colorStyleChanged,TResult? Function( AppLanguage language)?  languageChanged,TResult? Function( double value)?  animationDurationChanged,TResult? Function( double value)?  cardFontSizeChanged,TResult? Function( double value)?  accentColorHueChanged,TResult? Function( double value)?  accentColorHueCommitted,TResult? Function( bool isEnabled)?  systemColorsToggled,TResult? Function()?  systemAccentRefreshRequested,TResult? Function( String dialogTitle)?  statsExportRequested,}) {final _that = this;
 switch (_that) {
 case _SettingsEvent$Started() when started != null:
 return started();case _SettingsEvent$ThemeModeChanged() when themeModeChanged != null:
 return themeModeChanged(_that.mode);case _SettingsEvent$ColorStyleChanged() when colorStyleChanged != null:
-return colorStyleChanged(_that.style);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
+return colorStyleChanged(_that.style);case _SettingsEvent$LanguageChanged() when languageChanged != null:
+return languageChanged(_that.language);case _SettingsEvent$AnimationDurationChanged() when animationDurationChanged != null:
 return animationDurationChanged(_that.value);case _SettingsEvent$CardFontSizeChanged() when cardFontSizeChanged != null:
 return cardFontSizeChanged(_that.value);case _SettingsEvent$AccentColorHueChanged() when accentColorHueChanged != null:
 return accentColorHueChanged(_that.value);case _SettingsEvent$AccentColorHueCommitted() when accentColorHueCommitted != null:
 return accentColorHueCommitted(_that.value);case _SettingsEvent$SystemColorsToggled() when systemColorsToggled != null:
 return systemColorsToggled(_that.isEnabled);case _SettingsEvent$SystemAccentRefreshRequested() when systemAccentRefreshRequested != null:
 return systemAccentRefreshRequested();case _SettingsEvent$StatsExportRequested() when statsExportRequested != null:
-return statsExportRequested();case _:
+return statsExportRequested(_that.dialogTitle);case _:
   return null;
 
 }
@@ -377,6 +383,72 @@ class __$SettingsEvent$ColorStyleChangedCopyWithImpl<$Res>
   return _then(_SettingsEvent$ColorStyleChanged(
 style: null == style ? _self.style : style // ignore: cast_nullable_to_non_nullable
 as AppColorStyle,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _SettingsEvent$LanguageChanged implements SettingsEvent {
+  const _SettingsEvent$LanguageChanged({required this.language});
+  
+
+ final  AppLanguage language;
+
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SettingsEvent$LanguageChangedCopyWith<_SettingsEvent$LanguageChanged> get copyWith => __$SettingsEvent$LanguageChangedCopyWithImpl<_SettingsEvent$LanguageChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsEvent$LanguageChanged&&(identical(other.language, language) || other.language == language));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,language);
+
+@override
+String toString() {
+  return 'SettingsEvent.languageChanged(language: $language)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SettingsEvent$LanguageChangedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
+  factory _$SettingsEvent$LanguageChangedCopyWith(_SettingsEvent$LanguageChanged value, $Res Function(_SettingsEvent$LanguageChanged) _then) = __$SettingsEvent$LanguageChangedCopyWithImpl;
+@useResult
+$Res call({
+ AppLanguage language
+});
+
+
+
+
+}
+/// @nodoc
+class __$SettingsEvent$LanguageChangedCopyWithImpl<$Res>
+    implements _$SettingsEvent$LanguageChangedCopyWith<$Res> {
+  __$SettingsEvent$LanguageChangedCopyWithImpl(this._self, this._then);
+
+  final _SettingsEvent$LanguageChanged _self;
+  final $Res Function(_SettingsEvent$LanguageChanged) _then;
+
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? language = null,}) {
+  return _then(_SettingsEvent$LanguageChanged(
+language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as AppLanguage,
   ));
 }
 
@@ -749,33 +821,67 @@ String toString() {
 
 
 class _SettingsEvent$StatsExportRequested implements SettingsEvent {
-  const _SettingsEvent$StatsExportRequested();
+  const _SettingsEvent$StatsExportRequested({required this.dialogTitle});
   
 
+ final  String dialogTitle;
 
-
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SettingsEvent$StatsExportRequestedCopyWith<_SettingsEvent$StatsExportRequested> get copyWith => __$SettingsEvent$StatsExportRequestedCopyWithImpl<_SettingsEvent$StatsExportRequested>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsEvent$StatsExportRequested);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsEvent$StatsExportRequested&&(identical(other.dialogTitle, dialogTitle) || other.dialogTitle == dialogTitle));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,dialogTitle);
 
 @override
 String toString() {
-  return 'SettingsEvent.statsExportRequested()';
+  return 'SettingsEvent.statsExportRequested(dialogTitle: $dialogTitle)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class _$SettingsEvent$StatsExportRequestedCopyWith<$Res> implements $SettingsEventCopyWith<$Res> {
+  factory _$SettingsEvent$StatsExportRequestedCopyWith(_SettingsEvent$StatsExportRequested value, $Res Function(_SettingsEvent$StatsExportRequested) _then) = __$SettingsEvent$StatsExportRequestedCopyWithImpl;
+@useResult
+$Res call({
+ String dialogTitle
+});
 
 
+
+
+}
+/// @nodoc
+class __$SettingsEvent$StatsExportRequestedCopyWithImpl<$Res>
+    implements _$SettingsEvent$StatsExportRequestedCopyWith<$Res> {
+  __$SettingsEvent$StatsExportRequestedCopyWithImpl(this._self, this._then);
+
+  final _SettingsEvent$StatsExportRequested _self;
+  final $Res Function(_SettingsEvent$StatsExportRequested) _then;
+
+/// Create a copy of SettingsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? dialogTitle = null,}) {
+  return _then(_SettingsEvent$StatsExportRequested(
+dialogTitle: null == dialogTitle ? _self.dialogTitle : dialogTitle // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
 
 /// @nodoc
 mixin _$SettingsState {

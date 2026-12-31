@@ -11,6 +11,7 @@ import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
+import '../../../util/golden_locales.dart';
 
 class _MockViewModel implements IQuestionStatsViewModel {
   _MockViewModel(QuestionStatsState state, {Set<String> expanded = const {}})
@@ -138,6 +139,15 @@ void main() {
     widgetBuilder: (context, tester, testCase) =>
         _view(withData, expanded: expanded),
   );
+
+  // Английский и французский: подписи раскрытой строки и сортировки.
+  for (final locale in goldenLocales) {
+    Zoloto.zolotoTest(
+      'question_stats_list_l10n_${locale.languageCode}',
+      widgetBuilder: (context, tester, testCase) =>
+          goldenLocalized(locale, _view(withData, expanded: expanded)),
+    );
+  }
 
   Zoloto.zolotoTest(
     'question_stats_list_light',

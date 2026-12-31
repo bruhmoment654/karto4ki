@@ -25,6 +25,26 @@ enum AppColorStyle {
   amoled,
 }
 
+/// Язык интерфейса.
+///
+/// Новый язык — новое значение здесь, файл `lib/l10n/app_<код>.arb` и код
+/// в `AppLanguage.languageCode`.
+enum AppLanguage {
+  /// Язык устройства; если приложение его не знает — английский.
+  system,
+  ru,
+  en,
+  fr;
+
+  /// Код языка для `Locale`; у [system] его нет.
+  String? get languageCode => switch (this) {
+        AppLanguage.system => null,
+        AppLanguage.ru => 'ru',
+        AppLanguage.en => 'en',
+        AppLanguage.fr => 'fr',
+      };
+}
+
 /// DTO настроек приложения.
 @JsonSerializable(checked: true)
 class SettingsDto {
@@ -79,6 +99,11 @@ class SettingsDto {
   /// варианта. Эксперимента нет в словаре — действует вариант по умолчанию.
   final Map<String, String> experiments;
 
+  /// Язык интерфейса. Неизвестное значение (настройки из более новой версии)
+  /// читается как системный.
+  @JsonKey(unknownEnumValue: AppLanguage.system)
+  final AppLanguage language;
+
   const SettingsDto({
     this.animationDurationMs = 300,
     this.shaderAnimationEnabled = true,
@@ -94,6 +119,7 @@ class SettingsDto {
     this.streakNegativeBonus = 0.35,
     this.streakPositivePenalty = 0.35,
     this.experiments = const {},
+    this.language = AppLanguage.system,
   });
 
   factory SettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -118,6 +144,7 @@ class SettingsDto {
     double? streakNegativeBonus,
     double? streakPositivePenalty,
     Map<String, String>? experiments,
+    AppLanguage? language,
   }) {
     return SettingsDto(
       animationDurationMs: animationDurationMs ?? this.animationDurationMs,
@@ -136,6 +163,7 @@ class SettingsDto {
       streakPositivePenalty:
           streakPositivePenalty ?? this.streakPositivePenalty,
       experiments: experiments ?? this.experiments,
+      language: language ?? this.language,
     );
   }
 

@@ -16,6 +16,11 @@ sealed class SettingsEvent with _$SettingsEvent {
     required AppColorStyle style,
   }) = _SettingsEvent$ColorStyleChanged;
 
+  /// Сменить язык интерфейса.
+  const factory SettingsEvent.languageChanged({
+    required AppLanguage language,
+  }) = _SettingsEvent$LanguageChanged;
+
   /// Изменить длительность анимаций.
   const factory SettingsEvent.animationDurationChanged({
     required double value,
@@ -46,7 +51,9 @@ sealed class SettingsEvent with _$SettingsEvent {
   const factory SettingsEvent.systemAccentRefreshRequested() =
       _SettingsEvent$SystemAccentRefreshRequested;
 
-  /// Выгрузить статистику в CSV.
-  const factory SettingsEvent.statsExportRequested() =
-      _SettingsEvent$StatsExportRequested;
+  /// Выгрузить статистику в CSV. [dialogTitle] — заголовок системного окна
+  /// выбора папки: сервис не знает языка интерфейса.
+  const factory SettingsEvent.statsExportRequested({
+    required String dialogTitle,
+  }) = _SettingsEvent$StatsExportRequested;
 }

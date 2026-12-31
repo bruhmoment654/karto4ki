@@ -4,6 +4,7 @@ import 'package:quizzerg/feature/settings/domain/bloc/settings_bloc.dart';
 import 'package:quizzerg/feature/settings/presentation/settings_screen.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/attempt_history_card.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/color_style_picker.dart';
+import 'package:quizzerg/feature/settings/presentation/widget/language_card.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/settings_action_button.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/settings_card.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/attempt_history_bloc.dart';
@@ -111,6 +112,12 @@ class SettingsView extends StatelessWidget {
                       ),
                     ),
                     const Height(16),
+                    LanguageCard(
+                      language: state.settings.language,
+                      onChanged: viewModel.onLanguageChanged,
+                      fadeInDelay: const Duration(milliseconds: 240),
+                    ),
+                    const Height(16),
                     _StatsExportCard(
                       isExporting: state.isExporting,
                       onPressed: viewModel.onStatsExportPressed,
@@ -164,7 +171,7 @@ class _StatsExportCard extends StatelessWidget {
     return SettingsCard(
       icon: Icons.download_rounded,
       title: l10n.settingsExportTitle,
-      fadeInDelay: const Duration(milliseconds: 240),
+      fadeInDelay: const Duration(milliseconds: 320),
       children: [
         Text(
           l10n.settingsExportDescription,

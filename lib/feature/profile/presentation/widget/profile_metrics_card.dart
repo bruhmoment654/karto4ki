@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:quizzerg/feature/profile/domain/entity/profile_summary_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
@@ -34,7 +35,8 @@ class ProfileMetricsCard extends StatelessWidget {
       ),
       _MetricData(
         label: l10n.profileMetricAvgPerDay,
-        text: summary.avgAnswersPerDay.toStringAsFixed(1),
+        text: NumberFormat('0.0', l10n.localeName)
+            .format(summary.avgAnswersPerDay),
       ),
     ];
 

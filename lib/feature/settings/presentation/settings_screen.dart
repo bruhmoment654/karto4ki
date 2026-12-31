@@ -48,6 +48,13 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   @override
+  void onLanguageChanged(AppLanguage language) {
+    context.read<SettingsBloc>().add(
+      SettingsEvent.languageChanged(language: language),
+    );
+  }
+
+  @override
   void onSystemColorsChanged({required bool isEnabled}) {
     context.read<SettingsBloc>().add(
       SettingsEvent.systemColorsToggled(isEnabled: isEnabled),
@@ -71,7 +78,9 @@ class _SettingsScreenState extends State<SettingsScreen>
   @override
   void onStatsExportPressed() {
     context.read<SettingsBloc>().add(
-      const SettingsEvent.statsExportRequested(),
+      SettingsEvent.statsExportRequested(
+        dialogTitle: context.l10n.settingsExportDialogTitle,
+      ),
     );
   }
 
@@ -181,6 +190,7 @@ abstract interface class ISettingsViewModel {
   void onAccentColorHueChanged(double value);
   void onThemeModeChanged(AppThemeMode mode);
   void onColorStyleChanged(AppColorStyle style);
+  void onLanguageChanged(AppLanguage language);
   void onSystemColorsChanged({required bool isEnabled});
   void onCardFontSizeChanged(double value);
   void onStatsExportPressed();

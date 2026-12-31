@@ -50,7 +50,7 @@ class StatsExportService implements IStatsExportService {
         _settingsStorage = settingsStorage;
 
   @override
-  Future<StatsExportResult> export() async {
+  Future<StatsExportResult> export({required String dialogTitle}) async {
     try {
       final statDtos = await _questionStatsDatabase.getAllStats();
       final allCards = await _cardsDatabase.getAllCards();
@@ -59,7 +59,7 @@ class StatsExportService implements IStatsExportService {
       }
 
       final dirPath = await FilePicker.platform.getDirectoryPath(
-        dialogTitle: 'Выберите папку для экспорта статистики',
+        dialogTitle: dialogTitle,
       );
       if (dirPath == null) return const StatsExportCancelled();
 

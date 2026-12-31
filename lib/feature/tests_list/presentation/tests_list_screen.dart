@@ -85,27 +85,28 @@ class _TestsListScreenState extends State<TestsListScreen>
   }
 
   void _showAddTestDialog() {
+    final l10n = context.l10n;
     final titleController = TextEditingController();
     final descriptionController = TextEditingController();
 
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AppDialog(
-        title: const Text('Новый тест'),
+        title: Text(l10n.groupDetailNewTestDialogTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Karto4kiTextField(
               controller: titleController,
-              labelText: 'Название',
-              hintText: 'Введите название теста',
+              labelText: l10n.testDetailTestTitleLabel,
+              hintText: l10n.testsListNewTestNameHint,
               autofocus: true,
             ),
             const SizedBox(height: 16),
             Karto4kiTextField(
               controller: descriptionController,
-              labelText: 'Описание',
-              hintText: 'Введите описание (необязательно)',
+              labelText: l10n.testDetailTestDescriptionLabel,
+              hintText: l10n.testsListNewTestDescriptionHint,
               maxLines: 2,
             ),
           ],
@@ -113,7 +114,7 @@ class _TestsListScreenState extends State<TestsListScreen>
         actions: [
           AppTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Отмена'),
+            child: Text(l10n.commonCancel),
           ),
           AppFilledButton(
             onPressed: () {
@@ -130,7 +131,7 @@ class _TestsListScreenState extends State<TestsListScreen>
                 Navigator.of(dialogContext).pop();
               }
             },
-            child: const Text('Создать'),
+            child: Text(l10n.commonCreate),
           ),
         ],
       ),

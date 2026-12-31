@@ -38,6 +38,7 @@ final class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<_SettingsEvent$Started>(_onStarted);
     on<_SettingsEvent$ThemeModeChanged>(_onThemeModeChanged);
     on<_SettingsEvent$ColorStyleChanged>(_onColorStyleChanged);
+    on<_SettingsEvent$LanguageChanged>(_onLanguageChanged);
     on<_SettingsEvent$AnimationDurationChanged>(_onAnimationDurationChanged);
     on<_SettingsEvent$CardFontSizeChanged>(_onCardFontSizeChanged);
     on<_SettingsEvent$AccentColorHueChanged>(_onAccentColorHueChanged);
@@ -112,6 +113,13 @@ final class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     _save(emit, (current) => current.copyWith(colorStyle: event.style));
   }
 
+  void _onLanguageChanged(
+    _SettingsEvent$LanguageChanged event,
+    Emitter<SettingsState> emit,
+  ) {
+    _save(emit, (current) => current.copyWith(language: event.language));
+  }
+
   void _onAnimationDurationChanged(
     _SettingsEvent$AnimationDurationChanged event,
     Emitter<SettingsState> emit,
@@ -154,7 +162,9 @@ final class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     if (state.isExporting) return;
 
     emit(state.copyWith(isExporting: true));
-    final result = await _statsExportService.export();
+    final result = await _statsExportService.export(
+      dialogTitle: event.dialogTitle,
+    );
     emit(state.copyWith(
       isExporting: false,
       exportResult: SideEffectValue(result),

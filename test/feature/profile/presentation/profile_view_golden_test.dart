@@ -13,6 +13,7 @@ import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
+import '../../../util/golden_locales.dart';
 
 // --- Mocks ---
 
@@ -161,6 +162,22 @@ void main() {
       ),
     ),
   );
+
+  // 1а. Английский и французский: подписи плиток и дни недели подобраны
+  // по ширине.
+  for (final locale in goldenLocales) {
+    Zoloto.zolotoTest(
+      'profile_with_data_l10n_${locale.languageCode}',
+      testHeight: tall,
+      widgetBuilder: (context, tester, testCase) => goldenLocalized(
+        locale,
+        Builder(
+          builder: (context) =>
+              _reducedMotion(context, child: _profile(_summary)),
+        ),
+      ),
+    );
+  }
 
   // 2. Пустое состояние (нет статистики) — нули
   Zoloto.zolotoTest(

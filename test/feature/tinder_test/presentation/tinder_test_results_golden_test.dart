@@ -15,6 +15,7 @@ import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
+import '../../../util/golden_locales.dart';
 
 // --- Mocks ---
 
@@ -176,6 +177,23 @@ void main() {
     ),
     testHeight: const TestHeight.fixed(1300),
   );
+
+  // 2в. Повтор на английском и французском.
+  for (final locale in goldenLocales) {
+    Zoloto.zolotoTest(
+      'tinder_test_results_repeat_l10n_${locale.languageCode}',
+      widgetBuilder: (context, tester, testCase) => goldenLocalized(
+        locale,
+        _view(
+          TinderTestState.completed(
+            session: session,
+            summary: _repeatSummary(session),
+          ),
+        ),
+      ),
+      testHeight: const TestHeight.fixed(1300),
+    );
+  }
 
   // 3. Всё верно: фильтр «Ошибки 0» недоступен.
   Zoloto.zolotoTest(

@@ -1,10 +1,14 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:quizzerg/app/app_locale.dart';
 import 'package:quizzerg/app/navigation/app_router.dart';
+import 'package:quizzerg/feature/settings/domain/bloc/settings_bloc.dart';
 import 'package:quizzerg/feature/splash/presentation/card_swipe_splash.dart';
 import 'package:quizzerg/l10n/app_localizations.dart';
+import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
 import 'package:quizzerg/uikit/dialogs/open_modals_observer.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 import 'package:quizzerg/uikit/theme/app_theme_scope.dart';
@@ -28,6 +32,10 @@ class _AppState extends State<App> {
       child: Builder(
         builder: (context) {
           final themeScope = AppThemeScope.of(context);
+          // Язык из настроек: смена пересобирает приложение без перезапуска.
+          final language = context.select<SettingsBloc, AppLanguage>(
+            (bloc) => bloc.state.settings.language,
+          );
 
           return MaterialApp.router(
             routeInformationParser: _appRouter.defaultRouteParser(),
@@ -53,9 +61,13 @@ class _AppState extends State<App> {
             // всё приложение. Плавный переход — только там, где его видно
             // (AnimatedThemeScope).
             themeAnimationStyle: AnimationStyle.noAnimation,
-            locale: _locale,
+            locale: AppLocale.of(language),
             localizationsDelegates: _localizationsDelegates,
-            supportedLocales: const [_locale],
+            supportedLocales: AppLocale.supported,
+            // «Системный»: язык устройства, а если его нет в приложении —
+            // английский, а не первый из списка.
+            localeListResolutionCallback: (locales, _) =>
+                AppLocale.resolve(locales),
             debugShowCheckedModeBanner: false,
           );
         },
@@ -64,7 +76,6 @@ class _AppState extends State<App> {
   }
 }
 
-const _locale = Locale('ru', 'RU');
 const _localizationsDelegates = [
   AppLocalizations.delegate,
   GlobalMaterialLocalizations.delegate,

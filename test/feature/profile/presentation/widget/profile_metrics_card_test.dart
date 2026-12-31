@@ -87,7 +87,8 @@ int _tilesInFirstRow(WidgetTester tester, List<String> numbers) {
 }
 
 void main() {
-  const numbers = ['200', '14', '34', '8.2'];
+  // Дробное число — по правилам локали: в русской десятичная запятая.
+  const numbers = ['200', '14', '34', '8,2'];
 
   testWidgets('на обычной ширине четыре плитки стоят в один ряд', (
     tester,
@@ -112,7 +113,7 @@ void main() {
       summary: _summary(totalCards: 1234567, avgAnswersPerDay: 1234.5),
     );
 
-    expect(_tilesInFirstRow(tester, ['1234567', '14', '34', '1234.5']), 2);
+    expect(_tilesInFirstRow(tester, ['1234567', '14', '34', '1234,5']), 2);
     expect(tester.takeException(), isNull);
   });
 

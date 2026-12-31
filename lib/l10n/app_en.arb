@@ -1,34 +1,14 @@
 {
   "@@locale": "en",
-  "appName": "All We Need",
-  "somethingWentWrong": "Что-то пошло не так",
-  "formatError": "Неправильный формат фотографии",
-  "loadingWidgetSubtitle": "Идет загрузка",
-  "@segmentCommon": {
-    "---------": "---------",
-    "description": "Общие сроки"
-  },
-  "positiveResponse": "Да",
   "@segmentNavigation": {
     "---------": "---------",
     "description": "Навигация"
   },
-  "navigationMain": "Главная",
-  "navigationCatalog": "Каталог",
-  "navigationCart": "Корзина",
-  "navigationWishlist": "Вишлист",
-  "navigationProfile": "Профиль",
-  "@segmentProduct": {
-    "---------": "---------",
-    "description": "Продукт"
-  },
-  "productIsComingSoon": "Скоро в продаже",
-  "productInStock": "Снова в наличии",
-  "productIsOnlyShops": "Только в магазинах",
-  "authEnterCode": "Введите код из СМС",
+  "navigationMain": "Home",
+  "navigationProfile": "Profile",
   "@segmentTinderTest": {
     "---------": "---------",
-    "description": "Tinder test"
+    "description": "Тиндер-тест"
   },
   "tinderTestAppBarTitle": "Test",
   "tinderTestEmptyTitle": "No cards in this test",
@@ -37,18 +17,6 @@
   "tinderTestErrorTitle": "Couldn't load the test",
   "tinderTestErrorMessage": "Go back and open the test again",
   "tinderTestProgressLabel": "Card {current} of {total}",
-  "@tinderTestProgressLabel": {
-    "placeholders": {
-      "current": {
-        "type": "int",
-        "example": "1"
-      },
-      "total": {
-        "type": "int",
-        "example": "20"
-      }
-    }
-  },
   "tinderTestTapToShowAnswer": "Tap to flip",
   "tinderTestUnknownBadge": "DON'T KNOW",
   "tinderTestKnownBadge": "KNOW",
@@ -59,50 +27,15 @@
   "tinderTestResultsDoneButton": "Done",
   "tinderTestResultsAppBarTitle": "Result",
   "tinderTestResultsPercentSemantics": "Result {percent}%",
-  "@tinderTestResultsPercentSemantics": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "tinderTestResultsTitleGreat": "Great result!",
   "tinderTestResultsTitleGood": "Good job!",
   "tinderTestResultsTitleRetry": "Room for improvement",
   "tinderTestResultsDeltaUp": "+{delta}% vs last time",
-  "@tinderTestResultsDeltaUp": {
-    "placeholders": {
-      "delta": {
-        "type": "int",
-        "example": "20"
-      }
-    }
-  },
   "tinderTestResultsDeltaDown": "−{delta}% vs last time",
-  "@tinderTestResultsDeltaDown": {
-    "placeholders": {
-      "delta": {
-        "type": "int",
-        "example": "20"
-      }
-    }
-  },
   "tinderTestResultsDeltaSame": "Same as last time",
   "tinderTestResultsFirstAttempt": "First attempt",
   "tinderTestResultsRecentAttempts": "Recent attempts",
   "tinderTestResultsAttemptsCount": "{shown} of {total}",
-  "@tinderTestResultsAttemptsCount": {
-    "placeholders": {
-      "shown": {
-        "type": "int",
-        "example": "5"
-      },
-      "total": {
-        "type": "int",
-        "example": "12"
-      }
-    }
-  },
   "tinderTestResultsAttemptNow": "now",
   "tinderTestResultsDynamicsPlaceholderTitle": "Progress will appear later",
   "tinderTestResultsDynamicsPlaceholderSubtitle": "Take the test again to compare the result with this attempt",
@@ -118,36 +51,22 @@
   "tinderTestResultsTrendStable": "Stable",
   "@segmentTestsList": {
     "---------": "---------",
-    "description": "Tests list"
+    "description": "Список тестов"
   },
   "testsListAppBarTitle": "Tests",
   "testsListErrorMessage": "Error: {message}",
-  "@testsListErrorMessage": {
-    "placeholders": {
-      "message": {
-        "type": "String",
-        "example": "Unknown error"
-      }
-    }
-  },
   "testsListUnknownError": "Unknown error",
   "testsListRetryButton": "Retry",
   "testsListEmptyMessage": "No tests.\nTap + to create the first test.",
   "testsListDeleteDialogTitle": "Delete test?",
   "testsListDeleteDialogMessage": "Are you sure you want to delete \"{title}\"?",
-  "@testsListDeleteDialogMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "My test"
-      }
-    }
-  },
   "testsListDeleteDialogCancel": "Cancel",
   "testsListDeleteDialogConfirm": "Delete",
+  "testsListNewTestNameHint": "Enter test name",
+  "testsListNewTestDescriptionHint": "Enter description (optional)",
   "@segmentTestDetail": {
     "---------": "---------",
-    "description": "Test detail"
+    "description": "Детали теста"
   },
   "testDetailLoadingTitle": "Loading...",
   "testDetailEditTooltip": "Edit test",
@@ -159,14 +78,6 @@
   "testDetailImportShortButton": "Import",
   "testDetailDeleteCardAction": "Delete card",
   "testDetailCardsCount": "{count, plural, =0{No cards} one{{count} card} other{{count} cards}}",
-  "@testDetailCardsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "20"
-      }
-    }
-  },
   "testDetailEmptyCardsTitle": "No cards in this test",
   "testDetailEmptyCardsMessage": "A card is a question and its answer. Add the first one by hand or load several at once from a file.",
   "testDetailEmptyAddCardButton": "Add a card",
@@ -181,13 +92,6 @@
   "commonReorderHint": "Drag to change the order",
   "commonReorderHandle": "Drag to reorder",
   "actionSheetAccuracy": "accuracy {percent}%",
-  "@actionSheetAccuracy": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "testDetailNewCardTitle": "New card",
   "testDetailEditCardTitle": "Edit card",
   "testDetailEditTestTitle": "Edit test",
@@ -208,9 +112,7 @@
   "testSettingsAnswerVariant": "Answer variant",
   "testSettingsAnswerVariantSubtitle": "Which answer variant becomes the question on a flipped card",
   "testSettingsAnswerVariantOption": "{number, select, 1{1st} 2{2nd} 3{3rd} other{{number}th}}",
-  "@testSettingsAnswerVariantOption": {"placeholders": {"number": {"type": "String"}}},
   "testSettingsAnswerVariantExample": "The question will be: {question}",
-  "@testSettingsAnswerVariantExample": {"placeholders": {"question": {"type": "String"}}},
   "testSettingsApply": "Apply",
   "groupDetailMixup": "Question mixup",
   "groupDetailMixupDescription": "Adds questions from other tests in the group",
@@ -218,18 +120,18 @@
   "testsListAddTestFab": "Create",
   "@segmentMain": {
     "---------": "---------",
-    "description": "Main screen"
+    "description": "Главный экран"
   },
   "mainQuestionCardFront": "Question",
   "mainQuestionCardBack": "Answer",
   "@segmentCsvImport": {
     "---------": "---------",
-    "description": "File cards import"
+    "description": "Импорт карточек из файла"
   },
   "csvImportButton": "Import from file",
   "csvImportDialogTitle": "Import cards from file",
   "csvImportDialogDescription": "Supported formats: CSV, TXT, TSV\n\nFile format:\n• 1st column — question (word)\n• 2nd column — answer (translation)\n\nMultiple answer variants can be separated with | or //",
-  "csvImportDialogExample": "apple;яблоко\ncat;кот | кошка\ndog;собака // пёс",
+  "csvImportDialogExample": "hola;hello\ngato;cat | kitty\nperro;dog // doggy",
   "csvImportDelimiterLabel": "Delimiter",
   "csvImportDelimiterHint": ";",
   "csvImportAddFiles": "Add files",
@@ -242,35 +144,11 @@
   "csvImportErrorFormat": "Invalid file format. Minimum 2 columns required.",
   "csvImportErrorRead": "Could not read file",
   "csvImportSuccess": "Imported cards: {count} from {fileCount, plural, one{{fileCount} file} other{{fileCount} files}}",
-  "@csvImportSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "10"
-      },
-      "fileCount": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "csvImportPartialSuccess": "Imported cards: {count}. Failed to load: {failedFiles}",
-  "@csvImportPartialSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "10"
-      },
-      "failedFiles": {
-        "type": "String",
-        "example": "data.csv"
-      }
-    }
-  },
   "csvImportCancelled": "Import cancelled",
   "@segmentTestMerge": {
     "---------": "---------",
-    "description": "Test merge"
+    "description": "Объединение тестов"
   },
   "testMergeAppBarTitle": "Merge tests",
   "testMergeConfirmButton": "Merge",
@@ -281,7 +159,7 @@
   "testActionMerge": "Merge with others",
   "@segmentProfileSettings": {
     "---------": "---------",
-    "description": "Profile and settings"
+    "description": "Профиль и настройки"
   },
   "profileSettingsTitle": "Profile",
   "settingsTitle": "Settings",
@@ -291,25 +169,9 @@
   "profileAnimationDurationLabel": "{duration} ms",
   "profileCardFontSizeTitle": "Card font size",
   "profileCardFontSizeLabel": "{value} px",
-  "@profileCardFontSizeLabel": {
-    "placeholders": {
-      "value": {
-        "type": "int",
-        "example": "96"
-      }
-    }
-  },
-  "@profileAnimationDurationLabel": {
-    "placeholders": {
-      "duration": {
-        "type": "int",
-        "example": "300"
-      }
-    }
-  },
   "@segmentQuestionStats": {
     "---------": "---------",
-    "description": "Question stats"
+    "description": "Статистика вопросов"
   },
   "questionStatsTitle": "Statistics",
   "questionStatsEmptyTitle": "No statistics yet",
@@ -325,85 +187,26 @@
   "questionStatsSortTitle": "Sort",
   "questionStatsSearchHint": "Search cards",
   "questionStatsSearchFound": "Found: {count}",
-  "@questionStatsSearchFound": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "questionStatsSearchEmpty": "Nothing found",
   "questionStatsSearchEmptyMessage": "No matches for “{query}”",
-  "@questionStatsSearchEmptyMessage": {
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
   "questionStatsSearchReset": "Reset search",
   "questionStatsTotalCount": "Total: {count}",
-  "@questionStatsTotalCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@segmentProfileDashboard": {
     "---------": "---------",
-    "description": "Profile — stats dashboard"
+    "description": "Профиль — дашборд статистики"
   },
   "profileDashboardTitle": "Profile",
   "profileIdentityName": "karto4ki",
   "profileIdentitySubtitle": "{groups, plural, one{{groups} group} other{{groups} groups}} · {tests, plural, one{{tests} test} other{{tests} tests}}",
-  "@profileIdentitySubtitle": {
-    "placeholders": {
-      "groups": {
-        "type": "int"
-      },
-      "tests": {
-        "type": "int"
-      }
-    }
-  },
   "profileStatsCardTitle": "Statistics",
   "profileStatsCardMore": "More",
   "profileRingAccuracy": "Accuracy",
   "profileAccuracySemantics": "Accuracy {percent}%",
-  "@profileAccuracySemantics": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "profileRingMastered": "Mastered",
   "profileRingFlawless": "Flawless",
   "profileStreakDaysSuffix": "{count, plural, one{day streak} other{day streak}}",
-  "@profileStreakDaysSuffix": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "profileStreakWeekSemantics": "Days with a completed test this week: {count} of 7",
-  "@profileStreakWeekSemantics": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "profileStreakBest": "Best streak: {count, plural, one{{count} day} other{{count} days}}",
-  "@profileStreakBest": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "profileWeekdayMon": "Mon",
   "profileWeekdayTue": "Tue",
   "profileWeekdayWed": "Wed",
@@ -420,7 +223,7 @@
   "profileRetryButton": "Retry",
   "@segmentGroupsList": {
     "---------": "---------",
-    "description": "Groups list"
+    "description": "Список групп"
   },
   "groupsListAppBarTitle": "Groups",
   "groupsListEmptyTitle": "No groups yet",
@@ -434,32 +237,9 @@
   "groupsListActionDelete": "Delete group",
   "groupsListReorderButton": "Reorder groups",
   "groupsListDeleteGroupTitle": "Delete “{title}”?",
-  "@groupsListDeleteGroupTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "groupsListDeleteGroupBody": "Only the group is deleted — its tests stay in the app.",
   "groupsListTestCount": "{count} {count, plural, one{test} other{tests}}",
-  "@groupsListTestCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "groupsListErrorMessage": "Error: {message}",
-  "@groupsListErrorMessage": {
-    "placeholders": {
-      "message": {
-        "type": "String",
-        "example": "Unknown error"
-      }
-    }
-  },
   "groupsListUnknownError": "Unknown error",
   "groupsListNewGroupDialogTitle": "New group",
   "groupsListNewGroupNameHint": "Group name",
@@ -470,73 +250,24 @@
   "groupsListNotStarted": "Not started yet",
   "progressGreatAccuracy": "Great accuracy",
   "progressWeakCount": "{count} weak",
-  "@progressWeakCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "progressNewCount": "{count} new",
-  "@progressNewCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "progressStudied": "studied {when}",
-  "@progressStudied": {
-    "placeholders": {
-      "when": {
-        "type": "String",
-        "example": "вчера"
-      }
-    }
-  },
   "progressToday": "today",
   "progressYesterday": "yesterday",
   "progressDaysAgo": "{count} {count, plural, one{day} other{days}} ago",
-  "@progressDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "groupsListActiveSessionLabel": "Continue test",
   "groupsListActiveSessionCards": "{current} of {total} {total, plural, one{card} other{cards}}",
-  "@groupsListActiveSessionCards": {
-    "placeholders": {
-      "current": {
-        "type": "int",
-        "example": "24"
-      },
-      "total": {
-        "type": "int",
-        "example": "70"
-      }
-    }
-  },
   "groupsListActiveSessionResume": "Continue",
   "groupsListActiveSessionDismiss": "Dismiss",
   "@segmentGroupDetail": {
     "---------": "---------",
-    "description": "Group detail"
+    "description": "Деталка группы"
   },
   "groupDetailLoadingTitle": "Loading...",
   "groupDetailAddTestFab": "Add",
   "groupDetailEmptyTitle": "No tests in this group",
   "groupDetailEmptyMessage": "A test is a set of question cards. Add cards by hand or load them from a file.",
   "groupDetailErrorMessage": "Error: {message}",
-  "@groupDetailErrorMessage": {
-    "placeholders": {
-      "message": {
-        "type": "String",
-        "example": "Unknown error"
-      }
-    }
-  },
   "groupDetailUnknownError": "Unknown error",
   "groupDetailEditTitleDialogTitle": "Rename group",
   "groupDetailEditTitleHint": "Group name",
@@ -559,34 +290,8 @@
   "groupDetailRenameTestTitle": "Rename test",
   "groupDetailRenameTestHint": "Test title",
   "groupDetailTestRemovedSnack": "“{title}” removed from the group",
-  "@groupDetailTestRemovedSnack": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "groupDetailTestRemovedLastGroupSnack": "“{title}” removed — the test has no other groups",
-  "@groupDetailTestRemovedLastGroupSnack": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "groupDetailMixupRange": "Count: {min}–{max}",
-  "@groupDetailMixupRange": {
-    "placeholders": {
-      "min": {
-        "type": "int",
-        "example": "1"
-      },
-      "max": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "groupDetailMixupCountLabel": "Count",
   "groupDetailMixupAlgorithm": "Mixup algorithm",
   "groupDetailMixupAlgorithmClassic": "Classic",
@@ -595,8 +300,8 @@
   "groupDetailStreakNegativeBonus": "Errors bonus",
   "groupDetailStreakPositivePenalty": "Correct penalty",
   "groupDetailStreakReset": "Reset to defaults",
-  "groupDetailSettingsSheetTitle": "Mixing",
-  "groupDetailSettingsButton": "Mixing settings",
+  "groupDetailSettingsSheetTitle": "Mixup",
+  "groupDetailSettingsButton": "Mixup settings",
   "groupDetailReorderAction": "Arrange order",
   "groupDetailReorderDescription": "Drag tests into the order you want",
   "groupDetailTestsHeader": "Tests",
@@ -608,13 +313,6 @@
   "groupDetailTestAddCards": "Add",
   "groupDetailNewTestButton": "New test",
   "groupDetailQuestionCount": "{count, plural, =0{No questions} one{{count} question} other{{count} questions}}",
-  "@groupDetailQuestionCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "authTitle": "Sign in",
   "authSubtitle": "Sync groups, tests and progress across devices. All cards keep working without signing in.",
   "authGoogleButton": "Sign in with Google",
@@ -628,6 +326,10 @@
   "profileSignOutDialogTitle": "Sign out?",
   "profileSignOutDialogMessage": "Local cards stay on the device, syncing will stop.",
   "profileSignOutDialogConfirm": "Sign out",
+  "@segmentSync": {
+    "---------": "---------",
+    "description": "Фича Синхронизация"
+  },
   "syncTitleSynced": "Synced",
   "syncTitleSyncing": "Syncing…",
   "syncTitleNotSynced": "Not synced",
@@ -635,117 +337,31 @@
   "syncTitleExpired": "Session expired",
   "syncTitleFailed": "Sync failed",
   "syncSubtitleSyncedRelative": "Last time — {time}",
-  "@syncSubtitleSyncedRelative": {
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2 minutes ago"
-      }
-    }
-  },
   "syncSubtitleNever": "Not synced yet",
   "syncSubtitleSyncingCounted": "Loaded {done} of {total} changes",
-  "@syncSubtitleSyncingCounted": {
-    "placeholders": {
-      "done": {
-        "type": "int",
-        "format": "decimalPattern",
-        "example": "1500"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern",
-        "example": "10000"
-      }
-    }
-  },
   "syncSubtitleSyncingPlain": "Sending changes and fetching new ones",
   "syncSubtitlePending": "{count, plural, one{{count} change waiting to be sent} other{{count} changes waiting to be sent}}",
-  "@syncSubtitlePending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "syncSubtitleOffline": "Changes will be sent once you are back online",
   "syncSubtitleExpired": "Sign in again to resume syncing",
   "syncSubtitleFailed": "Changes are stored on the device, try again",
   "syncDialogBodySynced": "All cards, groups and progress are stored on the server.",
   "syncDialogBodySyncing": "Sending your changes and fetching fresh cards from the server.",
   "syncDialogBodyNotSynced": "{count, plural, one{{count} change is only on this device: your other devices will not see it.} other{{count} changes are only on this device: your other devices will not see them.}}",
-  "@syncDialogBodyNotSynced": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "syncDialogBodyOffline": "No connection. The app works offline, changes are stored on the device and will be sent automatically.",
   "syncDialogBodyExpired": "The session has expired, so syncing stopped. Cards and progress are stored on the device.",
   "syncDialogBodyFailed": "Sync failed. Cards and progress are stored on the device.",
   "syncDialogLastSyncLabel": "Last sync",
   "syncDialogLastSyncApprox": "About {time}",
-  "@syncDialogLastSyncApprox": {
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "today at 13:22"
-      }
-    }
-  },
   "syncDialogClose": "Close",
   "syncActionSync": "Sync",
   "syncActionRetry": "Retry",
   "syncActionSignIn": "Sign in",
   "syncTimeJustNow": "just now",
   "syncTimeMinutesAgo": "{count, plural, one{{count} minute ago} other{{count} minutes ago}}",
-  "@syncTimeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "syncTimeHoursAgo": "{count, plural, one{{count} hour ago} other{{count} hours ago}}",
-  "@syncTimeHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "syncTimeToday": "today at {time}",
-  "@syncTimeToday": {
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "13:22"
-      }
-    }
-  },
   "syncTimeYesterday": "yesterday at {time}",
-  "@syncTimeYesterday": {
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "13:22"
-      }
-    }
-  },
   "syncTimeAtDate": "{date} at {time}",
-  "@syncTimeAtDate": {
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "September 2"
-      },
-      "time": {
-        "type": "String",
-        "example": "13:22"
-      }
-    }
-  },
   "syncReauthTitle": "Sign in again",
   "syncReauthBody": "The session has expired. Cards and progress are stored on the device — everything will be uploaded after you sign in.",
   "syncReauthLater": "Later",
@@ -754,28 +370,12 @@
   "syncSubtitleSyncedNoTime": "All changes are on the server",
   "@segmentSettingsHistory": {
     "---------": "---------",
-    "description": "Settings: test history"
+    "description": "Настройки: история прохождений"
   },
   "settingsHistoryTitle": "Test history",
   "settingsHistoryDescription": "Test attempts behind the charts and progress on the results screen",
   "settingsHistoryUsage": "Takes up {size}",
-  "@settingsHistoryUsage": {
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "1.2 MB"
-      }
-    }
-  },
   "settingsHistoryUsageEstimate": "Takes up ≈ {size}",
-  "@settingsHistoryUsageEstimate": {
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "1.2 MB"
-      }
-    }
-  },
   "settingsHistoryUsageUnknown": "Size unknown",
   "settingsHistoryEmpty": "Empty",
   "settingsHistoryClear": "Clear",
@@ -785,75 +385,24 @@
   "settingsHistoryClearedSnack": "History cleared",
   "settingsHistoryClearFailedSnack": "Couldn't clear history",
   "settingsHistorySizeBytes": "{size} B",
-  "@settingsHistorySizeBytes": {
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "850"
-      }
-    }
-  },
   "settingsHistorySizeKilobytes": "{size} KB",
-  "@settingsHistorySizeKilobytes": {
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "850"
-      }
-    }
-  },
   "settingsHistorySizeMegabytes": "{size} MB",
-  "@settingsHistorySizeMegabytes": {
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "1.2"
-      }
-    }
-  },
   "@segmentSettingsCardsAndExport": {
     "---------": "---------",
-    "description": "Settings: cards and statistics export"
+    "description": "Настройки: карточки и экспорт статистики"
   },
   "settingsCardsTitle": "Cards",
   "settingsExportTitle": "Statistics export",
   "settingsExportDescription": "Saves two CSV files: question_stats and cards. The stats file has answer counters and score components under the current weights.",
   "settingsExportButton": "Export to CSV",
+  "settingsExportDialogTitle": "Choose a folder for the statistics export",
   "settingsExportSuccessSnack": "Exported: {questionCount} questions, {cardCount} cards\n{statsFilePath}\n{cardsFilePath}",
-  "@settingsExportSuccessSnack": {
-    "placeholders": {
-      "questionCount": {
-        "type": "int",
-        "example": "120"
-      },
-      "cardCount": {
-        "type": "int",
-        "example": "340"
-      },
-      "statsFilePath": {
-        "type": "String",
-        "example": "/Downloads/question_stats.csv"
-      },
-      "cardsFilePath": {
-        "type": "String",
-        "example": "/Downloads/cards.csv"
-      }
-    }
-  },
   "settingsExportCancelledSnack": "Export cancelled",
   "settingsExportEmptySnack": "No data to export",
   "settingsExportFailedSnack": "Export failed: {message}",
-  "@settingsExportFailedSnack": {
-    "placeholders": {
-      "message": {
-        "type": "String",
-        "example": "Permission denied"
-      }
-    }
-  },
   "@segmentSettingsAppearance": {
     "---------": "---------",
-    "description": "Settings: appearance"
+    "description": "Настройки: внешний вид"
   },
   "settingsAppearanceTitle": "Appearance",
   "settingsThemeTitle": "Theme",
@@ -867,5 +416,12 @@
   "settingsAccentHintColorful": "The whole app palette is built from this color",
   "settingsAccentHintMonochrome": "In monochrome the accent highlights only the essentials: buttons, progress, selection",
   "settingsSystemColorsTitle": "System colors",
-  "settingsSystemColorsHint": "The accent follows your device wallpaper and theme"
+  "settingsSystemColorsHint": "The accent follows your device wallpaper and theme",
+  "@segmentSettingsLanguage": {
+    "---------": "---------",
+    "description": "Настройки: язык приложения"
+  },
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageSystem": "System",
+  "settingsLanguageSystemHint": "“System” follows the device language. If the app does not have it, English is used."
 }

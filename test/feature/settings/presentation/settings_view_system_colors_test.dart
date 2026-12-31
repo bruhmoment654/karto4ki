@@ -29,6 +29,9 @@ class _ViewModel implements ISettingsViewModel {
       const FakeStateStreamable(AttemptHistoryState.loading());
 
   @override
+  void onLanguageChanged(AppLanguage language) {}
+
+  @override
   void onSystemColorsChanged({required bool isEnabled}) =>
       toggles.add(isEnabled);
 

@@ -29,7 +29,8 @@ class _FakeStorage implements ISettingsStorage {
 
 class _FakeExport implements IStatsExportService {
   @override
-  Future<StatsExportResult> export() async => const StatsExportEmpty();
+  Future<StatsExportResult> export({required String dialogTitle}) async =>
+      const StatsExportEmpty();
 }
 
 class _FakeSystemColors implements ISystemColorSource {

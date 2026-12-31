@@ -11,6 +11,7 @@ import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
+import '../../../util/golden_locales.dart';
 import '../../../util/golden_themes.dart';
 import '../../../util/static_gif_bundle.dart';
 
@@ -38,6 +39,9 @@ class _MockViewModel implements ISettingsViewModel {
 
   @override
   void onColorStyleChanged(AppColorStyle style) {}
+
+  @override
+  void onLanguageChanged(AppLanguage language) {}
 
   @override
   void onSystemColorsChanged({required bool isEnabled}) {}
@@ -109,6 +113,28 @@ void main() {
     ),
     testHeight: const TestHeight$BasedOnContent(),
   );
+
+  // Английский и французский: длина строк в карточках, выбранный язык.
+  // Система отдаёт цвета — виден и переключатель «Цвета системы».
+  for (final (locale, language) in [
+    (goldenLocales.first, AppLanguage.en),
+    (goldenLocales.last, AppLanguage.fr),
+  ]) {
+    Zoloto.zolotoTest(
+      'settings_view_l10n_${locale.languageCode}',
+      widgetBuilder: (context, tester, testCase) => goldenLocalized(
+        locale,
+        _screen(
+          settings: SettingsDto(
+            themeMode: AppThemeMode.dark,
+            language: language,
+          ),
+          systemAccent: _systemAccent,
+        ),
+      ),
+      testHeight: const TestHeight$BasedOnContent(),
+    );
+  }
 
   // История ещё считается, экспорт идёт: скелетон и лоадер в кнопке.
   Zoloto.zolotoTest(

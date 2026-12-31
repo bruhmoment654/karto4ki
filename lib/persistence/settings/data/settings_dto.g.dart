@@ -70,6 +70,16 @@ SettingsDto _$SettingsDtoFromJson(
           ) ??
           const {},
     ),
+    language: $checkedConvert(
+      'language',
+      (v) =>
+          $enumDecodeNullable(
+            _$AppLanguageEnumMap,
+            v,
+            unknownValue: AppLanguage.system,
+          ) ??
+          AppLanguage.system,
+    ),
   );
   return val;
 });
@@ -90,6 +100,7 @@ Map<String, dynamic> _$SettingsDtoToJson(SettingsDto instance) =>
       'streakNegativeBonus': instance.streakNegativeBonus,
       'streakPositivePenalty': instance.streakPositivePenalty,
       'experiments': instance.experiments,
+      'language': _$AppLanguageEnumMap[instance.language]!,
     };
 
 const _$AppThemeModeEnumMap = {
@@ -107,4 +118,11 @@ const _$AppColorStyleEnumMap = {
 const _$MixupAlgorithmEnumMap = {
   MixupAlgorithm.classic: 'classic',
   MixupAlgorithm.scoring: 'scoring',
+};
+
+const _$AppLanguageEnumMap = {
+  AppLanguage.system: 'system',
+  AppLanguage.ru: 'ru',
+  AppLanguage.en: 'en',
+  AppLanguage.fr: 'fr',
 };

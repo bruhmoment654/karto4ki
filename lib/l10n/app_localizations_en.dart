@@ -9,46 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'All We Need';
+  String get navigationMain => 'Home';
 
   @override
-  String get somethingWentWrong => 'Что-то пошло не так';
-
-  @override
-  String get formatError => 'Неправильный формат фотографии';
-
-  @override
-  String get loadingWidgetSubtitle => 'Идет загрузка';
-
-  @override
-  String get positiveResponse => 'Да';
-
-  @override
-  String get navigationMain => 'Главная';
-
-  @override
-  String get navigationCatalog => 'Каталог';
-
-  @override
-  String get navigationCart => 'Корзина';
-
-  @override
-  String get navigationWishlist => 'Вишлист';
-
-  @override
-  String get navigationProfile => 'Профиль';
-
-  @override
-  String get productIsComingSoon => 'Скоро в продаже';
-
-  @override
-  String get productInStock => 'Снова в наличии';
-
-  @override
-  String get productIsOnlyShops => 'Только в магазинах';
-
-  @override
-  String get authEnterCode => 'Введите код из СМС';
+  String get navigationProfile => 'Profile';
 
   @override
   String get tinderTestAppBarTitle => 'Test';
@@ -210,6 +174,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testsListDeleteDialogConfirm => 'Delete';
+
+  @override
+  String get testsListNewTestNameHint => 'Enter test name';
+
+  @override
+  String get testsListNewTestDescriptionHint => 'Enter description (optional)';
 
   @override
   String get testDetailLoadingTitle => 'Loading...';
@@ -406,7 +376,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvImportDialogExample =>
-      'apple;яблоко\ncat;кот | кошка\ndog;собака // пёс';
+      'hola;hello\ngato;cat | kitty\nperro;dog // doggy';
 
   @override
   String get csvImportDelimiterLabel => 'Delimiter';
@@ -942,10 +912,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupDetailStreakReset => 'Reset to defaults';
 
   @override
-  String get groupDetailSettingsSheetTitle => 'Mixing';
+  String get groupDetailSettingsSheetTitle => 'Mixup';
 
   @override
-  String get groupDetailSettingsButton => 'Mixing settings';
+  String get groupDetailSettingsButton => 'Mixup settings';
 
   @override
   String get groupDetailReorderAction => 'Arrange order';
@@ -1280,6 +1250,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsExportButton => 'Export to CSV';
 
   @override
+  String get settingsExportDialogTitle =>
+      'Choose a folder for the statistics export';
+
+  @override
   String settingsExportSuccessSnack(
     int questionCount,
     int cardCount,
@@ -1341,4 +1315,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSystemColorsHint =>
       'The accent follows your device wallpaper and theme';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'System';
+
+  @override
+  String get settingsLanguageSystemHint =>
+      '“System” follows the device language. If the app does not have it, English is used.';
 }

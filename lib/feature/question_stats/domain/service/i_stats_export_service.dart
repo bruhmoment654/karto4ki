@@ -32,5 +32,7 @@ final class StatsExportFailure extends StatsExportResult {
 
 /// Экспортирует статистику вопросов и связь карточка↔тест↔группа в CSV.
 abstract interface class IStatsExportService {
-  Future<StatsExportResult> export();
+  /// [dialogTitle] — заголовок системного окна выбора папки, уже на языке
+  /// интерфейса.
+  Future<StatsExportResult> export({required String dialogTitle});
 }

@@ -9,46 +9,10 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appName => 'All We Need';
-
-  @override
-  String get somethingWentWrong => 'Что-то пошло не так';
-
-  @override
-  String get formatError => 'Неправильный формат фотографии';
-
-  @override
-  String get loadingWidgetSubtitle => 'Идет загрузка';
-
-  @override
-  String get positiveResponse => 'Да';
-
-  @override
   String get navigationMain => 'Главная';
 
   @override
-  String get navigationCatalog => 'Каталог';
-
-  @override
-  String get navigationCart => 'Корзина';
-
-  @override
-  String get navigationWishlist => 'Вишлист';
-
-  @override
   String get navigationProfile => 'Профиль';
-
-  @override
-  String get productIsComingSoon => 'Скоро в продаже';
-
-  @override
-  String get productInStock => 'Снова в наличии';
-
-  @override
-  String get productIsOnlyShops => 'Только в магазинах';
-
-  @override
-  String get authEnterCode => 'Введите код';
 
   @override
   String get tinderTestAppBarTitle => 'Тест';
@@ -211,6 +175,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get testsListDeleteDialogConfirm => 'Удалить';
+
+  @override
+  String get testsListNewTestNameHint => 'Введите название теста';
+
+  @override
+  String get testsListNewTestDescriptionHint =>
+      'Введите описание (необязательно)';
 
   @override
   String get testDetailLoadingTitle => 'Загрузка...';
@@ -1318,6 +1289,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsExportButton => 'Экспортировать в CSV';
 
   @override
+  String get settingsExportDialogTitle =>
+      'Выберите папку для экспорта статистики';
+
+  @override
   String settingsExportSuccessSnack(
     int questionCount,
     int cardCount,
@@ -1379,4 +1354,14 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsSystemColorsHint =>
       'Акцент берётся из обоев и темы устройства';
+
+  @override
+  String get settingsLanguageTitle => 'Язык';
+
+  @override
+  String get settingsLanguageSystem => 'Системный';
+
+  @override
+  String get settingsLanguageSystemHint =>
+      '«Системный» — язык устройства. Если его нет в приложении, включится английский.';
 }

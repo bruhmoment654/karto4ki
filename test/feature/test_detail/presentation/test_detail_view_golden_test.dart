@@ -22,6 +22,7 @@ import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
+import '../../../util/golden_locales.dart';
 
 // --- Mocks ---
 
@@ -305,6 +306,22 @@ void main() {
       ),
     ),
   );
+
+  // 4а. С карточками на английском и французском.
+  for (final locale in goldenLocales) {
+    Zoloto.zolotoTest(
+      'test_detail_loaded_with_cards_l10n_${locale.languageCode}',
+      widgetBuilder: (context, tester, testCase) => goldenLocalized(
+        locale,
+        _buildView(
+          state: TestDetailState.loaded(
+            test: _testEntity,
+            cards: _sampleCards,
+          ),
+        ),
+      ),
+    );
+  }
 
   Zoloto.zolotoTest(
     'test_detail_loaded_with_cards_light',
