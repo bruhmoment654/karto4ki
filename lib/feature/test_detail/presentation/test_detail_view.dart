@@ -518,8 +518,12 @@ class _HeaderSpace extends StatelessWidget {
                             else
                               Height(
                                 tallTitleExtent,
+                                // widthFactor: без него Align растягивается
+                                // на всю ширину шапки, и вместе с ним —
+                                // область нажатия названия.
                                 child: Align(
                                   alignment: Alignment.bottomLeft,
+                                  widthFactor: 1,
                                   child: titleText,
                                 ),
                               ),
