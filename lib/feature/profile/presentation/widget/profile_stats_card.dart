@@ -50,6 +50,9 @@ class ProfileStatsCard extends StatelessWidget {
             const Height(18),
             LayoutBuilder(
               builder: (context, constraints) => Row(
+                // Метрики прижаты к верху блока точности, свободное место
+                // остаётся под ними.
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _AccuracyHero(
                     // На узком экране число ужимается, чтобы названия
