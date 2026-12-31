@@ -792,6 +792,46 @@
       }
     }
   },
+  "@segmentSettingsCardsAndExport": {
+    "---------": "---------",
+    "description": "Settings: cards and statistics export"
+  },
+  "settingsCardsTitle": "Cards",
+  "settingsExportTitle": "Statistics export",
+  "settingsExportDescription": "Saves two CSV files: question_stats and cards. The stats file has answer counters and score components under the current weights.",
+  "settingsExportButton": "Export to CSV",
+  "settingsExportSuccessSnack": "Exported: {questionCount} questions, {cardCount} cards\n{statsFilePath}\n{cardsFilePath}",
+  "@settingsExportSuccessSnack": {
+    "placeholders": {
+      "questionCount": {
+        "type": "int",
+        "example": "120"
+      },
+      "cardCount": {
+        "type": "int",
+        "example": "340"
+      },
+      "statsFilePath": {
+        "type": "String",
+        "example": "/Downloads/question_stats.csv"
+      },
+      "cardsFilePath": {
+        "type": "String",
+        "example": "/Downloads/cards.csv"
+      }
+    }
+  },
+  "settingsExportCancelledSnack": "Export cancelled",
+  "settingsExportEmptySnack": "No data to export",
+  "settingsExportFailedSnack": "Export failed: {message}",
+  "@settingsExportFailedSnack": {
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Permission denied"
+      }
+    }
+  },
   "@segmentSettingsAppearance": {
     "---------": "---------",
     "description": "Settings: appearance"

@@ -96,6 +96,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     final result = state.exportResult?.value;
     if (result == null) return;
 
+    final l10n = context.l10n;
     final message = switch (result) {
       StatsExportSuccess(
         :final questionCount,
@@ -103,11 +104,16 @@ class _SettingsScreenState extends State<SettingsScreen>
         :final statsFilePath,
         :final cardsFilePath,
       ) =>
-        'Экспорт: $questionCount вопросов, $cardCount карточек\n'
-            '$statsFilePath\n$cardsFilePath',
-      StatsExportCancelled() => 'Экспорт отменён',
-      StatsExportEmpty() => 'Нет данных для экспорта',
-      StatsExportFailure(:final message) => 'Ошибка экспорта: $message',
+        l10n.settingsExportSuccessSnack(
+          questionCount,
+          cardCount,
+          statsFilePath,
+          cardsFilePath,
+        ),
+      StatsExportCancelled() => l10n.settingsExportCancelledSnack,
+      StatsExportEmpty() => l10n.settingsExportEmptySnack,
+      StatsExportFailure(:final message) =>
+        l10n.settingsExportFailedSnack(message),
     };
 
     SnackController.show(

@@ -1287,6 +1287,40 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settingsCardsTitle => 'Карточки';
+
+  @override
+  String get settingsExportTitle => 'Экспорт статистики';
+
+  @override
+  String get settingsExportDescription =>
+      'Сохранит два CSV: question_stats и cards. В stats — счётчики ответов и компоненты score под текущими весами.';
+
+  @override
+  String get settingsExportButton => 'Экспортировать в CSV';
+
+  @override
+  String settingsExportSuccessSnack(
+    int questionCount,
+    int cardCount,
+    String statsFilePath,
+    String cardsFilePath,
+  ) {
+    return 'Экспорт: $questionCount вопросов, $cardCount карточек\n$statsFilePath\n$cardsFilePath';
+  }
+
+  @override
+  String get settingsExportCancelledSnack => 'Экспорт отменён';
+
+  @override
+  String get settingsExportEmptySnack => 'Нет данных для экспорта';
+
+  @override
+  String settingsExportFailedSnack(String message) {
+    return 'Ошибка экспорта: $message';
+  }
+
+  @override
   String get settingsAppearanceTitle => 'Внешний вид';
 
   @override

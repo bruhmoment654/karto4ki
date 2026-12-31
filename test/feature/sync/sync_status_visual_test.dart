@@ -35,7 +35,7 @@ void main() {
     test('synced — cloud_done, success, без attention', () {
       final visual = visualOf(const SyncStatus.synced());
 
-      expect(visual.icon, Icons.cloud_done);
+      expect(visual.icon, Icons.cloud_done_rounded);
       expect(visual.color, appColors.success);
       expect(visual.needsAttention, isFalse);
       expect(visual.action, SyncStatusAction.sync);
@@ -46,7 +46,7 @@ void main() {
 
       expect(visual.isSpinner, isTrue);
       // Статичная замена спиннера там, где загрузку показывает лоадер кнопки.
-      expect(visual.icon, Icons.cloud_sync);
+      expect(visual.icon, Icons.cloud_sync_rounded);
       expect(visual.color, colorScheme.primary);
       expect(visual.action, isNull);
     });
@@ -54,7 +54,7 @@ void main() {
     test('notSynced — cloud_upload, warning, attention', () {
       final visual = visualOf(const SyncStatus.notSynced(pending: 4));
 
-      expect(visual.icon, Icons.cloud_upload);
+      expect(visual.icon, Icons.cloud_upload_rounded);
       expect(visual.color, appColors.warning);
       expect(visual.needsAttention, isTrue);
       expect(visual.subtitle, contains('4'));
@@ -63,7 +63,7 @@ void main() {
     test('offline — нейтральный тон, это режим работы, а не ошибка', () {
       final visual = visualOf(const SyncStatus.offline());
 
-      expect(visual.icon, Icons.cloud_off);
+      expect(visual.icon, Icons.cloud_off_rounded);
       expect(visual.isNeutral, isTrue);
       expect(visual.color, colorScheme.onSurfaceVariant);
       expect(visual.needsAttention, isFalse);
@@ -73,7 +73,7 @@ void main() {
     test('expired — единственное error-состояние', () {
       final visual = visualOf(const SyncStatus.expired());
 
-      expect(visual.icon, Icons.lock_person);
+      expect(visual.icon, Icons.lock_person_rounded);
       expect(visual.color, colorScheme.error);
       expect(visual.action, SyncStatusAction.signIn);
       expect(visual.needsAttention, isTrue);
@@ -87,7 +87,7 @@ void main() {
       );
 
       expect(visual.color, appColors.warning);
-      expect(visual.icon, Icons.cloud_upload);
+      expect(visual.icon, Icons.cloud_upload_rounded);
       expect(visual.title, isNot(l10n.syncTitleNotSynced));
       expect(visual.action, SyncStatusAction.retry);
     });

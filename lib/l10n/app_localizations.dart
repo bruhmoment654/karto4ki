@@ -2126,6 +2126,59 @@ abstract class AppLocalizations {
   /// **'{size} MB'**
   String settingsHistorySizeMegabytes(String size);
 
+  /// No description provided for @settingsCardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get settingsCardsTitle;
+
+  /// No description provided for @settingsExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics export'**
+  String get settingsExportTitle;
+
+  /// No description provided for @settingsExportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves two CSV files: question_stats and cards. The stats file has answer counters and score components under the current weights.'**
+  String get settingsExportDescription;
+
+  /// No description provided for @settingsExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to CSV'**
+  String get settingsExportButton;
+
+  /// No description provided for @settingsExportSuccessSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported: {questionCount} questions, {cardCount} cards\n{statsFilePath}\n{cardsFilePath}'**
+  String settingsExportSuccessSnack(
+    int questionCount,
+    int cardCount,
+    String statsFilePath,
+    String cardsFilePath,
+  );
+
+  /// No description provided for @settingsExportCancelledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled'**
+  String get settingsExportCancelledSnack;
+
+  /// No description provided for @settingsExportEmptySnack.
+  ///
+  /// In en, this message translates to:
+  /// **'No data to export'**
+  String get settingsExportEmptySnack;
+
+  /// No description provided for @settingsExportFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {message}'**
+  String settingsExportFailedSnack(String message);
+
   /// No description provided for @settingsAppearanceTitle.
   ///
   /// In en, this message translates to:

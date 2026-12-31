@@ -6,6 +6,7 @@ import 'package:quizzerg/feature/sync/domain/bloc/sync_bloc.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_status_visual.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_glyph.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
 /// Компактный индикатор синхронизации для шапки главной.
@@ -18,13 +19,9 @@ class SyncStatusBadge extends StatelessWidget {
   /// Тап по индикатору — открытие диалога остаётся снаружи.
   final VoidCallback onTap;
 
-  /// Диаметр кнопки.
-  final double size;
-
   const SyncStatusBadge({
     required this.syncState,
     required this.onTap,
-    this.size = 44,
     super.key,
   });
 
@@ -35,15 +32,20 @@ class SyncStatusBadge extends StatelessWidget {
       builder: (context, state) {
         if (!state.status.isVisible) return const SizedBox.shrink();
 
-        return SyncStatusBadgeView(size: size, state: state, onTap: onTap);
+        return SyncStatusBadgeView(state: state, onTap: onTap);
       },
     );
   }
 }
 
-/// Кружок с иконкой и точкой-attention. Про блок не знает.
+/// Иконка-кнопка ступени S на тональной подложке с точкой-attention.
+/// Про блок не знает.
 class SyncStatusBadgeView extends StatelessWidget {
-  final double size;
+  static const _dotSize = 8.0;
+
+  /// Вынос точки за рамку иконки 24 — к краю подложки 40.
+  static const _dotShift = 6.0;
+
   final SyncState state;
   final VoidCallback onTap;
 
@@ -51,7 +53,6 @@ class SyncStatusBadgeView extends StatelessWidget {
   final DateTime? now;
 
   const SyncStatusBadgeView({
-    required this.size,
     required this.state,
     required this.onTap,
     this.now,
@@ -70,50 +71,32 @@ class SyncStatusBadgeView extends StatelessWidget {
       lastSyncedSource: state.lastSyncedSource,
     );
 
-    return Semantics(
-      label: visual.title,
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Stack(
-            children: [
-              SyncStatusGlyph(
-                visual: visual,
-                size: size,
-                borderRadius: BorderRadius.circular(size / 2),
-              ),
-              if (visual.needsAttention)
-                Positioned(
-                  top: 5,
-                  right: 5,
-                  child: _AttentionDot(color: visual.color),
-                ),
-            ],
-          ),
-        ),
+    // Размеры не задаём: дефолт `IconButton` — ступень S (40 / 24, нажатие
+    // 48), как у соседних кнопок шапки.
+    return IconButton(
+      onPressed: onTap,
+      tooltip: visual.title,
+      style: IconButton.styleFrom(
+        backgroundColor: SyncStatusGlyph.toneOf(visual, colorScheme),
       ),
-    );
-  }
-}
-
-class _AttentionDot extends StatelessWidget {
-  final Color color;
-
-  const _AttentionDot({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-        border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          SyncStatusGlyphIcon(visual: visual),
+          if (visual.needsAttention)
+            // Точка сидит на краю подложки: поверх глифа того же цвета она
+            // сливалась бы с ним.
+            Positioned(
+              top: -_dotShift,
+              right: -_dotShift,
+              child: ShapePlate(
+                kind: ShapePlateKind.circle,
+                size: _dotSize,
+                color: visual.color,
+                child: const SizedBox.shrink(),
+              ),
+            ),
+        ],
       ),
     );
   }

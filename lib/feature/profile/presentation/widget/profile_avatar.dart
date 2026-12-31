@@ -24,7 +24,9 @@ class ProfileAvatar extends StatelessWidget {
         width: size,
         height: size,
         child: ColoredBox(
-          color: colorScheme.primaryContainer,
+          // Верхний тон шкалы: аватар стоит на карточке `surfaceContainer`,
+          // а `primaryContainer` в монохроме с ней сливается.
+          color: colorScheme.surfaceContainerHighest,
           child: url == null || url.isEmpty
               ? _Initials(user: user, size: size)
               : CachedNetworkImage(
@@ -60,7 +62,7 @@ class _Initials extends StatelessWidget {
         style: TextStyle(
           fontSize: size * 0.37,
           fontWeight: FontWeight.w700,
-          color: colorScheme.onPrimaryContainer,
+          color: colorScheme.onSurface,
         ),
       ),
     );

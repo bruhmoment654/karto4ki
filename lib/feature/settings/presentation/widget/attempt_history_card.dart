@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:quizzerg/feature/settings/presentation/widget/attempt_history_format.dart';
+import 'package:quizzerg/feature/settings/presentation/widget/settings_action_button.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/settings_card.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/attempt_history_bloc.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/skeleton/skeleton_box.dart';
 import 'package:quizzerg/uikit/skeleton/skeleton_pulse.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -36,24 +38,31 @@ class AttemptHistoryCard extends StatelessWidget {
     };
 
     return SettingsCard(
-      icon: Icons.history,
+      icon: Icons.history_rounded,
       title: l10n.settingsHistoryTitle,
       fadeInDelay: fadeInDelay,
       children: [
         Row(
           children: [
             Expanded(
-              child: switch (state) {
-                AttemptHistoryState$Loading() => const _UsageSkeleton(),
-                AttemptHistoryState$Loaded(:final usage) => Text(
-                  AttemptHistoryFormat.usage(l10n, usage),
-                  style: theme.textTheme.titleMedium,
-                ),
-              },
+              // Размер встаёт поверх скелетона, тот гаснет под ним.
+              child: AppAnimatedSwitcher(
+                alignment: AlignmentDirectional.centerStart,
+                transition: AppSwitcherTransition.fadeOutBehind,
+                child: switch (state) {
+                  AttemptHistoryState$Loading() => const _UsageSkeleton(),
+                  AttemptHistoryState$Loaded(:final usage) => Text(
+                    AttemptHistoryFormat.usage(l10n, usage),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                },
+              ),
             ),
             const Width(12),
-            _ClearButton(
-              isClearing:
+            SettingsActionButton(
+              label: l10n.settingsHistoryClear,
+              icon: Icons.delete_rounded,
+              isLoading:
                   state is AttemptHistoryState$Loaded && state.isClearing,
               onPressed: canClear ? onClearPressed : null,
             ),
@@ -79,29 +88,6 @@ class _UsageSkeleton extends StatelessWidget {
     return const Align(
       alignment: Alignment.centerLeft,
       child: SkeletonPulse(child: SkeletonBox(width: 136, height: 20)),
-    );
-  }
-}
-
-/// Кнопка очистки: во время очистки вместо иконки — прогресс, как у экспорта.
-class _ClearButton extends StatelessWidget {
-  final bool isClearing;
-  final VoidCallback? onPressed;
-
-  const _ClearButton({required this.isClearing, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton.tonalIcon(
-      onPressed: onPressed,
-      icon: isClearing
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.delete_outline),
-      label: Text(context.l10n.settingsHistoryClear),
     );
   }
 }

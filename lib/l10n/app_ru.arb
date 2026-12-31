@@ -1238,6 +1238,46 @@
       }
     }
   },
+  "@segmentSettingsCardsAndExport": {
+    "---------": "---------",
+    "description": "Настройки: карточки и экспорт статистики"
+  },
+  "settingsCardsTitle": "Карточки",
+  "settingsExportTitle": "Экспорт статистики",
+  "settingsExportDescription": "Сохранит два CSV: question_stats и cards. В stats — счётчики ответов и компоненты score под текущими весами.",
+  "settingsExportButton": "Экспортировать в CSV",
+  "settingsExportSuccessSnack": "Экспорт: {questionCount} вопросов, {cardCount} карточек\n{statsFilePath}\n{cardsFilePath}",
+  "@settingsExportSuccessSnack": {
+    "placeholders": {
+      "questionCount": {
+        "type": "int",
+        "example": "120"
+      },
+      "cardCount": {
+        "type": "int",
+        "example": "340"
+      },
+      "statsFilePath": {
+        "type": "String",
+        "example": "/Downloads/question_stats.csv"
+      },
+      "cardsFilePath": {
+        "type": "String",
+        "example": "/Downloads/cards.csv"
+      }
+    }
+  },
+  "settingsExportCancelledSnack": "Экспорт отменён",
+  "settingsExportEmptySnack": "Нет данных для экспорта",
+  "settingsExportFailedSnack": "Ошибка экспорта: {message}",
+  "@settingsExportFailedSnack": {
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Permission denied"
+      }
+    }
+  },
   "@segmentSettingsAppearance": {
     "---------": "---------",
     "description": "Настройки: внешний вид"

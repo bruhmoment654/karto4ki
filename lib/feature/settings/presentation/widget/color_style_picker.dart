@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
+import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
@@ -24,14 +28,12 @@ class ColorStylePicker extends StatelessWidget {
     super.key,
   });
 
-  static const _spacing = 10.0;
-
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         for (final style in AppColorStyle.values) ...[
-          if (style != AppColorStyle.values.first) const Width(_spacing),
+          if (style != AppColorStyle.values.first) const Width(8),
           Expanded(
             child: _ColorStyleOption(
               style: style,
@@ -52,7 +54,8 @@ class ColorStylePicker extends StatelessWidget {
 }
 
 class _ColorStyleOption extends StatelessWidget {
-  static const _radius = BorderRadius.all(Radius.circular(16));
+  /// Отступ плитки: радиус превью = радиус плитки − отступ.
+  static const _padding = 8.0;
 
   final AppColorStyle style;
 
@@ -72,53 +75,73 @@ class _ColorStyleOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final labelColor = isSelected ? cs.onSecondaryContainer : cs.onSurface;
+    final duration = AppMotion.reduced(context)
+        ? Duration.zero
+        : AppMotion.fast;
 
+    // Выбор без обводки: тон плитки и залитая галочка на превью. Одного
+    // тона мало — в светлом монохроме тона плиток почти совпадают.
     return Semantics(
       selected: isSelected,
       button: true,
-      child: Material(
-        color: isSelected ? cs.secondaryContainer : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: _radius,
-          side: isSelected
-              ? BorderSide(color: cs.primary, width: 2)
-              : BorderSide(color: cs.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ColorStylePreview(scheme: previewScheme),
-                const Height(8),
-                // На узком экране подпись с галочкой не влезает в треть
-                // карточки — ужимаем, а не переносим посреди слова.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isSelected) ...[
-                        Icon(Icons.check, size: 16, color: labelColor),
-                        const Width(4),
-                      ],
-                      Text(
-                        _labelOf(context, style),
-                        maxLines: 1,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: labelColor,
+      child: ShapePressable.builder(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppDimens.radius16),
+        builder: (context, borderRadius) => AnimatedContainer(
+          duration: duration,
+          curve: AppMotion.emphasized,
+          padding: const EdgeInsets.all(_padding),
+          decoration: BoxDecoration(
+            color: isSelected ? cs.secondaryContainer : cs.surfaceContainerHigh,
+            borderRadius: borderRadius,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Stack(
+                children: [
+                  _ColorStylePreview(scheme: previewScheme),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: AnimatedScale(
+                      scale: isSelected ? 1 : 0,
+                      duration: duration,
+                      curve: AppMotion.emphasized,
+                      child: ShapePlate(
+                        kind: ShapePlateKind.circle,
+                        size: 20,
+                        color: cs.primary,
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: cs.onPrimary,
                         ),
                       ),
-                    ],
+                    ),
                   ),
+                ],
+              ),
+              const Height(8),
+              // На узком экране подпись не влезает в треть карточки —
+              // ужимаем, а не переносим посреди слова.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: AnimatedDefaultTextStyle(
+                  duration: duration,
+                  style: (theme.textTheme.labelLarge ?? const TextStyle())
+                      .copyWith(
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? cs.onSecondaryContainer
+                            : cs.onSurface,
+                      ),
+                  child: Text(_labelOf(context, style), maxLines: 1),
                 ),
-                const Height(2),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -154,9 +177,9 @@ class _ColorStylePreview extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-        // На чёрном фоне AMOLED край превью иначе теряется.
-        border: Border.all(color: scheme.surfaceContainerHigh),
+        // Радиус плитки минус её отступ. Край чёрного превью AMOLED
+        // даёт тон самой плитки.
+        borderRadius: BorderRadius.circular(AppDimens.radius8),
       ),
       child: Stack(
         children: [
@@ -164,12 +187,12 @@ class _ColorStylePreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < pool.length; i++) ...[
-                if (i > 0) const Height(5),
+                if (i > 0) const Height(4),
                 Expanded(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: pool[i].$1,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppDimens.radius4),
                     ),
                   ),
                 ),
@@ -184,7 +207,7 @@ class _ColorStylePreview extends StatelessWidget {
               height: _dotSize,
               decoration: BoxDecoration(
                 color: scheme.primary,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppDimens.radius4),
               ),
             ),
           ),

@@ -185,10 +185,8 @@ class SyncStatusCardView extends StatelessWidget {
 /// Круглая кнопка действия. Во время синхронизации вместо иконки крутится
 /// лоадер-«змейка», кнопка неактивна.
 class _ActionButton extends StatelessWidget {
-  static const _size = 44.0;
-
-  /// Лоадер чуть меньше кнопки, чтобы волна не упиралась в края.
-  static const _loaderSize = 26.0;
+  /// Лоадер размером с иконку: кнопка остаётся ступенью S (40 / 24).
+  static const _loaderSize = 24.0;
 
   /// `null` — действия нет (идёт синхронизация).
   final SyncStatusAction? action;
@@ -223,7 +221,7 @@ class _ActionButton extends StatelessWidget {
       tooltip: isIdle ? action.label(context.l10n) : null,
       icon: AppAnimatedSwitcher(
         child: isIdle
-            ? Icon(action.icon, key: ValueKey(action), size: 22)
+            ? Icon(action.icon, key: ValueKey(action))
             : AppWavyCircularProgress(
                 key: const ValueKey('sync_loader'),
                 value: progress,
@@ -234,7 +232,6 @@ class _ActionButton extends StatelessWidget {
               ),
       ),
       style: IconButton.styleFrom(
-        fixedSize: const Size.square(_size),
         backgroundColor: background,
         foregroundColor: foreground,
         // Во время синхронизации кнопка неактивна, но не должна сереть.

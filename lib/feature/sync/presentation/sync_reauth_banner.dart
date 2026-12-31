@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quizzerg/core/bloc/state_streamable_builder.dart';
 import 'package:quizzerg/feature/sync/domain/bloc/sync_bloc.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/motion/app_animated_size.dart';
+import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 
@@ -40,18 +43,22 @@ class _SyncReauthBannerState extends State<SyncReauthBanner> {
     return ValueListenableBuilder<bool>(
       valueListenable: _isDismissed,
       builder: (context, isDismissed, child) {
-        if (isDismissed) return const SizedBox.shrink();
-
         return StateStreamableBuilder<SyncState>(
           bloc: widget.syncState,
-          builder: (context, state) {
-            if (!state.status.isExpired) return const SizedBox.shrink();
-
-            return _Banner(
-              onSignInTap: widget.onSignInTap,
-              onLaterTap: () => _isDismissed.value = true,
-            );
-          },
+          // Баннер раскрывается и сворачивается, список под ним доезжает,
+          // а не прыгает.
+          builder: (context, state) => AppAnimatedSize(
+            child: AppAnimatedSwitcher(
+              alignment: Alignment.topCenter,
+              child: !isDismissed && state.status.isExpired
+                  ? _Banner(
+                      key: const ValueKey('sync_reauth_banner'),
+                      onSignInTap: widget.onSignInTap,
+                      onLaterTap: () => _isDismissed.value = true,
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+          ),
         );
       },
     );
@@ -62,7 +69,11 @@ class _Banner extends StatelessWidget {
   final VoidCallback onSignInTap;
   final VoidCallback onLaterTap;
 
-  const _Banner({required this.onSignInTap, required this.onLaterTap});
+  const _Banner({
+    required this.onSignInTap,
+    required this.onLaterTap,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -76,19 +87,20 @@ class _Banner extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppDimens.radius20),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              Icons.lock_person,
+              Icons.lock_person_rounded,
               size: 22,
               color: colorScheme.onErrorContainer,
             ),
             const Width(14),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -102,8 +114,7 @@ class _Banner extends StatelessWidget {
                   Text(
                     l10n.syncReauthBody,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onErrorContainer
-                          .withValues(alpha: 0.9),
+                      color: colorScheme.onErrorContainer,
                     ),
                   ),
                   const Height(12),

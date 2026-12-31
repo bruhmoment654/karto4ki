@@ -27,6 +27,7 @@ class ProfileAccountCard extends StatelessWidget {
           const Width(16),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(

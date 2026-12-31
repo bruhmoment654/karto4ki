@@ -107,6 +107,9 @@ class _CardSwipeSplashState extends State<CardSwipeSplash>
             animation: _controller,
             builder: (context, _) {
               final value = _controller.value;
+              // Кривые и длительность — литералами, не из `AppMotion`: это
+              // разовая постановка сплеша с собственным таймингом фаз,
+              // а не переход интерфейса.
               // Сжатие в карту.
               final shrink = _segment(value, 0, 0.34, Curves.easeInOutCubic);
               // Рубашка стартует вместе со сжатием и прочерчивается раньше,

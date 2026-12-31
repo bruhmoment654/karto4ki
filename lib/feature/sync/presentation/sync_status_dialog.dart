@@ -9,6 +9,7 @@ import 'package:quizzerg/feature/sync/presentation/sync_time_format.dart';
 import 'package:quizzerg/feature/sync/presentation/widget/sync_status_glyph.dart';
 import 'package:quizzerg/l10n/app_localizations.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -136,7 +137,7 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = Text(action.label(context.l10n));
-    final icon = Icon(action.icon, size: 18);
+    final icon = Icon(action.icon);
 
     if (action == SyncStatusAction.signIn) {
       return FilledButton.icon(
@@ -236,8 +237,9 @@ class _LastSyncBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(16),
+        // Блок внутри диалога (`surfaceContainerHigh`) — на шаг светлее.
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(AppDimens.radius12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,9 +262,9 @@ class _LastSyncBox extends StatelessWidget {
             AppLinearProgress(
               value: progress?.value,
               color: visual.color,
-              // Блок лежит на surfaceContainer — трек берём на тон выше,
-              // иначе полоска сливается с подложкой.
-              trackColor: theme.colorScheme.surfaceContainerHighest,
+              // Блок уже на верхнем тоне шкалы — трек берём акцентным
+              // контейнером, иначе полоска сливается с подложкой.
+              trackColor: theme.colorScheme.secondaryContainer,
               isWavy: true,
             ),
             const Height(8),

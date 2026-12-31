@@ -9,6 +9,7 @@ import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// UI дебаг-экрана. Строки не локализуются — экран только для разработки.
 class DeveloperDebugView extends StatelessWidget {
@@ -180,7 +181,7 @@ class _DebugCard extends StatelessWidget {
           Row(
             children: [
               Icon(icon, color: theme.colorScheme.primary),
-              const SizedBox(width: 12),
+              const Width(12),
               Text(title, style: theme.textTheme.titleMedium),
             ],
           ),

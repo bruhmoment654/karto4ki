@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:quizzerg/gen/assets.gen.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// Провайдер входа.
 ///
@@ -32,7 +34,8 @@ class AuthProviderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final style = isDark ? _googleDark : _googleLight;
 
     return SizedBox(
@@ -47,13 +50,17 @@ class AuthProviderButton extends StatelessWidget {
           side: BorderSide(color: style.border),
           shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          // Стиль темы, а не свой `TextStyle`: `textStyle` кнопки не
+          // наследует шрифт, и подпись выпадала из Nexa.
+          textStyle: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _Mark(isLoading: isLoading, color: style.foreground),
-            const SizedBox(width: 12),
+            const Width(12),
             // Подпись на узком экране и в длинных локалях уменьшается,
             // а не обрезается: бренд-надпись должна читаться целиком.
             Flexible(
@@ -79,10 +86,10 @@ class _Mark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return SizedBox(
-        width: 20,
-        height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2.5, color: color),
+      return AppWavyCircularProgress(
+        size: 20,
+        color: color,
+        trackColor: Colors.transparent,
       );
     }
 

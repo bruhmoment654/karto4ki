@@ -4,12 +4,13 @@ import 'package:quizzerg/feature/settings/domain/bloc/settings_bloc.dart';
 import 'package:quizzerg/feature/settings/presentation/settings_screen.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/attempt_history_card.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/color_style_picker.dart';
+import 'package:quizzerg/feature/settings/presentation/widget/settings_action_button.dart';
 import 'package:quizzerg/feature/settings/presentation/widget/settings_card.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/attempt_history_bloc.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/persistence/settings/data/settings_dto.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
-import 'package:quizzerg/uikit/appbar/karto4ki_app_bar.dart';
+import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_toggle_button_group.dart';
 import 'package:quizzerg/uikit/expandable/expandable_section.dart';
 import 'package:quizzerg/uikit/question_card/question_card.dart';
@@ -33,72 +34,83 @@ class SettingsView extends StatelessWidget {
     // приложение переключается за кадр.
     return AnimatedThemeScope(
       child: AppScaffold(
-        appBar: DefaultAppBar.withBack(
-          title: Text(context.l10n.settingsTitle),
-          onBackPressed: viewModel.onBackPressed,
-        ),
         body: StateStreamableBuilder<SettingsState>(
           bloc: viewModel.settingsState,
           builder: (context, state) => ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            padding: const EdgeInsets.only(bottom: 24),
             children: [
-              SettingsCard(
-                icon: Icons.palette,
-                title: context.l10n.settingsAppearanceTitle,
-                children: [
-                  _ThemeModeSection(
-                    viewModel: viewModel,
-                    themeMode: state.settings.themeMode,
-                  ),
-                  const Height(22),
-                  _ColorStyleSection(
-                    viewModel: viewModel,
-                    colorStyle: state.settings.colorStyle,
-                    accentColorHue: state.accentColorHue,
-                  ),
-                  const Height(22),
-                  _AccentColorSection(
-                    viewModel: viewModel,
-                    accentColorHue: state.accentColorHue,
-                    colorStyle: state.settings.colorStyle,
-                  ),
-                  const Height(22),
-                  _AnimationSpeedSection(
-                    viewModel: viewModel,
-                    animationDurationMs: state.settings.animationDurationMs,
-                  ),
-                ],
+              // Крупный заголовок слева, как на деталке группы, уезжает
+              // вместе с содержимым.
+              AppPageHeader.withBack(
+                title: context.l10n.settingsTitle,
+                onBackPressed: viewModel.onBackPressed,
               ),
-              const Height(16),
-              SettingsCard(
-                icon: Icons.dashboard_customize_outlined,
-                title: 'Карточки',
-                fadeInDelay: const Duration(milliseconds: 80),
-                children: [
-                  _CardFontSizeSection(
-                    viewModel: viewModel,
-                    cardFontSize: state.settings.cardFontSize,
-                  ),
-                ],
-              ),
-              const Height(16),
-              StateStreamableBuilder<AttemptHistoryState>(
-                bloc: viewModel.attemptHistoryState,
-                builder: (context, historyState) => AttemptHistoryCard(
-                  state: historyState,
-                  onClearPressed: viewModel.onAttemptHistoryClearPressed,
-                  fadeInDelay: const Duration(milliseconds: 160),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SettingsCard(
+                      icon: Icons.palette_rounded,
+                      title: context.l10n.settingsAppearanceTitle,
+                      children: [
+                        _ThemeModeSection(
+                          viewModel: viewModel,
+                          themeMode: state.settings.themeMode,
+                        ),
+                        const Height(22),
+                        _ColorStyleSection(
+                          viewModel: viewModel,
+                          colorStyle: state.settings.colorStyle,
+                          accentColorHue: state.accentColorHue,
+                        ),
+                        const Height(22),
+                        _AccentColorSection(
+                          viewModel: viewModel,
+                          accentColorHue: state.accentColorHue,
+                          colorStyle: state.settings.colorStyle,
+                        ),
+                        const Height(22),
+                        _AnimationSpeedSection(
+                          viewModel: viewModel,
+                          animationDurationMs:
+                              state.settings.animationDurationMs,
+                        ),
+                      ],
+                    ),
+                    const Height(16),
+                    SettingsCard(
+                      icon: Icons.dashboard_customize_rounded,
+                      title: context.l10n.settingsCardsTitle,
+                      fadeInDelay: const Duration(milliseconds: 80),
+                      children: [
+                        _CardFontSizeSection(
+                          viewModel: viewModel,
+                          cardFontSize: state.settings.cardFontSize,
+                        ),
+                      ],
+                    ),
+                    const Height(16),
+                    StateStreamableBuilder<AttemptHistoryState>(
+                      bloc: viewModel.attemptHistoryState,
+                      builder: (context, historyState) => AttemptHistoryCard(
+                        state: historyState,
+                        onClearPressed: viewModel.onAttemptHistoryClearPressed,
+                        fadeInDelay: const Duration(milliseconds: 160),
+                      ),
+                    ),
+                    const Height(16),
+                    _StatsExportCard(
+                      isExporting: state.isExporting,
+                      onPressed: viewModel.onStatsExportPressed,
+                    ),
+                    const Height(32),
+                    const SkeletonGif(),
+                    const Height(16),
+                    _VersionLabel(version: state.appVersion),
+                  ],
                 ),
               ),
-              const Height(32),
-              _StatsExportSection(
-                isExporting: state.isExporting,
-                onPressed: viewModel.onStatsExportPressed,
-              ),
-              const Height(32),
-              const SkeletonGif(),
-              const SizedBox(height: 16),
-              _VersionLabel(version: state.appVersion),
             ],
           ),
         ),
@@ -126,47 +138,36 @@ class _SettingsSectionLabel extends StatelessWidget {
   }
 }
 
-class _StatsExportSection extends StatelessWidget {
+/// Экспорт статистики — такая же карточка, как остальные блоки настроек.
+class _StatsExportCard extends StatelessWidget {
   final bool isExporting;
   final VoidCallback onPressed;
 
-  const _StatsExportSection({
-    required this.isExporting,
-    required this.onPressed,
-  });
+  const _StatsExportCard({required this.isExporting, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingsCard(
+      icon: Icons.download_rounded,
+      title: l10n.settingsExportTitle,
+      fadeInDelay: const Duration(milliseconds: 240),
       children: [
         Text(
-          'Экспорт статистики',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const Height(8),
-        Text(
-          'Сохранит два CSV: question_stats и cards. '
-          'В stats — счётчики ответов и компоненты score под текущими весами.',
+          l10n.settingsExportDescription,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        const Height(12),
-        FilledButton.tonalIcon(
-          onPressed: isExporting ? null : onPressed,
-          icon: isExporting
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.download),
-          label: const Text('Экспортировать в CSV'),
+        const Height(16),
+        SettingsActionButton(
+          label: l10n.settingsExportButton,
+          icon: Icons.download_rounded,
+          isLoading: isExporting,
+          onPressed: onPressed,
+          isExpanded: true,
         ),
       ],
     );
@@ -237,7 +238,7 @@ class _AccentSwatch extends StatelessWidget {
       height: _size,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primary,
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(AppDimens.radius4),
       ),
     );
   }
@@ -318,8 +319,8 @@ class _ThemeModeSection extends StatelessWidget {
             Expanded(child: _SettingsSectionLabel(l10n.settingsThemeTitle)),
             Text(
               _labelOf(context, themeMode),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.primary,
               ),
             ),
           ],
@@ -355,11 +356,13 @@ class _ThemeModeSection extends StatelessWidget {
   IconData _iconOf(AppThemeMode mode, {required bool isSelected}) =>
       switch (mode) {
         AppThemeMode.light =>
-          isSelected ? Icons.light_mode : Icons.light_mode_outlined,
+          isSelected ? Icons.light_mode_rounded : Icons.light_mode_outlined,
         AppThemeMode.dark =>
-          isSelected ? Icons.dark_mode : Icons.dark_mode_outlined,
+          isSelected ? Icons.dark_mode_rounded : Icons.dark_mode_outlined,
         AppThemeMode.system =>
-          isSelected ? Icons.brightness_auto : Icons.brightness_auto_outlined,
+          isSelected
+              ? Icons.brightness_auto_rounded
+              : Icons.brightness_auto_outlined,
       };
 }
 
@@ -469,9 +472,13 @@ class _AnimationSpeedSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _SettingsSectionLabel(context.l10n.profileAnimationSpeedTitle),
+            Expanded(
+              child: _SettingsSectionLabel(
+                context.l10n.profileAnimationSpeedTitle,
+              ),
+            ),
+            const Width(8),
             Text(
               context.l10n.profileAnimationDurationLabel(animationDurationMs),
               style: theme.textTheme.titleMedium?.copyWith(

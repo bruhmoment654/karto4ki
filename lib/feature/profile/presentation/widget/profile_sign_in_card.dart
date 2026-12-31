@@ -5,6 +5,7 @@ import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
+import 'package:quizzerg/uikit/shape/shape_plate.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 
@@ -34,23 +35,20 @@ class ProfileSignInCard extends StatelessWidget {
         backgroundColor: colorScheme.primaryContainer,
         child: Row(
           children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colorScheme.onPrimaryContainer.withValues(alpha: 0.16),
-              ),
-              alignment: Alignment.center,
+            ShapePlate(
+              kind: ShapePlateKind.cookie7Sided,
+              size: 60,
+              color: colorScheme.primary,
               child: Icon(
-                Icons.person,
+                Icons.person_rounded,
                 size: 30,
-                color: colorScheme.onPrimaryContainer,
+                color: colorScheme.onPrimary,
               ),
             ),
             const Width(16),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -64,14 +62,16 @@ class ProfileSignInCard extends StatelessWidget {
                   Text(
                     l10n.profileSignInSubtitle,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onPrimaryContainer
-                          .withValues(alpha: 0.8),
+                      color: colorScheme.onPrimaryContainer,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: colorScheme.onPrimaryContainer),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: colorScheme.onPrimaryContainer,
+            ),
           ],
         ),
       ),

@@ -1243,6 +1243,40 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsCardsTitle => 'Cards';
+
+  @override
+  String get settingsExportTitle => 'Statistics export';
+
+  @override
+  String get settingsExportDescription =>
+      'Saves two CSV files: question_stats and cards. The stats file has answer counters and score components under the current weights.';
+
+  @override
+  String get settingsExportButton => 'Export to CSV';
+
+  @override
+  String settingsExportSuccessSnack(
+    int questionCount,
+    int cardCount,
+    String statsFilePath,
+    String cardsFilePath,
+  ) {
+    return 'Exported: $questionCount questions, $cardCount cards\n$statsFilePath\n$cardsFilePath';
+  }
+
+  @override
+  String get settingsExportCancelledSnack => 'Export cancelled';
+
+  @override
+  String get settingsExportEmptySnack => 'No data to export';
+
+  @override
+  String settingsExportFailedSnack(String message) {
+    return 'Export failed: $message';
+  }
+
+  @override
   String get settingsAppearanceTitle => 'Appearance';
 
   @override

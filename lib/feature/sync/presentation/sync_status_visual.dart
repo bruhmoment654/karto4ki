@@ -69,7 +69,7 @@ SyncStatusVisual syncStatusVisual({
 
   return switch (status) {
     SyncStatus$Disabled() || SyncStatus$Synced() => SyncStatusVisual(
-        icon: Icons.cloud_done,
+        icon: Icons.cloud_done_rounded,
         color: appColors.success,
         title: l10n.syncTitleSynced,
         subtitle: _syncedSubtitle(
@@ -81,7 +81,7 @@ SyncStatusVisual syncStatusVisual({
         action: SyncStatusAction.sync,
       ),
     SyncStatus$Syncing(:final progress) => SyncStatusVisual(
-        icon: Icons.cloud_sync,
+        icon: Icons.cloud_sync_rounded,
         isSpinner: true,
         color: colorScheme.primary,
         title: l10n.syncTitleSyncing,
@@ -90,7 +90,7 @@ SyncStatusVisual syncStatusVisual({
             : l10n.syncSubtitleSyncingCounted(progress.done, progress.total),
       ),
     SyncStatus$NotSynced(:final pending) => SyncStatusVisual(
-        icon: Icons.cloud_upload,
+        icon: Icons.cloud_upload_rounded,
         color: appColors.warning,
         title: l10n.syncTitleNotSynced,
         subtitle: l10n.syncSubtitlePending(pending),
@@ -98,7 +98,7 @@ SyncStatusVisual syncStatusVisual({
         needsAttention: true,
       ),
     SyncStatus$Offline() => SyncStatusVisual(
-        icon: Icons.cloud_off,
+        icon: Icons.cloud_off_rounded,
         color: colorScheme.onSurfaceVariant,
         isNeutral: true,
         title: l10n.syncTitleOffline,
@@ -106,7 +106,7 @@ SyncStatusVisual syncStatusVisual({
         action: SyncStatusAction.retry,
       ),
     SyncStatus$Expired() => SyncStatusVisual(
-        icon: Icons.lock_person,
+        icon: Icons.lock_person_rounded,
         color: colorScheme.error,
         title: l10n.syncTitleExpired,
         subtitle: l10n.syncSubtitleExpired,
@@ -117,7 +117,7 @@ SyncStatusVisual syncStatusVisual({
     // Отдельного визуала под сетевую ошибку нет, поэтому рисуем как
     // «не синхронизировано», только с честным заголовком.
     SyncStatus$Failed() => SyncStatusVisual(
-        icon: Icons.cloud_upload,
+        icon: Icons.cloud_upload_rounded,
         color: appColors.warning,
         title: l10n.syncTitleFailed,
         subtitle: l10n.syncSubtitleFailed,
@@ -158,7 +158,7 @@ extension SyncStatusActionX on SyncStatusAction {
       };
 
   IconData get icon => switch (this) {
-        SyncStatusAction.sync || SyncStatusAction.retry => Icons.sync,
-        SyncStatusAction.signIn => Icons.login,
+        SyncStatusAction.sync || SyncStatusAction.retry => Icons.sync_rounded,
+        SyncStatusAction.signIn => Icons.login_rounded,
       };
 }
