@@ -196,9 +196,18 @@ class _AccuracyHero extends StatelessWidget {
             const Height(4),
             Text(
               label,
-              style: textTheme.labelMedium?.copyWith(color: secondaryColor),
+              style: textTheme.labelMedium?.copyWith(
+                color: secondaryColor,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            Text(sub, style: textTheme.bodySmall?.copyWith(color: secondaryColor)),
+            Text(
+              sub,
+              style: textTheme.bodySmall?.copyWith(
+                color: secondaryColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         ),
       ),

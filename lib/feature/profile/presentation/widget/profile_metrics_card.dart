@@ -213,7 +213,10 @@ class _Metric extends StatelessWidget {
   }) {
     final textTheme = Theme.of(context).textTheme;
 
-    return isPrimary ? textTheme.labelLarge : textTheme.labelMedium;
+    // Жирные: рядом с высокими цифрами обычный вес подписи теряется.
+    // Вес задан здесь же, где стиль меряется для раскладки плиток.
+    return (isPrimary ? textTheme.labelLarge : textTheme.labelMedium)
+        ?.copyWith(fontWeight: FontWeight.w700);
   }
 
   @override
