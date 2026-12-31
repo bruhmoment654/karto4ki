@@ -96,9 +96,16 @@ class ProfileStatsCard extends StatelessWidget {
                           ),
                           const Height(8),
                           Expanded(
-                            child: _TotalAnswers(
-                              value: summary.answersTotal,
-                              label: l10n.profileMetricAnswers,
+                            // Левый край цифры — по самой иконке метрики,
+                            // а не по её плашке-фону.
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: _MetricRow.iconInset,
+                              ),
+                              child: _TotalAnswers(
+                                value: summary.answersTotal,
+                                label: l10n.profileMetricAnswers,
+                              ),
                             ),
                           ),
                         ],
@@ -331,6 +338,10 @@ class _RenderNoIntrinsicHeight extends RenderProxyBox {
 /// Второстепенная метрика: плашка-фигура, название, «n/всего» и процент.
 class _MetricRow extends StatelessWidget {
   static const _plateSize = 40.0;
+  static const _iconSize = 18.0;
+
+  /// Отступ иконки от левого края плашки.
+  static const iconInset = (_plateSize - _iconSize) / 2;
 
   /// Фиксированная ширина под «100%», чтобы строка не дёргалась во время
   /// накрутки числа.
@@ -365,7 +376,7 @@ class _MetricRow extends StatelessWidget {
           kind: shape,
           size: _plateSize,
           color: color.withValues(alpha: 0.22),
-          child: Icon(icon, size: 18, color: color),
+          child: Icon(icon, size: _iconSize, color: color),
         ),
         const Width(12),
         Expanded(
