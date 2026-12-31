@@ -11,6 +11,7 @@ import 'package:quizzerg/feature/profile/presentation/widget/profile_sign_in_car
 import 'package:quizzerg/feature/profile/presentation/widget/profile_stats_card.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_status_card.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
@@ -45,13 +46,14 @@ class _Body extends StatelessWidget {
     return StateStreamableBuilder<ProfileState>(
       bloc: viewModel.profileState,
       builder: (context, state) => switch (state) {
-        ProfileState$Loading() =>
-          const Center(child: CircularProgressIndicator()),
+        ProfileState$Loading() => const Center(
+          child: CircularProgressIndicator(),
+        ),
         ProfileState$Error() => _ErrorContent(onRetry: viewModel.onRetryTap),
         ProfileState$Loaded(:final summary) => _LoadedContent(
-            viewModel: viewModel,
-            summary: summary,
-          ),
+          viewModel: viewModel,
+          summary: summary,
+        ),
       },
     );
   }
@@ -76,15 +78,10 @@ class _LoadedContent extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 children: AnimationConfiguration.toStaggeredList(
                   duration: const Duration(milliseconds: 375),
-                  childAnimationBuilder: (child) => StaggeredAppear(
-                    position: 0,
-                    child: child,
-                  ),
+                  childAnimationBuilder: (child) =>
+                      StaggeredAppear(position: 0, child: child),
                   children: [
-                    _IdentityBlock(
-                      viewModel: viewModel,
-                      authState: authState,
-                    ),
+                    _IdentityBlock(viewModel: viewModel, authState: authState),
                     const Height(14),
                     // Блок синхронизации есть только при сессии: гостю
                     // показывать нечего.
@@ -140,11 +137,10 @@ class _IdentityBlock extends StatelessWidget {
     return switch (authState) {
       AuthState$Unknown() => const SizedBox(height: _cardHeight),
       AuthState$Unauthorized() || AuthState$Authorizing() => ProfileSignInCard(
-          onTap: viewModel.onSignInTap,
-        ),
+        onTap: viewModel.onSignInTap,
+      ),
       AuthState$Authorized(:final user) ||
-      AuthState$Expired(:final user) =>
-        ProfileAccountCard(user: user),
+      AuthState$Expired(:final user) => ProfileAccountCard(user: user),
     };
   }
 }
@@ -257,27 +253,25 @@ class _SettingsCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final signOut = onSignOutTap;
 
-    return ContentCard(
-      type: ContentCardType.smallWide,
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
+    // Каждая строка — своя карточка: у нажатия есть контейнер, углы
+    // которого морфятся, и разделитель между строками не нужен.
+    return Column(
+      children: [
+        _SettingsTile(
+          icon: Icons.settings_outlined,
+          label: context.l10n.settingsTitle,
+          onTap: onSettingsTap,
+        ),
+        if (signOut != null) ...[
+          const Height(8),
           _SettingsTile(
-            icon: Icons.settings_outlined,
-            label: context.l10n.settingsTitle,
-            onTap: onSettingsTap,
+            icon: Icons.logout,
+            label: context.l10n.profileSignOutRow,
+            color: cs.error,
+            onTap: signOut,
           ),
-          if (signOut != null) ...[
-            Divider(height: 1, color: cs.outlineVariant, indent: 16, endIndent: 16),
-            _SettingsTile(
-              icon: Icons.logout,
-              label: context.l10n.profileSignOutRow,
-              color: cs.error,
-              onTap: signOut,
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
@@ -301,9 +295,12 @@ class _SettingsTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final foreground = color ?? cs.onSurfaceVariant;
 
-    return ShapePressable(
+    return ShapePressable.builder(
       onTap: onTap,
-      child: Padding(
+      borderRadius: BorderRadius.circular(AppDimens.radius16),
+      builder: (context, borderRadius) => ContentCard(
+        type: ContentCardType.smallWide,
+        borderRadius: borderRadius,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         child: Row(
           children: [
