@@ -522,35 +522,38 @@ class _StatsCard extends StatelessWidget {
                         ],
                       ),
                       const Height(8),
-                      // Шеврон стоит в строке счётчиков, по центру карточки:
-                      // карточки с ним и без него одной высоты.
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Row(
+                      // Шеврон стоит в строке счётчиков, по центру свободного
+                      // места справа от них: карточки с ним и без него одной
+                      // высоты, и на плашки счётчиков он не наезжает.
+                      Row(
                             children: [
                               _MiniStat(
                                 icon: Icons.check_circle,
                                 value: stat.totalCorrect,
                                 color: colors.success,
                               ),
-                              const Width(16),
+                              const Width(8),
                               _MiniStat(
                                 icon: Icons.cancel,
                                 value: stat.totalIncorrect,
                                 color: cs.error,
                               ),
-                              const Width(16),
+                              const Width(8),
                               _MiniStat(
                                 icon: Icons.local_fire_department,
                                 value: stat.streak,
                                 color: cs.primary,
                               ),
+                              if (canToggle)
+                                Expanded(
+                                  child: Center(
+                                    child: _ExpandIndicator(
+                                      isExpanded: isExpanded,
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
-                          if (canToggle) _ExpandIndicator(isExpanded: isExpanded),
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -638,19 +641,30 @@ class _MiniStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: color),
-        const Width(4),
-        Text(
-          '$value',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
-              ),
+    // Счётчик лежит на своей плашке на шаг светлее карточки: без неё строка
+    // выглядела плоской.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(AppDimens.radius8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: color),
+            const Width(4),
+            Text(
+              '$value',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
