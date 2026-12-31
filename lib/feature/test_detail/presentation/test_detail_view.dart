@@ -16,7 +16,6 @@ import 'package:quizzerg/uikit/buttons/app_fab.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
-import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
@@ -436,22 +435,8 @@ class _HeaderSpace extends StatelessWidget {
   /// Поля области нажатия названия по горизонтали.
   static const _titlePressPadding = 12.0;
 
-  /// Область нажатия иконки-кнопки в строке кнопок.
-  static const _toolbarButtonSize = 48.0;
-
-  /// Правый край области нажатия «назад».
-  static const _backButtonRight = (kToolbarHeight + _toolbarButtonSize) / 2;
-
-  /// Доля сворачивания, к которой название уже сдвинулось вправо.
-  /// Сдвиг опережает подъём: название успевает уйти
-  /// из-под кнопки «назад» раньше, чем поднимется на её высоту.
-  static const _leadSpan = 0.6;
-
   /// Доля сворачивания, с которой название начинает уменьшаться.
   static const _shrinkDelay = 0.5;
-
-  /// Доля сворачивания, с которой название начинает подниматься.
-  static const _riseDelay = 0.15;
 
   /// Доля сворачивания, к которой счётчик карточек уже погас.
   static const _subtitleHiddenAt = 0.25;
@@ -511,10 +496,11 @@ class _HeaderSpace extends StatelessWidget {
     final collapse = range <= 0
         ? 0.0
         : (1 - (currentExtent - minExtent) / range).clamp(0.0, 1.0);
-    final lead = AppMotion.emphasized.transform(
-      (collapse / _leadSpan).clamp(0.0, 1.0),
-    );
-    final rise = ((collapse - _riseDelay) / (1 - _riseDelay)).clamp(0.0, 1.0);
+    // Сдвиг вправо и подъём идут одной и той же долей сворачивания:
+    // название едет по прямой. На части пути его угол проходит у стрелки
+    // «назад» — так решил владелец; касания в полёте название не ловит.
+    final lead = collapse;
+    final rise = collapse;
     // Масштаб меняется во второй половине сворачивания и линейно по пальцу:
     // в начале прокрутки название только сдвигается, уменьшается — в конце.
     final shrink =
@@ -531,15 +517,9 @@ class _HeaderSpace extends StatelessWidget {
         titleGap;
     final collapsedBottom = topInset +
         (kToolbarHeight + collapsedTitleScale * titleExtent) / 2;
-    final scaledTitleExtent = scale * titleExtent;
     var bottom = lerpDouble(expandedBottom, collapsedBottom, rise)!;
     // Название не ложится на нижний край шапки…
     bottom = math.min(bottom, math.max(currentExtent - _edgeGap, collapsedBottom));
-    // …и не заходит на область нажатия «назад», пока стоит под ней.
-    final backButtonBottom = topInset + _backButtonRight;
-    if (left < _backButtonRight) {
-      bottom = math.max(bottom, backButtonBottom + scaledTitleExtent);
-    }
 
     final titlePressTop = isTallTitle ? 0.0 : titleBlockPadding;
     final subtitleOpacity = (1 - collapse / _subtitleHiddenAt).clamp(0.0, 1.0);

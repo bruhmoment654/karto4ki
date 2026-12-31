@@ -408,7 +408,6 @@ void main() {
           half.center.dy,
           inExclusiveRange(_topInset + 28, expanded.center.dy),
         );
-        expect(half.overlaps(backButton), isFalse);
         expect(find.text(shownTitle), findsOneWidget);
         // Счётчик к этому времени погас и в строку кнопок не едет.
         expect(find.text('20 карточек'), findsNothing);
@@ -433,7 +432,7 @@ void main() {
 
       for (final textScale in [1.0, 2.0]) {
         testWidgets(
-          '${titleFont.name}: в полёте название не заходит на «назад» и не '
+          '${titleFont.name}: в полёте название едет по прямой и не '
           'выходит из шапки, масштаб $textScale',
           (tester) async {
             await pumpView(
@@ -447,13 +446,29 @@ void main() {
                 .state<ScrollableState>(find.byType(Scrollable).first)
                 .position;
 
+            // ignore: cascade_invocations
+            position.jumpTo(0);
+            await tester.pump();
+            final start = tester.getRect(title()).bottomLeft;
+            position.jumpTo(range);
+            await tester.pump();
+            final end = tester.getRect(title()).bottomLeft;
+
             var previousLeft = 0.0;
             for (var step = 0; step <= 48; step++) {
               position.jumpTo(range * step / 48);
               await tester.pump();
               final rect = tester.getRect(title());
 
-              expect(rect.overlaps(backButton), isFalse, reason: 'шаг $step');
+              // Левый нижний угол — точка привязки масштаба — лежит на
+              // отрезке между раскрытым и свёрнутым положением. Область
+              // «назад» название по дороге задевает: так решил владелец.
+              final onLine = Offset.lerp(start, end, step / 48)!;
+              expect(
+                (rect.bottomLeft - onLine).distance,
+                lessThan(0.5),
+                reason: 'шаг $step',
+              );
               expect(
                 rect.bottom,
                 lessThanOrEqualTo(_topInset + headerHeight(tester) + 0.01),
