@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -69,6 +70,12 @@ class _QuestionStatsScreenState extends State<QuestionStatsScreen>
         );
   }
 
+  /// Статистика появляется после прохождения теста, а тесты — на «Главной».
+  @override
+  void onGoHomePressed() {
+    context.tabsRouter.setActiveIndex(0);
+  }
+
   @override
   void onRetryTap() {
     context.read<QuestionStatsBloc>().add(const QuestionStatsEvent.started());
@@ -128,4 +135,7 @@ abstract interface class IQuestionStatsViewModel {
   void onScrollToTopTap();
   void onSearchChanged(String value);
   void onSearchCleared();
+
+  /// Перейти на вкладку «Главная» — действие пустого состояния.
+  void onGoHomePressed();
 }

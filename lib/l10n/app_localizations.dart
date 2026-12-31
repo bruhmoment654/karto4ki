@@ -926,11 +926,23 @@ abstract class AppLocalizations {
   /// **'Statistics'**
   String get questionStatsTitle;
 
+  /// No description provided for @questionStatsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics yet'**
+  String get questionStatsEmptyTitle;
+
   /// No description provided for @questionStatsEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'No statistics yet.\nComplete a test to start tracking.'**
+  /// **'Complete a test and statistics for every card will appear here.'**
   String get questionStatsEmptyMessage;
+
+  /// No description provided for @questionStatsEmptyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to groups'**
+  String get questionStatsEmptyAction;
 
   /// No description provided for @questionStatsCorrectLabel.
   ///
@@ -997,6 +1009,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing found'**
   String get questionStatsSearchEmpty;
+
+  /// No description provided for @questionStatsSearchEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches for “{query}”'**
+  String questionStatsSearchEmptyMessage(String query);
+
+  /// No description provided for @questionStatsSearchReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset search'**
+  String get questionStatsSearchReset;
 
   /// No description provided for @questionStatsTotalCount.
   ///

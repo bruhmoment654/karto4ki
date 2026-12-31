@@ -9,12 +9,16 @@ import 'package:quizzerg/feature/question_stats/domain/entity/question_stats_sor
 import 'package:quizzerg/feature/question_stats/presentation/question_stats_screen.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
+import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
+import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
 import 'package:quizzerg/uikit/motion/count_up_text.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/progress/wave_fill_bar.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
+import 'package:quizzerg/uikit/shape/shape_plate.dart';
+import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
 class QuestionStatsView extends StatelessWidget {
@@ -47,7 +51,9 @@ class _Body extends StatelessWidget {
             failure: failure,
             onRetry: viewModel.onRetryTap,
           ),
-        QuestionStatsState$Loaded(hasAnyStats: false) => _EmptyContent(),
+        QuestionStatsState$Loaded(hasAnyStats: false) => _EmptyContent(
+            onGoHomePressed: viewModel.onGoHomePressed,
+          ),
         QuestionStatsState$Loaded() => _LoadedContent(
             viewModel: viewModel,
             state: state,
@@ -79,7 +85,10 @@ class _LoadedContent extends StatelessWidget {
         ),
         Expanded(
           child: stats.isEmpty
-              ? _SearchEmptyContent()
+              ? _SearchEmptyContent(
+                  query: query,
+                  onResetPressed: viewModel.onSearchCleared,
+                )
               : AnimationLimiter(
                   child: CustomScrollView(
                     controller: viewModel.scrollController,
@@ -218,32 +227,64 @@ class _InfoPanel extends StatelessWidget {
   }
 }
 
+/// Данные есть, но поиск ничего не нашёл: поле поиска остаётся на экране,
+/// действие сбрасывает запрос.
 class _SearchEmptyContent extends StatelessWidget {
+  static const _messageMaxWidth = 240.0;
+
+  final String query;
+  final VoidCallback onResetPressed;
+
+  const _SearchEmptyContent({
+    required this.query,
+    required this.onResetPressed,
+  });
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.search_off,
-              size: 48,
-              color: theme.colorScheme.onSurfaceVariant,
+    // Прижат к верху: под клавиатурой центр уезжает.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 60, 24, 24),
+      child: Column(
+        children: [
+          ShapePlate(
+            kind: ShapePlateKind.circle,
+            size: 72,
+            color: cs.surfaceContainerHigh,
+            child: Icon(
+              Icons.search_off_rounded,
+              size: 32,
+              color: cs.onSurfaceVariant,
             ),
-            const SizedBox(height: 12),
-            Text(
-              context.l10n.questionStatsSearchEmpty,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+          ),
+          const Height(16),
+          Text(
+            l10n.questionStatsSearchEmpty,
+            textAlign: TextAlign.center,
+            style: textTheme.titleMedium,
+          ),
+          const Height(4),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _messageMaxWidth),
+            child: Text(
+              l10n.questionStatsSearchEmptyMessage(query),
               textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
-          ],
-        ),
+          ),
+          const Height(16),
+          Karto4kiButton(
+            label: l10n.questionStatsSearchReset,
+            variant: Karto4kiButtonVariant.ghost,
+            onPressed: onResetPressed,
+          ),
+        ],
       ),
     );
   }
@@ -310,22 +351,29 @@ class _ErrorContent extends StatelessWidget {
   }
 }
 
+/// Статистики ещё нет: создавать здесь нечего, действие ведёт к группам.
 class _EmptyContent extends StatelessWidget {
+  final VoidCallback onGoHomePressed;
+
+  const _EmptyContent({required this.onGoHomePressed});
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = context.l10n;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          context.l10n.questionStatsEmptyMessage,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+    return Column(
+      children: [
+        AppPageHeader(title: l10n.questionStatsTitle),
+        Expanded(
+          child: AppEmptyState(
+            title: l10n.questionStatsEmptyTitle,
+            message: l10n.questionStatsEmptyMessage,
+            primaryLabel: l10n.questionStatsEmptyAction,
+            primaryIcon: Icons.play_arrow_rounded,
+            onPrimaryPressed: onGoHomePressed,
           ),
-          textAlign: TextAlign.center,
         ),
-      ),
+      ],
     );
   }
 }

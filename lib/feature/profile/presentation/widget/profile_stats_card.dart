@@ -173,7 +173,7 @@ class _AccuracyHero extends StatelessWidget {
               color: colors.success,
             ),
           ),
-          const Height(3),
+          const Height(4),
           Text(
             label,
             style: textTheme.labelMedium?.copyWith(color: secondaryColor),
@@ -222,10 +222,9 @@ class _MetricRow extends StatelessWidget {
           kind: shape,
           size: _plateSize,
           color: color.withValues(alpha: 0.22),
-          isRotating: true,
           child: Icon(icon, size: 18, color: color),
         ),
-        const Width(11),
+        const Width(12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +237,7 @@ class _MetricRow extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const Height(1),
+              const Height(2),
               Text(
                 sub,
                 style: textTheme.bodySmall?.copyWith(

@@ -469,8 +469,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get questionStatsTitle => 'Статистика';
 
   @override
+  String get questionStatsEmptyTitle => 'Статистики пока нет';
+
+  @override
   String get questionStatsEmptyMessage =>
-      'Статистика пока пуста.\nПройдите тест, чтобы начать отслеживание.';
+      'Пройдите тест — здесь появится статистика по каждой карточке.';
+
+  @override
+  String get questionStatsEmptyAction => 'К группам';
 
   @override
   String get questionStatsCorrectLabel => 'Правильно';
@@ -506,6 +512,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get questionStatsSearchEmpty => 'Ничего не найдено';
+
+  @override
+  String questionStatsSearchEmptyMessage(String query) {
+    return 'По запросу «$query» совпадений нет';
+  }
+
+  @override
+  String get questionStatsSearchReset => 'Сбросить поиск';
 
   @override
   String questionStatsTotalCount(int count) {

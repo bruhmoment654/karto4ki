@@ -10,6 +10,7 @@ import 'package:quizzerg/feature/profile/presentation/widget/profile_sign_in_car
 import 'package:quizzerg/feature/profile/presentation/widget/profile_stats_card.dart';
 import 'package:quizzerg/feature/sync/presentation/sync_status_card.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/app_page_header.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
@@ -167,7 +168,6 @@ class _StreakCard extends StatelessWidget {
                 kind: ShapePlateKind.cookie7Sided,
                 size: 48,
                 color: cs.tertiaryContainer,
-                isRotating: true,
                 child: Icon(
                   Icons.local_fire_department,
                   size: 22,
@@ -243,7 +243,11 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
+/// Сводные числа: главная плитка «Всего ответов» на всю ширину и сетка
+/// 2×2 из второстепенных. Значение крупно, метка под ним.
 class _ExtraMetricsCard extends StatelessWidget {
+  static const _gap = 8.0;
+
   final ProfileSummaryEntity summary;
 
   const _ExtraMetricsCard({required this.summary});
@@ -251,32 +255,39 @@ class _ExtraMetricsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final avg = summary.avgAnswersPerDay;
 
     return ContentCard(
       type: ContentCardType.large,
+      padding: const EdgeInsets.all(_gap),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _MetricRow(
+          _MetricTile(
             label: l10n.profileMetricAnswers,
-            value: '${summary.answersTotal}',
+            value: summary.answersTotal,
+            isPrimary: true,
           ),
-          _MetricRow(
-            label: l10n.profileMetricCards,
-            value: '${summary.totalCards}',
+          const Height(_gap),
+          _MetricTileRow(
+            start: _MetricTile(
+              label: l10n.profileMetricCards,
+              value: summary.totalCards,
+            ),
+            end: _MetricTile(
+              label: l10n.profileMetricWeak,
+              value: summary.weakCardsCount,
+            ),
           ),
-          _MetricRow(
-            label: l10n.profileMetricWeak,
-            value: '${summary.weakCardsCount}',
-          ),
-          _MetricRow(
-            label: l10n.profileMetricActiveDays,
-            value: '${summary.activeDaysCount}',
-          ),
-          _MetricRow(
-            label: l10n.profileMetricAvgPerDay,
-            value: avg.toStringAsFixed(1),
-            isLast: true,
+          const Height(_gap),
+          _MetricTileRow(
+            start: _MetricTile(
+              label: l10n.profileMetricActiveDays,
+              value: summary.activeDaysCount,
+            ),
+            end: _MetricTile(
+              label: l10n.profileMetricAvgPerDay,
+              text: summary.avgAnswersPerDay.toStringAsFixed(1),
+            ),
           ),
         ],
       ),
@@ -284,41 +295,84 @@ class _ExtraMetricsCard extends StatelessWidget {
   }
 }
 
-class _MetricRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool isLast;
+/// Две плитки равной ширины и высоты.
+class _MetricTileRow extends StatelessWidget {
+  final Widget start;
+  final Widget end;
 
-  const _MetricRow({
+  const _MetricTileRow({required this.start, required this.end});
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: start),
+          const Width(_ExtraMetricsCard._gap),
+          Expanded(child: end),
+        ],
+      ),
+    );
+  }
+}
+
+/// Плитка метрики. Целое [value] накручивается при появлении; дробное
+/// значение передаётся готовой строкой [text].
+class _MetricTile extends StatelessWidget {
+  final String label;
+  final int? value;
+  final String? text;
+  final bool isPrimary;
+
+  const _MetricTile({
     required this.label,
-    required this.value,
-    this.isLast = false,
-  });
+    this.value,
+    this.text,
+    this.isPrimary = false,
+  }) : assert(
+          (value == null) != (text == null),
+          'нужно ровно одно из value и text',
+        );
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final value = this.value;
+    final foreground = isPrimary ? cs.onPrimaryContainer : cs.onSurface;
+    final valueStyle =
+        (isPrimary ? textTheme.headlineMedium : textTheme.titleLarge)?.copyWith(
+      fontWeight: isPrimary ? FontWeight.w800 : FontWeight.w700,
+      color: foreground,
+    );
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isPrimary ? cs.primaryContainer : cs.surfaceContainerHigh,
+        // Радиус карточки 28 минус её отступ 8.
+        borderRadius: BorderRadius.circular(AppDimens.radius20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (value != null)
+              CountUpText(value: value, style: valueStyle)
+            else
+              Text(text ?? '', style: valueStyle),
+            const Height(2),
+            Text(
               label,
-              style: textTheme.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelMedium?.copyWith(
+                color: isPrimary ? foreground : cs.onSurfaceVariant,
               ),
             ),
-          ),
-          Text(
-            value,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

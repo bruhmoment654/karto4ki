@@ -468,8 +468,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get questionStatsTitle => 'Statistics';
 
   @override
+  String get questionStatsEmptyTitle => 'No statistics yet';
+
+  @override
   String get questionStatsEmptyMessage =>
-      'No statistics yet.\nComplete a test to start tracking.';
+      'Complete a test and statistics for every card will appear here.';
+
+  @override
+  String get questionStatsEmptyAction => 'Go to groups';
 
   @override
   String get questionStatsCorrectLabel => 'Correct';
@@ -505,6 +511,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get questionStatsSearchEmpty => 'Nothing found';
+
+  @override
+  String questionStatsSearchEmptyMessage(String query) {
+    return 'No matches for “$query”';
+  }
+
+  @override
+  String get questionStatsSearchReset => 'Reset search';
 
   @override
   String questionStatsTotalCount(int count) {

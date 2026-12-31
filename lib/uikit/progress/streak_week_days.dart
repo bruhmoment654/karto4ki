@@ -5,13 +5,14 @@ import 'package:quizzerg/uikit/spacing/height.dart';
 /// Неделя стрика: семь дней Пн..Вс, у каждого фигура Material 3 Expressive
 /// и подпись дня под ней.
 ///
-/// Состояние дня читается по форме и заливке, а не только по цвету:
+/// Обводок нет: состояние дня читается по форме, заливке и размеру фигуры.
 /// - день с прохождением — залитая «печенька» с огоньком;
-/// - сегодня с прохождением — крупная залитая «вспышка» с огоньком;
-/// - сегодня без прохождения — кольцо с контурным огоньком: день ещё можно
-///   засчитать;
+/// - сегодня с прохождением — крупная залитая «вспышка» с огоньком,
+///   единственная вращающаяся фигура;
+/// - сегодня без прохождения — крупная «печенька» в тоне выбора с контурным
+///   огоньком: день ещё можно засчитать;
 /// - пропущенный день — бледный круг с чертой;
-/// - будущий день — пустой контур.
+/// - будущий день — маленький пустой круг.
 ///
 /// [activity] и [dayLabels] должны быть длиной 7 (Пн..Вс).
 class StreakWeekDays extends StatelessWidget {
@@ -85,12 +86,6 @@ class _Day extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final isToday =
         status == _DayStatus.todayDone || status == _DayStatus.todayPending;
-    final labelColor = switch (status) {
-      _DayStatus.future => cs.onSurfaceVariant.withValues(alpha: 0.6),
-      _DayStatus.missed => cs.onSurfaceVariant,
-      _ => cs.onSurface,
-    };
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -109,7 +104,7 @@ class _Day extends StatelessWidget {
           overflow: TextOverflow.clip,
           softWrap: false,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: labelColor,
+            color: isToday ? cs.onSurface : cs.onSurfaceVariant,
             fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
           ),
         ),
@@ -121,6 +116,7 @@ class _Day extends StatelessWidget {
 class _DayShape extends StatelessWidget {
   static const _size = 32.0;
   static const _todaySize = StreakWeekDays._slotSize;
+  static const _futureSize = 24.0;
 
   final _DayStatus status;
 
@@ -152,14 +148,16 @@ class _DayShape extends StatelessWidget {
           color: cs.onTertiary,
         ),
       ),
-      _DayStatus.todayPending => _Ring(
+      _DayStatus.todayPending => ShapePlate(
+        kind: ShapePlateKind.cookie7Sided,
         size: _todaySize,
-        color: cs.tertiary,
-        width: 2,
+        // Тон выбора, а не tertiaryContainer: в монохроме и AMOLED тот почти
+        // равен фону карточки, и плашка «сегодня» пропадает.
+        color: cs.secondaryContainer,
         child: Icon(
           Icons.local_fire_department_outlined,
           size: 20,
-          color: cs.tertiary,
+          color: cs.onSecondaryContainer,
         ),
       ),
       _DayStatus.missed => ShapePlate(
@@ -168,40 +166,12 @@ class _DayShape extends StatelessWidget {
         color: cs.surfaceContainerHighest,
         child: Icon(Icons.remove, size: 16, color: cs.onSurfaceVariant),
       ),
-      _DayStatus.future => _Ring(
-        size: _size,
-        color: cs.outlineVariant,
-        width: 1.5,
+      _DayStatus.future => ShapePlate(
+        kind: ShapePlateKind.circle,
+        size: _futureSize,
+        color: cs.surfaceContainerHigh,
+        child: const SizedBox.shrink(),
       ),
     };
-  }
-}
-
-/// Круг-контур без заливки.
-class _Ring extends StatelessWidget {
-  final double size;
-  final Color color;
-  final double width;
-  final Widget? child;
-
-  const _Ring({
-    required this.size,
-    required this.color,
-    required this.width,
-    this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: width),
-      ),
-      child: child,
-    );
   }
 }

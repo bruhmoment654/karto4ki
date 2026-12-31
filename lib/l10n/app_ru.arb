@@ -747,7 +747,9 @@
     "description": "Статистика вопросов"
   },
   "questionStatsTitle": "Статистика",
-  "questionStatsEmptyMessage": "Статистика пока пуста.\nПройдите тест, чтобы начать отслеживание.",
+  "questionStatsEmptyTitle": "Статистики пока нет",
+  "questionStatsEmptyMessage": "Пройдите тест — здесь появится статистика по каждой карточке.",
+  "questionStatsEmptyAction": "К группам",
   "questionStatsCorrectLabel": "Правильно",
   "questionStatsIncorrectLabel": "Неправильно",
   "questionStatsStreakLabel": "Серия",
@@ -766,6 +768,15 @@
     }
   },
   "questionStatsSearchEmpty": "Ничего не найдено",
+  "questionStatsSearchEmptyMessage": "По запросу «{query}» совпадений нет",
+  "@questionStatsSearchEmptyMessage": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "questionStatsSearchReset": "Сбросить поиск",
   "questionStatsTotalCount": "Всего: {count}",
   "@questionStatsTotalCount": {
     "placeholders": {

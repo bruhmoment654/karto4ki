@@ -309,7 +309,9 @@
     "description": "Question stats"
   },
   "questionStatsTitle": "Statistics",
-  "questionStatsEmptyMessage": "No statistics yet.\nComplete a test to start tracking.",
+  "questionStatsEmptyTitle": "No statistics yet",
+  "questionStatsEmptyMessage": "Complete a test and statistics for every card will appear here.",
+  "questionStatsEmptyAction": "Go to groups",
   "questionStatsCorrectLabel": "Correct",
   "questionStatsIncorrectLabel": "Incorrect",
   "questionStatsStreakLabel": "Streak",
@@ -328,6 +330,15 @@
     }
   },
   "questionStatsSearchEmpty": "Nothing found",
+  "questionStatsSearchEmptyMessage": "No matches for “{query}”",
+  "@questionStatsSearchEmptyMessage": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "questionStatsSearchReset": "Reset search",
   "questionStatsTotalCount": "Total: {count}",
   "@questionStatsTotalCount": {
     "placeholders": {
