@@ -1227,9 +1227,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get groupsListTitle => 'Мои группы';
 
   @override
-  String get groupsListSubtitle => 'Группы тестов для обучения по карточкам';
-
-  @override
   String get syncSubtitleSyncedNoTime => 'Все изменения на сервере';
 
   @override

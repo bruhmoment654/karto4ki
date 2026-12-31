@@ -1178,7 +1178,6 @@
   "syncReauthLater": "Позже",
   "syncReauthSignIn": "Войти",
   "groupsListTitle": "Мои группы",
-  "groupsListSubtitle": "Группы тестов для обучения по карточкам",
   "syncSubtitleSyncedNoTime": "Все изменения на сервере",
   "@segmentSettingsHistory": {
     "---------": "---------",

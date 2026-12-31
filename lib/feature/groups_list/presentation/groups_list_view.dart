@@ -96,9 +96,8 @@ class _GroupsHeaderSliver extends StatelessWidget {
 
           return AppPageHeader(
             title: context.l10n.groupsListTitle,
-            subtitle: isReordering
-                ? context.l10n.commonReorderHint
-                : context.l10n.groupsListSubtitle,
+            // Вне режима под заголовком ничего нет.
+            subtitle: isReordering ? context.l10n.commonReorderHint : null,
             action: AppHeaderModeAction(
               isEditing: isReordering,
               doneKey: const ValueKey('groups_reorder_done'),

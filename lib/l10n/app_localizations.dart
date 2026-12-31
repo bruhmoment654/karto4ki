@@ -2030,12 +2030,6 @@ abstract class AppLocalizations {
   /// **'My groups'**
   String get groupsListTitle;
 
-  /// No description provided for @groupsListSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Test groups for flashcard learning'**
-  String get groupsListSubtitle;
-
   /// No description provided for @syncSubtitleSyncedNoTime.
   ///
   /// In en, this message translates to:

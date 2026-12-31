@@ -732,7 +732,6 @@
   "syncReauthLater": "Later",
   "syncReauthSignIn": "Sign in",
   "groupsListTitle": "My groups",
-  "groupsListSubtitle": "Test groups for flashcard learning",
   "syncSubtitleSyncedNoTime": "All changes are on the server",
   "@segmentSettingsHistory": {
     "---------": "---------",

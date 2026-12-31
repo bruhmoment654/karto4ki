@@ -36,7 +36,7 @@ Widget _headers({ThemeData? theme}) => Builder(
                 title: 'Мои группы',
                 subtitle: isEditing
                     ? 'Перетащите, чтобы изменить порядок'
-                    : 'Группы тестов для обучения по карточкам',
+                    : null,
                 action: _action(
                   isEditing: isEditing,
                   icon: Icons.swap_vert_rounded,
@@ -90,5 +90,55 @@ void main() {
 
     expect(await sizeOf(isEditing: false), const Size(40, 40));
     expect(await sizeOf(isEditing: true), const Size(52, 40));
+  });
+
+  testWidgets('подсказка режима раздвигает шапку плавно, а не рывком', (
+    tester,
+  ) async {
+    Future<void> pumpHeader({required bool isEditing}) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          // Как на экране: шапка лежит в прокручиваемом списке и сама
+          // выбирает высоту.
+          body: SingleChildScrollView(
+            child: AppPageHeader(
+              title: 'Мои группы',
+              subtitle: isEditing ? 'Перетащите, чтобы изменить порядок' : null,
+              action: _action(
+                isEditing: isEditing,
+                icon: Icons.swap_vert_rounded,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    double height() => tester.getSize(find.byType(AppPageHeader)).height;
+
+    await pumpHeader(isEditing: false);
+    await tester.pumpAndSettle();
+    final collapsed = height();
+
+    await pumpHeader(isEditing: true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final opening = height();
+    await tester.pumpAndSettle();
+    final expanded = height();
+
+    expect(expanded, greaterThan(collapsed));
+    expect(opening, greaterThan(collapsed));
+    expect(opening, lessThan(expanded));
+
+    await pumpHeader(isEditing: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final closing = height();
+    await tester.pumpAndSettle();
+
+    expect(closing, lessThan(expanded));
+    expect(closing, greaterThan(collapsed));
+    expect(height(), collapsed);
   });
 }

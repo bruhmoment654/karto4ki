@@ -1183,9 +1183,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupsListTitle => 'My groups';
 
   @override
-  String get groupsListSubtitle => 'Test groups for flashcard learning';
-
-  @override
   String get syncSubtitleSyncedNoTime => 'All changes are on the server';
 
   @override

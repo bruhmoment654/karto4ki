@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/skeleton_gif/skeleton_gif.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
@@ -47,15 +49,12 @@ class AppPageHeader extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.mutedForeground,
-                    ),
+                _CollapsibleSubtitle(
+                  subtitle: subtitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.mutedForeground,
                   ),
-                ],
+                ),
               ],
             ),
           ),
@@ -88,6 +87,48 @@ class AppPageHeader extends StatelessWidget {
       foregroundColor: foregroundColor,
       subtitleColor: subtitleColor,
       key: key,
+    );
+  }
+}
+
+/// Подзаголовок, который может появляться и пропадать (подсказка режима
+/// редактирования): высота шапки доезжает, а не прыгает.
+///
+/// Раскрытие — по высоте через [SizeTransition], а не `AnimatedSize`: рядом
+/// в шапке в тот же момент меняет ширину действие, ширина колонки плывёт
+/// каждый кадр, и `AnimatedSize` из-за этого бросает анимацию и встаёт сразу
+/// в конечный размер.
+class _CollapsibleSubtitle extends StatelessWidget {
+  final String? subtitle;
+  final TextStyle? style;
+
+  const _CollapsibleSubtitle({required this.subtitle, required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = subtitle;
+
+    return AnimatedSwitcher(
+      duration: AppMotion.reduced(context)
+          ? Duration.zero
+          : AppAnimatedSwitcher.duration,
+      switchInCurve: AppMotion.emphasized,
+      switchOutCurve: AppMotion.emphasized,
+      transitionBuilder: (child, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topLeft,
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        children: [...previousChildren, ?currentChild],
+      ),
+      child: text == null
+          ? const SizedBox.shrink()
+          : Padding(
+              key: ValueKey(text),
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(text, style: style),
+            ),
     );
   }
 }
