@@ -21,6 +21,7 @@ import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
+import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 /// UI layer for test detail screen.
 ///
@@ -262,6 +263,11 @@ class _TestDetailHeader extends StatelessWidget {
 
     return SliverAppBar(
       backgroundColor: colors.heroContainer,
+      // Шапка цветная и в тёмной теме яркая: иконки статус-бара подбираются
+      // под её тон, а не под тему, иначе сливаются с фоном.
+      systemOverlayStyle: AppTheme.systemOverlayStyle(
+        ThemeData.estimateBrightnessForColor(colors.heroContainer),
+      ),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
