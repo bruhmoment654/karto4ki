@@ -17,9 +17,11 @@ import 'package:quizzerg/feature/tinder_test/presentation/widget/results_content
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/appbar/karto4ki_app_bar.dart';
+import 'package:quizzerg/uikit/empty_state/app_empty_state.dart';
 import 'package:quizzerg/uikit/m3e/m3e_scope.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
+import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
 import 'package:quizzerg/uikit/question_card/swipable_card_wrapper.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -57,15 +59,14 @@ class _Body extends StatelessWidget {
     final body = switch (state) {
       TinderTestState$Initial() || TinderTestState$Loading() => const Center(
           key: ValueKey('loading'),
-          child: CircularProgressIndicator(),
+          child: AppLoadingIndicator(size: 48),
         ),
       TinderTestState$Empty() => _EmptyContent(
           key: const ValueKey('empty'),
           viewModel: viewModel,
         ),
-      TinderTestState$Error(:final message) => _ErrorContent(
+      TinderTestState$Error() => _ErrorContent(
           key: const ValueKey('error'),
-          message: message,
           viewModel: viewModel,
         ),
       TinderTestState$InProgress(
@@ -100,7 +101,7 @@ class _Body extends StatelessWidget {
         TinderTestState$Completed() => DefaultAppBar(
             title: Text(context.l10n.tinderTestResultsAppBarTitle),
             leading: IconButton(
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close_rounded),
               onPressed: viewModel.onBackPressed,
             ),
           ),
@@ -110,9 +111,8 @@ class _Body extends StatelessWidget {
           ),
       },
       body: PageTransitionSwitcher(
-        duration: AppMotion.reduced(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 400),
+        duration:
+            AppMotion.reduced(context) ? Duration.zero : AppMotion.medium,
         transitionBuilder: (child, primaryAnimation, secondaryAnimation) =>
             SharedAxisTransition(
           animation: primaryAnimation,
@@ -134,74 +134,31 @@ class _EmptyContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.inbox_outlined,
-            size: 64,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          const Height(16),
-          Text(
-            context.l10n.tinderTestEmptyTitle,
-            style: const TextStyle(fontSize: 18),
-          ),
-          const Height(8),
-          Text(
-            context.l10n.tinderTestEmptySubtitle,
-            style: TextStyle(color: colorScheme.onSurfaceVariant),
-          ),
-          const Height(24),
-          ElevatedButton(
-            onPressed: viewModel.onBackPressed,
-            child: Text(context.l10n.tinderTestBackButton),
-          ),
-        ],
-      ),
+    return AppEmptyState(
+      title: context.l10n.tinderTestEmptyTitle,
+      message: context.l10n.tinderTestEmptySubtitle,
+      primaryLabel: context.l10n.tinderTestBackButton,
+      primaryIcon: Icons.arrow_back_rounded,
+      onPrimaryPressed: viewModel.onBackPressed,
     );
   }
 }
 
+/// Тест не загрузился. Текст — из локализации: сообщение состояния не
+/// предназначено для показа.
 class _ErrorContent extends StatelessWidget {
-  final String message;
   final ITinderTestViewModel viewModel;
 
-  const _ErrorContent({
-    required this.message,
-    required this.viewModel,
-    super.key,
-  });
+  const _ErrorContent({required this.viewModel, super.key});
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: 64,
-            color: colorScheme.error,
-          ),
-          const Height(16),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16),
-          ),
-          const Height(24),
-          ElevatedButton(
-            onPressed: viewModel.onBackPressed,
-            child: Text(context.l10n.tinderTestBackButton),
-          ),
-        ],
-      ),
+    return AppEmptyState(
+      title: context.l10n.tinderTestErrorTitle,
+      message: context.l10n.tinderTestErrorMessage,
+      primaryLabel: context.l10n.tinderTestBackButton,
+      primaryIcon: Icons.arrow_back_rounded,
+      onPrimaryPressed: viewModel.onBackPressed,
     );
   }
 }
@@ -275,9 +232,13 @@ class _TestContentState extends State<_TestContent> {
         showAnswer: _showAnswer,
         enableFlipAnimation: _enableFlipAnimation,
         progress: _progress,
-        flipDuration: Duration(
-          milliseconds: settingsState.settings.animationDurationMs,
-        ),
+        // Длительность переворота — из настроек; при reduced motion карточка
+        // переворачивается сразу.
+        flipDuration: AppMotion.reduced(context)
+            ? Duration.zero
+            : Duration(
+                milliseconds: settingsState.settings.animationDurationMs,
+              ),
         cardFontSize: settingsState.settings.cardFontSize,
       ),
     );
@@ -325,7 +286,7 @@ class _TestContentBody extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -359,7 +320,7 @@ class _TestContentBody extends StatelessWidget {
           canUndo: session.canUndo,
           onPressed: viewModel.onDiscardPressed,
         ),
-        const Height(30),
+        const Height(32),
       ],
     );
   }
@@ -386,13 +347,14 @@ class _StudyTopBar extends StatelessWidget {
     return SizedBox(
       height: 72,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        // Иконка-кнопка сама даёт 12 до глифа: крестик встаёт на поле 16.
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           children: [
             IconButton(
               onPressed: onClosePressed,
               tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close_rounded),
             ),
             Expanded(
               child: Center(
@@ -413,9 +375,9 @@ class _StudyTopBar extends StatelessWidget {
 
 /// Кольцо M3E с плавной дугой прогресса и счётчиком «1/30» внутри.
 class _ProgressRing extends StatelessWidget {
-  static const double _size = 56;
-  static const double _strokeWidth = 5;
-  static const Duration _duration = Duration(milliseconds: 300);
+  /// Ступень medium кольца: 64 при толщине 6.
+  static const double _size = 64;
+  static const double _strokeWidth = 6;
 
   final int current;
   final int total;
@@ -430,7 +392,9 @@ class _ProgressRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final duration = AppMotion.reduced(context) ? Duration.zero : _duration;
+    final textTheme = Theme.of(context).textTheme;
+    final duration =
+        AppMotion.reduced(context) ? Duration.zero : AppMotion.fast;
 
     return SizedBox.square(
       dimension: _size,
@@ -442,7 +406,7 @@ class _ProgressRing extends StatelessWidget {
             builder: (context, value, _) => TweenAnimationBuilder<double>(
               tween: Tween(end: value.clamp(0.0, 1.0)),
               duration: duration,
-              curve: Curves.easeInOut,
+              curve: AppMotion.emphasized,
               builder: (context, animated, _) => M3EScope(
                 child: M3EProgressIndicator.circular(
                   value: animated,
@@ -469,13 +433,12 @@ class _ProgressRing extends StatelessWidget {
                     text: '/$total',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-              style: TextStyle(
-                fontSize: 13,
+              style: textTheme.labelLarge?.copyWith(
                 color: colorScheme.onSurface,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -491,7 +454,7 @@ class _ProgressRing extends StatelessWidget {
 /// её нижнего края — эффект стопки.
 class _PeekCard extends StatelessWidget {
   static const double _scale = 0.96;
-  static const double _shift = 14;
+  static const double _shift = 12;
 
   const _PeekCard();
 
@@ -499,8 +462,8 @@ class _PeekCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Positioned(
       top: 12,
-      left: 14,
-      right: 14,
+      left: 12,
+      right: 12,
       bottom: -_shift,
       child: Transform.translate(
         offset: const Offset(0, _shift),
@@ -537,15 +500,15 @@ class _SwipeHints extends StatelessWidget {
     final success = AppColors.of(context).success;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
             child: _SwipeSide(
-              arrow: Icons.west,
+              arrow: Icons.west_rounded,
               label: context.l10n.tinderTestSwipeUnknownHint,
-              countIcon: Icons.close,
+              countIcon: Icons.close_rounded,
               count: incorrectCount,
               color: colorScheme.error,
               tagBackground: colorScheme.errorContainer,
@@ -555,9 +518,9 @@ class _SwipeHints extends StatelessWidget {
           const Width(12),
           Flexible(
             child: _SwipeSide(
-              arrow: Icons.east,
+              arrow: Icons.east_rounded,
               label: context.l10n.tinderTestSwipeKnownHint,
-              countIcon: Icons.check,
+              countIcon: Icons.check_rounded,
               count: correctCount,
               color: success,
               tagBackground: success.withValues(alpha: _successTagAlpha),
@@ -598,28 +561,28 @@ class _SwipeSide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final children = [
-      Icon(arrow, color: color, size: 18),
-      const Width(6),
+      Icon(arrow, color: color, size: 20),
+      const Width(8),
       Flexible(
         child: Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
+          style: textTheme.titleMedium?.copyWith(
             color: color,
-            fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
       ),
-      const Width(6),
+      const Width(8),
       Container(
         height: 28,
         padding: const EdgeInsets.only(left: 8, right: 12),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: tagBackground,
-          borderRadius: BorderRadius.circular(14),
+          shape: const StadiumBorder(),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -631,9 +594,8 @@ class _SwipeSide extends StatelessWidget {
               child: Text(
                 '$count',
                 key: ValueKey(count),
-                style: TextStyle(
+                style: textTheme.labelLarge?.copyWith(
                   color: tagForeground,
-                  fontSize: 14,
                   fontWeight: FontWeight.w800,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -651,7 +613,7 @@ class _SwipeSide extends StatelessWidget {
   }
 }
 
-/// Отмена последнего ответа — outlined-кнопка M3E по центру внизу.
+/// Отмена последнего ответа — тональная кнопка M3E по центру внизу.
 /// Нажатие морфит форму (дефолт пакета).
 class _UndoButton extends StatelessWidget {
   final bool canUndo;
@@ -668,11 +630,11 @@ class _UndoButton extends StatelessWidget {
     // остаётся для экранного диктора.
     return M3EScope(
       child: M3EIconButton(
-        variant: M3EIconButtonVariant.outlined,
+        variant: M3EIconButtonVariant.tonal,
         size: M3EIconButtonSize.md,
         semanticLabel: context.l10n.tinderTestUndoTooltip,
         onPressed: canUndo ? onPressed : null,
-        icon: const Icon(Icons.undo),
+        icon: const Icon(Icons.undo_rounded),
       ),
     );
   }

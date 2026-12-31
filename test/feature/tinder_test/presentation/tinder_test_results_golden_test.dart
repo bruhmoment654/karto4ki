@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/feature/settings/domain/bloc/settings_bloc.dart';
@@ -10,6 +10,8 @@ import 'package:quizzerg/feature/tinder_test/domain/entity/card_result.dart';
 import 'package:quizzerg/feature/tinder_test/domain/entity/test_session.dart';
 import 'package:quizzerg/feature/tinder_test/presentation/tinder_test_screen.dart';
 import 'package:quizzerg/feature/tinder_test/presentation/tinder_test_view.dart';
+import 'package:quizzerg/uikit/theme/app_theme.dart';
+import 'package:quizzerg/uikit/theme/palette/monochrome_palette.dart';
 import 'package:zoloto/zoloto.dart';
 
 import '../../../util/fake_state_streamable.dart';
@@ -72,17 +74,20 @@ CardEntity _card(String front, String back) => CardEntity(
   updatedAt: _created,
 );
 
-TestSession _session({bool allCorrect = false}) {
+/// [allWrongExcept] — верны только первые столько ответов (низкий результат).
+TestSession _session({bool allCorrect = false, int? allWrongExcept}) {
   final cards = [for (final (front, back, _) in _questions) _card(front, back)];
   return TestSession(
     testId: 'test',
     cards: cards,
     currentIndex: cards.length,
     results: [
-      for (final (front, _, history) in _questions)
+      for (final (index, (front, _, history)) in _questions.indexed)
         CardResult(
           cardId: front,
-          isCorrect: allCorrect || history.last,
+          isCorrect: allWrongExcept == null
+              ? allCorrect || history.last
+              : index < allWrongExcept,
           answeredAt: _created,
         ),
     ],
@@ -130,16 +135,23 @@ AttemptSummary _firstSummary(TestSession session) =>
 /// Кольцо колышется бесконечно, а `zolotoTest` снимает кадр через
 /// `pumpAndSettle`. В reduced-motion вода сразу на финальном уровне, блоки
 /// и столбики — в финальном состоянии.
-Widget _view(TinderTestState state) => Builder(
-  builder: (context) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(disableAnimations: true),
-    child: TinderTestView(viewModel: _MockViewModel(state)),
-  ),
+///
+/// [theme] — палитра вместо тёмной из конфигурации.
+Widget _view(TinderTestState state, {ThemeData? theme}) => Builder(
+  builder: (context) {
+    final view = MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: TinderTestView(viewModel: _MockViewModel(state)),
+    );
+
+    return theme == null ? view : Theme(data: theme, child: view);
+  },
 );
 
 void main() {
   final session = _session();
   final perfectSession = _session(allCorrect: true);
+  final lowSession = _session(allWrongExcept: 3);
 
   // 1. Первое прохождение: чип, заглушка динамики, «Знаю / Не знаю».
   Zoloto.zolotoTest(
@@ -174,6 +186,43 @@ void main() {
         summary: _repeatSummary(perfectSession),
       ),
     ),
+  );
+
+  // 2а. Повтор в светлой теме и в монохроме.
+  Zoloto.zolotoTest(
+    'tinder_test_results_repeat_light',
+    widgetBuilder: (context, tester, testCase) => _view(
+      TinderTestState.completed(
+        session: session,
+        summary: _repeatSummary(session),
+      ),
+      theme: AppTheme.light(),
+    ),
+    testHeight: const TestHeight.fixed(1300),
+  );
+
+  Zoloto.zolotoTest(
+    'tinder_test_results_repeat_monochrome',
+    widgetBuilder: (context, tester, testCase) => _view(
+      TinderTestState.completed(
+        session: session,
+        summary: _repeatSummary(session),
+      ),
+      theme: AppTheme.dark(palette: const MonochromePalette()),
+    ),
+    testHeight: const TestHeight.fixed(1300),
+  );
+
+  // 2б. Низкий результат с падением: «Есть над чем поработать», дельта вниз.
+  Zoloto.zolotoTest(
+    'tinder_test_results_low',
+    widgetBuilder: (context, tester, testCase) => _view(
+      TinderTestState.completed(
+        session: lowSession,
+        summary: _repeatSummary(lowSession),
+      ),
+    ),
+    testHeight: const TestHeight.fixed(1300),
   );
 
   // 4. Сводка ещё пишется: только кольцо и кнопки.

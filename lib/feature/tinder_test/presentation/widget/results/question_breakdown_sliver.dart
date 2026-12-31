@@ -4,6 +4,7 @@ import 'package:quizzerg/feature/tinder_test/presentation/widget/results/questio
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/buttons/app_button_group.dart';
+import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/sliver_height.dart';
 
 /// Фильтр разбора по вопросам.
@@ -36,6 +37,9 @@ class QuestionBreakdownSliver extends StatefulWidget {
 }
 
 class _QuestionBreakdownSliverState extends State<QuestionBreakdownSliver> {
+  static const _outerRadius = Radius.circular(AppDimens.radius28);
+  static const _innerRadius = Radius.circular(AppDimens.radius4);
+
   _QuestionFilter _filter = _QuestionFilter.all;
 
   @override
@@ -51,7 +55,7 @@ class _QuestionBreakdownSliverState extends State<QuestionBreakdownSliver> {
     return SliverMainAxisGroup(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 10),
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
           sliver: SliverToBoxAdapter(
             child: Text(
               context.l10n.tinderTestResultsByQuestion,
@@ -61,7 +65,7 @@ class _QuestionBreakdownSliverState extends State<QuestionBreakdownSliver> {
         ),
         SliverToBoxAdapter(
           child: AppButtonGroup(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             selectedIndex: filters.indexOf(_filter),
             onSelectedChanged: (index) =>
                 setState(() => _filter = filters[index]),
@@ -75,21 +79,23 @@ class _QuestionBreakdownSliverState extends State<QuestionBreakdownSliver> {
         if (visible.isNotEmpty)
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: DecoratedSliver(
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppDimens.radius28),
-              ),
-              sliver: SliverList.separated(
-                itemCount: visible.length,
-                itemBuilder: (context, index) =>
-                    QuestionResultTile(result: visible[index]),
-                separatorBuilder: (context, index) => Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: colorScheme.outlineVariant,
+            // Строки — отдельные сегменты с зазором 2 вместо линий: крайние
+            // углы списка крупные, внутренние — малые.
+            sliver: SliverList.separated(
+              itemCount: visible.length,
+              itemBuilder: (context, index) => DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.vertical(
+                    top: index == 0 ? _outerRadius : _innerRadius,
+                    bottom: index == visible.length - 1
+                        ? _outerRadius
+                        : _innerRadius,
+                  ),
                 ),
+                child: QuestionResultTile(result: visible[index]),
               ),
+              separatorBuilder: (context, index) => const Height(2),
             ),
           ),
       ],

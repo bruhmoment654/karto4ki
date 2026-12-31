@@ -63,6 +63,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tinderTestBackButton => 'Назад';
 
   @override
+  String get tinderTestErrorTitle => 'Не удалось загрузить тест';
+
+  @override
+  String get tinderTestErrorMessage =>
+      'Вернитесь назад и откройте тест ещё раз';
+
+  @override
   String tinderTestProgressLabel(int current, int total) {
     return 'Карточка $current из $total';
   }

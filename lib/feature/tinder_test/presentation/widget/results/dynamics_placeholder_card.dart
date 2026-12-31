@@ -15,7 +15,7 @@ class DynamicsPlaceholderCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(AppDimens.radius28),
@@ -32,7 +32,7 @@ class DynamicsPlaceholderCard extends StatelessWidget {
               color: colorScheme.onSecondaryContainer,
             ),
           ),
-          const Width(14),
+          const Width(16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

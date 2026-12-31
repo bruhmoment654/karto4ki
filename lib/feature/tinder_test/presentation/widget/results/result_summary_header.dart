@@ -31,7 +31,7 @@ class ResultSummaryHeader extends StatelessWidget {
     return Row(
       children: [
         LiquidScoreRing(pct: pct, correct: correct, total: total, size: 132),
-        const Width(18),
+        const Width(16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,27 +138,28 @@ class _InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // На узком экране подпись переносится, а не обрезается: колонка рядом
-    // с кольцом всего около 200 px.
+    // с кольцом всего около 180 px. В одну строку чип — пилюля, в две —
+    // скруглённый блок.
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: 12),
       child: Container(
         constraints: const BoxConstraints(minHeight: 32),
-        padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(AppDimens.radius8),
+          borderRadius: BorderRadius.circular(AppDimens.radius16),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 18, color: iconColor),
-            const Width(6),
+            const Width(8),
             Flexible(
               child: Text(
                 label,
                 style: Theme.of(
                   context,
-                ).textTheme.labelLarge?.copyWith(color: textColor),
+                ).textTheme.labelMedium?.copyWith(color: textColor),
               ),
             ),
           ],

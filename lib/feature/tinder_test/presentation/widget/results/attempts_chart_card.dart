@@ -19,7 +19,7 @@ class AttemptsChartCard extends StatelessWidget {
 
   const AttemptsChartCard({required this.summary, super.key});
 
-  static const _slotGap = 10.0;
+  static const _slotGap = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class AttemptsChartCard extends StatelessWidget {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(AppDimens.radius28),
@@ -62,13 +62,13 @@ class AttemptsChartCard extends StatelessWidget {
               ),
             ],
           ),
-          const Height(14),
+          const Height(16),
           _SlotsRow(
             slots: slots,
             builder: (attempt, {required isCurrent}) =>
                 _AttemptBar(percent: attempt.percent, isCurrent: isCurrent),
           ),
-          const Height(6),
+          const Height(8),
           _SlotsRow(
             slots: slots,
             builder: (attempt, {required isCurrent}) => Text(
@@ -148,7 +148,7 @@ class _AttemptBar extends StatelessWidget {
             fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
-        const Height(6),
+        const Height(4),
         TweenAnimationBuilder<double>(
           tween: Tween(begin: _minBarHeight, end: target),
           duration: AppMotion.reduced(context)

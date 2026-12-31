@@ -472,6 +472,8 @@
   "tinderTestEmptyTitle": "В тесте нет карточек",
   "tinderTestEmptySubtitle": "Добавьте карточки, чтобы начать тест",
   "tinderTestBackButton": "Назад",
+  "tinderTestErrorTitle": "Не удалось загрузить тест",
+  "tinderTestErrorMessage": "Вернитесь назад и откройте тест ещё раз",
   "tinderTestProgressLabel": "Карточка {current} из {total}",
   "@tinderTestProgressLabel": {
     "placeholders": {

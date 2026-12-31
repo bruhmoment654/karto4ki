@@ -34,6 +34,8 @@
   "tinderTestEmptyTitle": "No cards in this test",
   "tinderTestEmptySubtitle": "Add cards to start the test",
   "tinderTestBackButton": "Back",
+  "tinderTestErrorTitle": "Couldn't load the test",
+  "tinderTestErrorMessage": "Go back and open the test again",
   "tinderTestProgressLabel": "Card {current} of {total}",
   "@tinderTestProgressLabel": {
     "placeholders": {

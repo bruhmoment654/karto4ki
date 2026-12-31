@@ -206,6 +206,18 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get tinderTestBackButton;
 
+  /// No description provided for @tinderTestErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the test'**
+  String get tinderTestErrorTitle;
+
+  /// No description provided for @tinderTestErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back and open the test again'**
+  String get tinderTestErrorMessage;
+
   /// No description provided for @tinderTestProgressLabel.
   ///
   /// In en, this message translates to:

@@ -39,7 +39,7 @@ class QuestionResultTile extends StatelessWidget {
             size: 24,
             color: tone,
           ),
-          const Width(14),
+          const Width(12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +71,7 @@ class QuestionResultTile extends StatelessWidget {
             )
           else ...[
             _TrendIcon(trend: trend),
-            const Width(6),
+            const Width(8),
             _HistoryDots(history: result.history),
           ],
         ],
@@ -95,7 +95,7 @@ class _HistoryDots extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < history.length; i++) ...[
-          if (i > 0) const Width(5),
+          if (i > 0) const Width(4),
           _Dot(
             color: history[i] ? colors.success : colorScheme.error,
             isLatest: i == history.length - 1,

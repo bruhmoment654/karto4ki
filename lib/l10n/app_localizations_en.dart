@@ -63,6 +63,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tinderTestBackButton => 'Back';
 
   @override
+  String get tinderTestErrorTitle => 'Couldn\'t load the test';
+
+  @override
+  String get tinderTestErrorMessage => 'Go back and open the test again';
+
+  @override
   String tinderTestProgressLabel(int current, int total) {
     return 'Card $current of $total';
   }

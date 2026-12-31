@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:material_3_expressive/material_3_expressive.dart'
+    show M3EButton, M3EButtonSize, M3EButtonStyle;
 import 'package:quizzerg/feature/test_execution/domain/entity/attempt_summary.dart';
 import 'package:quizzerg/feature/tinder_test/domain/entity/test_session.dart';
 import 'package:quizzerg/feature/tinder_test/presentation/tinder_test_screen.dart';
@@ -7,6 +9,7 @@ import 'package:quizzerg/feature/tinder_test/presentation/widget/results/dynamic
 import 'package:quizzerg/feature/tinder_test/presentation/widget/results/question_breakdown_sliver.dart';
 import 'package:quizzerg/feature/tinder_test/presentation/widget/results/result_summary_header.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/m3e/m3e_scope.dart';
 import 'package:quizzerg/uikit/motion/fade_in.dart';
 import 'package:quizzerg/uikit/spacing/sliver_height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
@@ -38,7 +41,7 @@ class ResultsContent extends StatelessWidget {
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 sliver: SliverToBoxAdapter(
                   child: ResultSummaryHeader(
                     correct: session.correctCount,
@@ -77,32 +80,35 @@ class _ResultActions extends StatelessWidget {
 
   const _ResultActions({required this.viewModel});
 
-  static const _buttonSize = Size(0, 52);
-
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: FilledButton.tonalIcon(
-              onPressed: viewModel.onRestartPressed,
-              icon: const Icon(Icons.replay),
-              label: Text(context.l10n.tinderTestResultsRestartButton),
-              style: FilledButton.styleFrom(minimumSize: _buttonSize),
+      // Ступень M (56): действия закреплены внизу экрана. Главное —
+      // «Готово», «Повторить» тональная.
+      child: M3EScope(
+        child: Row(
+          children: [
+            Expanded(
+              child: M3EButton(
+                style: M3EButtonStyle.tonal,
+                size: M3EButtonSize.md,
+                onPressed: viewModel.onRestartPressed,
+                icon: const Icon(Icons.replay_rounded),
+                label: Text(context.l10n.tinderTestResultsRestartButton),
+              ),
             ),
-          ),
-          const Width(10),
-          Expanded(
-            child: FilledButton.icon(
-              onPressed: viewModel.onBackPressed,
-              icon: const Icon(Icons.check),
-              label: Text(context.l10n.tinderTestResultsDoneButton),
-              style: FilledButton.styleFrom(minimumSize: _buttonSize),
+            const Width(8),
+            Expanded(
+              child: M3EButton(
+                size: M3EButtonSize.md,
+                onPressed: viewModel.onBackPressed,
+                icon: const Icon(Icons.check_rounded),
+                label: Text(context.l10n.tinderTestResultsDoneButton),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
