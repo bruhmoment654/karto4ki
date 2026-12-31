@@ -155,10 +155,6 @@ class _Header extends StatelessWidget {
 class _AccuracyHero extends StatelessWidget {
   static const _delay = Duration(milliseconds: 140);
 
-  /// Цифры высотой с кольцо, которое стояло здесь раньше. На узком экране
-  /// число ужимается по доступной ширине.
-  static const _fontSize = 132.0;
-
   /// Отступ вложенной карточки.
   static const padding = 12.0;
 
@@ -199,15 +195,12 @@ class _AccuracyHero extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: FillNumber(
-                  value: percent,
-                  fraction: percent / 100,
+                child: FillNumber.hero(
+                  percent: percent,
                   color: accuracyColorOf(AppColors.of(context), percent),
                   // Пустая часть цифр должна читаться как цифра: тон на шаг
                   // заметнее, чем у пустого трека полос.
                   trackColor: cs.outlineVariant,
-                  fontSize: _fontSize,
-                  suffix: '%',
                   delay: _delay,
                   semanticsLabel: context.l10n.profileAccuracySemantics(percent),
                 ),

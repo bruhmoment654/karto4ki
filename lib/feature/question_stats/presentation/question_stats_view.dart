@@ -413,11 +413,7 @@ class _EmptyContent extends StatelessWidget {
 /// У таких карточек внизу по центру стоит шеврон; у остальных его нет, и
 /// они не нажимаются.
 class _StatsCard extends StatelessWidget {
-  /// Число вровень с двумя строками текста: карточка из-за него не растёт.
-  static const _numberFontSize = 56.0;
 
-  /// Знак «%» крупнее доли по умолчанию: при малом числе он нечитаем.
-  static const _suffixFontSize = 12.0;
   static const _numberGap = 12.0;
 
   final IQuestionStatsViewModel viewModel;
@@ -443,16 +439,11 @@ class _StatsCard extends StatelessWidget {
     final answersStyle = theme.textTheme.bodySmall?.copyWith(
       color: cs.onSurfaceVariant,
     );
-    final number = FillNumber(
-      value: accuracy,
-      fraction: accuracy / 100,
+    final number = FillNumber.list(
+      percent: accuracy,
       color: accuracyColorOf(colors, accuracy),
       trackColor: cs.outlineVariant,
-      fontSize: _numberFontSize,
-      suffix: '%',
-      suffixFontSize: _suffixFontSize,
-      // В списке десятки строк: волна стоит, подъём играет один раз.
-      isWavy: false,
+      // Подъём заливки играет один раз на вопрос.
       isAnimated: viewModel.takeFillAnimation(stat.questionKey),
       semanticsLabel: context.l10n.profileAccuracySemantics(accuracy),
     );
@@ -598,13 +589,8 @@ class _StatsCard extends StatelessWidget {
   }
 
   /// Ширина числа с «%»: та же, что займёт [FillNumber].
-  double _numberWidth(BuildContext context, int accuracy) => FillNumber.widthOf(
-    context,
-    value: accuracy,
-    fontSize: _numberFontSize,
-    suffix: '%',
-    suffixFontSize: _suffixFontSize,
-  );
+  double _numberWidth(BuildContext context, int accuracy) =>
+      FillNumber.listWidthOf(context, percent: accuracy);
 
   /// Отступ `ContentCard` типа `small`.
   static const _cardPadding = 16.0;

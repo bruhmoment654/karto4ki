@@ -93,6 +93,66 @@ class FillNumber extends StatefulWidget {
     super.key,
   });
 
+  /// Процент в строке списка: небольшое число в конце строки, прямая
+  /// граница заливки без волны (в списке десятки строк), слот под
+  /// двузначное число и мелкий, но читаемый «%».
+  ///
+  /// Один вид для всех списков: статистика, группы, тесты группы.
+  const FillNumber.list({
+    required int percent,
+    required this.color,
+    required this.trackColor,
+    this.isAnimated = true,
+    this.semanticsLabel,
+    super.key,
+  }) : value = percent,
+       fraction = percent / 100,
+       fontSize = listFontSize,
+       suffix = '%',
+       suffixFontSize = _listSuffixFontSize,
+       delay = Duration.zero,
+       wavePhase = null,
+       isWavy = false;
+
+  /// Крупный процент, один на экран или карточку: с волной и «%» в долю
+  /// кегля. Общий вид профиля, шапки результата и сводки группы; кегль —
+  /// под высоту блока.
+  const FillNumber.hero({
+    required int percent,
+    required this.color,
+    required this.trackColor,
+    this.fontSize = heroFontSize,
+    this.delay = Duration.zero,
+    this.wavePhase,
+    this.semanticsLabel,
+    super.key,
+  }) : value = percent,
+       fraction = percent / 100,
+       suffix = '%',
+       suffixFontSize = null,
+       isWavy = true,
+       isAnimated = true;
+
+  /// Кегль числа в строке списка: высота двух строк текста.
+  static const listFontSize = 56.0;
+
+  /// «%» в списке крупнее доли по умолчанию: при малом числе он нечитаем.
+  static const _listSuffixFontSize = 12.0;
+
+  /// Кегль крупного процента по умолчанию.
+  static const heroFontSize = 132.0;
+
+  /// Ширина процента в строке списка — чтобы соседний текст посчитал своё
+  /// место до вёрстки.
+  static double listWidthOf(BuildContext context, {required int percent}) =>
+      widthOf(
+        context,
+        value: percent,
+        fontSize: listFontSize,
+        suffix: '%',
+        suffixFontSize: _listSuffixFontSize,
+      );
+
   /// Ширина, которую займёт число [value] с [suffix] при кегле [fontSize]:
   /// чтобы соседний текст мог посчитать своё место до вёрстки.
   static double widthOf(

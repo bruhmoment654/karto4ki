@@ -25,6 +25,9 @@ enum AppAccuracyRingSize {
 
 /// Кольцо точности с процентом в центре.
 ///
+/// Устарело: процент на экранах показывает `FillNumber` (`FillNumber.list`
+/// в списках, `FillNumber.hero` — крупный). Использований в приложении нет.
+///
 /// [value] — 0..1; `null` — точности нет: пустой трек и «—».
 /// Трек — 18% цвета дуги, поэтому кольцо тональное на любом контейнере.
 class AppAccuracyRing extends StatelessWidget {

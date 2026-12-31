@@ -3,14 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/feature/question_stats/domain/entity/study_progress_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
-import 'package:quizzerg/uikit/progress/app_accuracy_ring.dart';
+import 'package:quizzerg/uikit/progress/accuracy_color.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
+import 'package:quizzerg/uikit/theme/app_display_type.dart';
 
-/// Сводка группы: кольцо точности и вопросы по состояниям.
+/// Сводка группы: точность крупным числом с заливкой и вопросы по
+/// состояниям.
 ///
-/// Без точности (ещё не проходили на этом устройстве) кольцо пустое с «—»,
+/// Без точности (ещё не проходили на этом устройстве) вместо числа «—»,
 /// а плашки состояний показываются всегда.
 class GroupSummaryCard extends StatelessWidget {
   final StudyProgressEntity progress;
@@ -31,12 +34,7 @@ class GroupSummaryCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppAccuracyRing(
-            value: progress.accuracy,
-            color: ink,
-            textColor: colorScheme.onSurface,
-            size: AppAccuracyRingSize.large,
-          ),
+          _SummaryAccuracy(accuracy: progress.accuracy),
           const Width(16),
           Expanded(
             child: Column(
@@ -81,6 +79,56 @@ class GroupSummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Точность группы — крупный процент с заливкой, один на экран. Без
+/// точности — прочерк того же размера: «0 %» было бы неправдой.
+class _SummaryAccuracy extends StatelessWidget {
+  /// Высота цифр — под две плашки состояний рядом.
+  static const _fontSize = 104.0;
+
+  final double? accuracy;
+
+  const _SummaryAccuracy({required this.accuracy});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final accuracy = this.accuracy;
+    if (accuracy == null) {
+      // Место — как под двузначный процент: плашки справа не прыгают,
+      // когда точность появится.
+      return SizedBox(
+        width: FillNumber.widthOf(
+          context,
+          value: 0,
+          fontSize: _fontSize,
+          suffix: '%',
+        ),
+        child: Text(
+          '—',
+          textAlign: TextAlign.center,
+          style: appDisplayType(
+            size: _fontSize,
+            wdth: 25,
+            opsz: 144,
+            weight: FontWeight.w600,
+            height: 0.8,
+          ).copyWith(color: colorScheme.outlineVariant),
+        ),
+      );
+    }
+
+    final percent = (accuracy * 100).round();
+
+    return FillNumber.hero(
+      percent: percent,
+      color: accuracyColorOf(AppColors.of(context), percent),
+      trackColor: colorScheme.outlineVariant,
+      fontSize: _fontSize,
+      semanticsLabel: context.l10n.profileAccuracySemantics(percent),
     );
   }
 }

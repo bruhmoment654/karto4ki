@@ -9,7 +9,7 @@ import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/chip/app_stat_chip.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
-import 'package:quizzerg/uikit/progress/app_accuracy_ring.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
@@ -17,7 +17,7 @@ import 'package:quizzerg/uikit/theme/app_display_type.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 /// Карточка группы на главной: название, число тестов, когда занимались,
-/// плашки прогресса и кольцо точности.
+/// плашки прогресса и точность числом с заливкой.
 ///
 /// Тональный цвет берётся из пула по позиции [index] в списке и меняется
 /// вместе с порядком групп.
@@ -28,7 +28,7 @@ class GroupCard extends StatelessWidget {
   final VoidCallback onLongPress;
 
   /// Ручка перетаскивания. Задана — карточка в режиме перетаскивания:
-  /// ручка стоит на месте кольца точности, нажатия на карточку отключены.
+  /// ручка стоит на месте числа точности, нажатия на карточку отключены.
   final Widget? dragHandle;
 
   const GroupCard({
@@ -112,11 +112,7 @@ class GroupCard extends StatelessWidget {
                   child: handle,
                 )
               else if (progress.accuracy case final accuracy?)
-                AppAccuracyRing(
-                  value: accuracy,
-                  color: ink,
-                  textColor: foreground,
-                )
+                _GroupAccuracy(percent: (accuracy * 100).round(), ink: ink)
               else
                 Icon(
                   Icons.chevron_right,
@@ -133,6 +129,31 @@ class GroupCard extends StatelessWidget {
   /// Тесты есть, а вопросов в них нет — для пользователя это тоже «не начат».
   bool _isNotStarted(StudyProgressEntity progress) =>
       progress.isNotStarted || progress.total == 0;
+}
+
+/// Точность группы числом с заливкой — в списочном виде, без волны.
+///
+/// Цвет — не шкала точности, а «чернила» карточки, как было у кольца:
+/// карточка акцентная, в тёмной теме яркая, и светлые цвета шкалы на ней
+/// не читаются. Пустая часть цифр — те же чернила приглушённо: у акцентного
+/// контейнера нет своей роли для неё.
+class _GroupAccuracy extends StatelessWidget {
+  static const _trackAlpha = 0.28;
+
+  final int percent;
+  final Color ink;
+
+  const _GroupAccuracy({required this.percent, required this.ink});
+
+  @override
+  Widget build(BuildContext context) {
+    return FillNumber.list(
+      percent: percent,
+      color: ink,
+      trackColor: ink.withValues(alpha: _trackAlpha),
+      semanticsLabel: context.l10n.profileAccuracySemantics(percent),
+    );
+  }
 }
 
 /// «10 тестов · занимались 2 дня назад» или «Нет тестов».

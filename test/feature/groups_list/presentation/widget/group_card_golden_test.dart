@@ -114,4 +114,11 @@ void main() {
         _cards(theme: AppTheme.dark(palette: const MonochromePalette())),
     testHeight: const TestHeight$BasedOnContent(),
   );
+
+  Zoloto.zolotoTest(
+    'group_card_states_light',
+    widgetBuilder: (context, tester, testCase) =>
+        _cards(theme: AppTheme.light()),
+    testHeight: const TestHeight$BasedOnContent(),
+  );
 }

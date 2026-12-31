@@ -70,9 +70,6 @@ class ResultSummaryHeader extends StatelessWidget {
 /// Главная метрика экрана: процент результата высоким шрифтом, залитый на
 /// свою долю, и «верных / всего» под ним.
 class _ScoreNumber extends StatelessWidget {
-  /// Высота цифр — как у кольца, которое стояло здесь раньше.
-  static const _fontSize = 132.0;
-
   final int percent;
   final int correct;
   final int total;
@@ -91,13 +88,10 @@ class _ScoreNumber extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FillNumber(
-          value: percent,
-          fraction: percent / 100,
+        FillNumber.hero(
+          percent: percent,
           color: accuracyColorOf(AppColors.of(context), percent),
           trackColor: colorScheme.outlineVariant,
-          fontSize: _fontSize,
-          suffix: '%',
           semanticsLabel: context.l10n.tinderTestResultsPercentSemantics(
             percent,
           ),

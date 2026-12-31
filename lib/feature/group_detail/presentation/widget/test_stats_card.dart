@@ -6,7 +6,8 @@ import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/buttons/app_material_buttons.dart';
 import 'package:quizzerg/uikit/chip/app_stat_chip.dart';
-import 'package:quizzerg/uikit/progress/app_accuracy_ring.dart';
+import 'package:quizzerg/uikit/progress/accuracy_color.dart';
+import 'package:quizzerg/uikit/progress/fill_number.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
@@ -108,11 +109,16 @@ class TestStatsCard extends StatelessWidget {
             )
           else if (progress.accuracy case final accuracy?) ...[
             const Width(12),
-            AppAccuracyRing(
-              value: accuracy,
-              color: AppColors.of(context).inkOn(colorScheme.primary),
-              textColor: colorScheme.onSurface,
-              size: AppAccuracyRingSize.small,
+            FillNumber.list(
+              percent: (accuracy * 100).round(),
+              color: accuracyColorOf(
+                AppColors.of(context),
+                (accuracy * 100).round(),
+              ),
+              trackColor: colorScheme.outlineVariant,
+              semanticsLabel: context.l10n.profileAccuracySemantics(
+                (accuracy * 100).round(),
+              ),
             ),
           ],
         ],
