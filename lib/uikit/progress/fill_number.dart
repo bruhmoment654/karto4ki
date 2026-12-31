@@ -293,10 +293,18 @@ class _FillNumberPainter extends CustomPainter {
     final phase = wavePhase ?? drift.value;
     final text = '${(value * progress.value).round()}';
 
-    // Пока число короче слота, оно прижато к суффиксу.
+    // Конечное число короче слота (однозначное): оно стоит у левого края,
+    // суффикс — сразу за ним, запас слота остаётся справа. Число, которое
+    // только накручивается до двузначного, прижато к суффиксу, чтобы тот не
+    // прыгал.
+    final target = layout.painterOf('$value', layout.numberStyle);
+    final targetWidth = target.width;
+    target.dispose();
+    final isShort = targetWidth < layout.numberWidth;
     final probe = layout.painterOf(text, layout.numberStyle);
-    final numberLeft = layout.numberWidth - probe.width;
+    final numberLeft = isShort ? 0.0 : layout.numberWidth - probe.width;
     probe.dispose();
+    final suffixLeft = isShort ? targetWidth : layout.numberWidth;
 
     _paintRun(
       canvas,
@@ -317,7 +325,7 @@ class _FillNumberPainter extends CustomPainter {
       text: suffix,
       style: layout.suffixStyle,
       origin: Offset(
-        layout.numberWidth + FillNumber._suffixGap,
+        suffixLeft + FillNumber._suffixGap,
         layout.baseline - layout.suffixBaseline,
       ),
       baseline: layout.baseline,
