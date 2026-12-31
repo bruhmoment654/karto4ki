@@ -41,7 +41,7 @@ class M3EFeedbackSection extends StatelessWidget {
         ),
         CatalogItem(
           title: 'M3ETextField',
-          description: 'Filled и outlined, пароль, ошибка, счётчик, disabled',
+          description: 'Filled: пароль, ошибка, счётчик, disabled',
           child: _TextFieldsDemo(),
         ),
         CatalogItem(
@@ -220,7 +220,7 @@ class _TooltipDemo extends StatelessWidget {
             ),
           ],
           child: M3EIconButton(
-            variant: M3EIconButtonVariant.outlined,
+            variant: M3EIconButtonVariant.tonal,
             icon: const Icon(M3EIcons.info_outline),
             onPressed: () {},
           ),
@@ -252,14 +252,12 @@ class _TextFieldsDemoState extends State<_TextFieldsDemo> {
         ),
         const Height(16),
         const M3ETextField(
-          variant: M3ETextFieldVariant.outlined,
           label: 'Поиск',
           leading: Icon(M3EIcons.search),
-          supportingText: 'Outlined с иконкой',
+          supportingText: 'С иконкой',
         ),
         const Height(16),
         const M3ETextField(
-          variant: M3ETextFieldVariant.outlined,
           label: 'Пароль',
           obscureText: true,
           showPasswordToggle: true,
@@ -275,7 +273,6 @@ class _TextFieldsDemoState extends State<_TextFieldsDemo> {
         ),
         const Height(16),
         const M3ETextField(
-          variant: M3ETextFieldVariant.outlined,
           label: 'Цена',
           prefixText: '₽ ',
           suffixText: 'в месяц',

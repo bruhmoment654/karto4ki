@@ -7,6 +7,14 @@ import 'package:quizzerg/uikit/theme/palette/app_palette.dart';
 ///
 /// В светлой теме поверхности нейтральные (решение дизайна — вместо
 /// тонированного в seed дефолта `#FEF7FF`), в тёмной — тональные из seed.
+///
+/// В тёмной теме акцентный контейнер яркий, а содержимое на нём — тёмный
+/// тон того же акцента (как акцентная карточка M3 Expressive): роли
+/// `primaryContainer` / `tertiaryContainer` и их `on…` заменены на
+/// `…Fixed` (тон 90) и `on…Fixed` (тон 10), контраст пары около 13:1.
+/// Нейтральные карточки (`surfaceContainer*`) остаются тёмными.
+/// `secondaryContainer` не меняется: это тон выбора и тональных кнопок
+/// (навбар, трек слайдера, фокус поля) — ярким он спорил бы с `primary`.
 class SeedPalette extends AppPalette {
   const SeedPalette();
 
@@ -19,7 +27,14 @@ class SeedPalette extends AppPalette {
       seedColor: accent,
       brightness: brightness,
     );
-    if (brightness == Brightness.dark) return scheme;
+    if (brightness == Brightness.dark) {
+      return scheme.copyWith(
+        primaryContainer: scheme.primaryFixed,
+        onPrimaryContainer: scheme.onPrimaryFixed,
+        tertiaryContainer: scheme.tertiaryFixed,
+        onTertiaryContainer: scheme.onTertiaryFixed,
+      );
+    }
 
     return scheme.copyWith(
       surface: const Color(0xFFFCFCFD),

@@ -23,8 +23,8 @@ class AmoledPalette extends MonochromePalette {
       surfaceContainer: const Color(0xFF121212),
       surfaceContainerHigh: const Color(0xFF1C1C1D),
       surfaceContainerHighest: const Color(0xFF262627),
-      primaryContainer: const Color(0xFF1C1C1D),
-      secondaryContainer: const Color(0xFF2A2A2C),
+      primaryContainer: const Color(0xFF262627),
+      secondaryContainer: const Color(0xFF38383A),
       tertiaryContainer: const Color(0xFF1C1C1D),
       outlineVariant: const Color(0xFF262627),
     );

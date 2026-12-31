@@ -114,7 +114,7 @@ class _TestsListScreenState extends State<TestsListScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Отмена'),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {

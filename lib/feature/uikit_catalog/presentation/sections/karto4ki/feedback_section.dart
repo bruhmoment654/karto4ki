@@ -86,7 +86,7 @@ class _ControllerButtons extends StatelessWidget {
       children: [
         Karto4kiButton(
           label: 'showDialog',
-          variant: Karto4kiButtonVariant.outline,
+          variant: Karto4kiButtonVariant.secondary,
           onPressed: () => DialogController.showDialog<void>(
             context: context,
             builder: (_) => const AppDialog(
@@ -97,7 +97,7 @@ class _ControllerButtons extends StatelessWidget {
         ),
         Karto4kiButton(
           label: 'showBottomSheet',
-          variant: Karto4kiButtonVariant.outline,
+          variant: Karto4kiButtonVariant.secondary,
           onPressed: () => DialogController.showBottomSheet<void>(
             context: context,
             builder: (_) => const Padding(

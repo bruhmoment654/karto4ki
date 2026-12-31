@@ -9,14 +9,19 @@ class ContentCard extends StatelessWidget {
   final ContentCardType type;
   final Color? backgroundColor;
 
-  /// Граница рисуется только если задан [borderColor] и [borderWidth] > 0.
-  /// По умолчанию заполненная тональная поверхность M3 — без «Cupertino-обводки».
+  /// Обводок в дизайн-системе нет: параметр ничего не рисует. Выделяй
+  /// карточку тоном — [backgroundColor].
+  @Deprecated('Обводок нет — выделяй карточку тоном (backgroundColor)')
   final Color? borderColor;
+
+  @Deprecated('Обводок нет — выделяй карточку тоном (backgroundColor)')
   final double borderWidth;
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry? padding;
 
-  /// Тень рисуется только при [elevation] > 0 (elevated-карточка).
+  /// Теней у карточек нет: параметр ничего не рисует. Иерархия — тоном
+  /// поверхности ([backgroundColor]).
+  @Deprecated('Теней нет — иерархия тоном поверхности (backgroundColor)')
   final double? elevation;
 
   /// Появление карточки через [FadeIn] (fade + сдвиг снизу). Для каскада
@@ -28,10 +33,13 @@ class ContentCard extends StatelessWidget {
     required this.child,
     this.type = ContentCardType.small,
     this.backgroundColor,
+    @Deprecated('Обводок нет — выделяй карточку тоном (backgroundColor)')
     this.borderColor,
+    @Deprecated('Обводок нет — выделяй карточку тоном (backgroundColor)')
     this.borderWidth = 0,
     this.borderRadius,
     this.padding,
+    @Deprecated('Теней нет — иерархия тоном поверхности (backgroundColor)')
     this.elevation,
     this.fadeIn = false,
     this.fadeInDelay = Duration.zero,
@@ -43,25 +51,11 @@ class ContentCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final resolvedBorderRadius = borderRadius ?? _defaultBorderRadius(type);
     final bgColor = backgroundColor ?? colorScheme.surfaceContainer;
-    final hasBorder = borderColor != null && borderWidth > 0;
-    final hasShadow = elevation != null && elevation! > 0;
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: resolvedBorderRadius,
-        border: hasBorder
-            ? Border.all(color: borderColor!, width: borderWidth)
-            : null,
-        boxShadow: hasShadow
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: elevation! * 2,
-                  offset: Offset(0, elevation!),
-                ),
-              ]
-            : null,
       ),
       child: ClipRRect(
         borderRadius: resolvedBorderRadius,

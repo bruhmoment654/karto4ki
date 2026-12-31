@@ -96,7 +96,7 @@ class _CsvImportDialogState extends State<CsvImportDialog> {
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.csvImportDialogCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: state.canImport
                 ? () => Navigator.of(context).pop(true)
                 : null,

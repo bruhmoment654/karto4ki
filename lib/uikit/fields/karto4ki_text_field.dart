@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show TextInputFormatter;
 
 import 'package:quizzerg/uikit/app_radii.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// Стандартное текстовое поле приложения (M3 Expressive «pill»).
 ///
 /// Тональная заливка без обводки, скругление-стадион для однострочного поля и
-/// r28 для многострочного; при фокусе заливка подсвечивается
-/// `secondaryContainer`. Лейбл уезжает мелкой подписью наверх, поддержаны
-/// иконки, helper/error и обводка-ошибка.
+/// r28 для многострочного. Состояние — тоном заливки: фокус —
+/// `secondaryContainer`, ошибка — `errorContainer`, недоступное —
+/// `surfaceContainer` с приглушённым текстом. Подпись всплывает мелкой
+/// строкой внутри заливки, поддержаны иконки и helper/error под полем.
 class Karto4kiTextField extends StatefulWidget {
   final TextEditingController? controller;
   final String? labelText;
@@ -72,6 +75,13 @@ class _Karto4kiTextFieldState extends State<Karto4kiTextField> {
   final _focusNode = FocusNode();
   bool _focused = false;
 
+  /// Радиус «пилюли»: заведомо больше половины высоты поля.
+  static const _pillRadius = 999.0;
+
+  static const _horizontalPadding = 22.0;
+  static const _verticalPadding = 18.0;
+  static const _labeledVerticalPadding = 10.0;
+
   bool get _multiline => widget.maxLines > 1;
 
   @override
@@ -90,31 +100,46 @@ class _Karto4kiTextFieldState extends State<Karto4kiTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final hasError = widget.errorText != null;
+    final hasLabel = widget.labelText != null;
+    final isEnabled = widget.enabled;
 
-    final baseFill = widget.fillColor ?? cs.surfaceContainerHighest;
-    final fill = _focused ? cs.secondaryContainer : baseFill;
+    final Color fill;
+    if (!isEnabled) {
+      fill = cs.surfaceContainer;
+    } else if (hasError) {
+      fill = cs.errorContainer;
+    } else if (_focused) {
+      fill = cs.secondaryContainer;
+    } else {
+      fill = widget.fillColor ?? cs.surfaceContainerHighest;
+    }
+    final onFill = hasError && isEnabled ? cs.onErrorContainer : cs.onSurface;
+    final mutedOnFill =
+        hasError && isEnabled ? cs.onErrorContainer : cs.onSurfaceVariant;
+    final accent = _focused && !hasError ? cs.primary : mutedOnFill;
+
     final radius = _multiline
         ? BorderRadius.circular(AppDimens.radius28)
-        : BorderRadius.circular(999);
-    final accent =
-        hasError ? cs.error : (_focused ? cs.primary : cs.onSurfaceVariant);
-
-    OutlineInputBorder pill(Color color, double width) => OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: color == Colors.transparent
-              ? BorderSide.none
-              : BorderSide(color: color, width: width),
-        );
+        : BorderRadius.circular(_pillRadius);
+    // Линии нет. С UnderlineInputBorder всплывшая подпись остаётся внутри
+    // заливки; у OutlineInputBorder она встаёт на верхнюю кромку «пилюли».
+    final border = UnderlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide.none,
+    );
+    final labelStyle = textTheme.bodyLarge?.copyWith(color: mutedOnFill);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOutCubic,
+          duration: AppMotion.reduced(context) ? Duration.zero : AppMotion.fast,
+          curve: AppMotion.emphasized,
           decoration: BoxDecoration(color: fill, borderRadius: radius),
           child: TextField(
             controller: widget.controller,
@@ -131,56 +156,62 @@ class _Karto4kiTextFieldState extends State<Karto4kiTextField> {
             textAlign: widget.textAlign,
             onTapOutside: widget.onTapOutside,
             style: widget.textStyle ??
-                TextStyle(color: cs.onSurface, fontSize: 16),
-            cursorColor: cs.primary,
+                textTheme.bodyLarge?.copyWith(
+                  color: isEnabled ? onFill : cs.onSurfaceVariant,
+                ),
+            cursorColor: hasError ? cs.error : cs.primary,
             decoration: InputDecoration(
               labelText: widget.labelText,
               hintText: widget.hintText,
               prefixIcon: widget.prefixIcon,
               suffixIcon: widget.suffixIcon,
               prefixIconColor: accent,
-              suffixIconColor: cs.onSurfaceVariant,
-              floatingLabelStyle: TextStyle(
+              suffixIconColor: mutedOnFill,
+              // Всплывшая подпись — тот же стиль в масштабе 0,75 (12).
+              floatingLabelStyle: labelStyle?.copyWith(
                 color: accent,
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
               ),
-              labelStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 16),
-              hintStyle: TextStyle(
-                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
+              labelStyle: labelStyle,
+              hintStyle: textTheme.bodyLarge?.copyWith(
+                color: cs.onSurfaceVariant,
               ),
               // Заливку рисует AnimatedContainer (её можно анимировать).
               filled: false,
               isDense: widget.contentPadding != null,
               contentPadding: widget.contentPadding ??
                   EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: _multiline ? 16 : 18,
+                    horizontal: _horizontalPadding,
+                    // С подписью отступ меньше: над текстом встаёт её строка,
+                    // высота поля остаётся прежней.
+                    vertical: hasLabel
+                        ? _labeledVerticalPadding
+                        : (_multiline ? 16 : _verticalPadding),
                   ),
-              border: pill(Colors.transparent, 0),
-              enabledBorder: pill(Colors.transparent, 0),
-              focusedBorder: pill(Colors.transparent, 0),
-              errorBorder: pill(cs.error, 2),
-              focusedErrorBorder: pill(cs.error, 2),
-              // Текст ошибки рисуем сами ниже.
-              errorStyle: const TextStyle(height: 0),
+              border: border,
+              enabledBorder: border,
+              focusedBorder: border,
+              disabledBorder: border,
             ),
           ),
         ),
         if (widget.errorText != null || widget.helperText != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 4, 22, 0),
+            padding: const EdgeInsets.only(
+              left: _horizontalPadding,
+              top: 4,
+              right: _horizontalPadding,
+            ),
             child: Row(
               children: [
                 if (hasError) ...[
-                  Icon(Icons.error_outline, size: 14, color: cs.error),
-                  const SizedBox(width: 4),
+                  Icon(Icons.error_outline_rounded, size: 16, color: cs.error),
+                  const Width(4),
                 ],
                 Expanded(
                   child: Text(
                     widget.errorText ?? widget.helperText!,
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: textTheme.bodySmall?.copyWith(
                       color: hasError ? cs.error : cs.onSurfaceVariant,
                     ),
                   ),

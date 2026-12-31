@@ -31,7 +31,7 @@ class FoundationSection extends StatelessWidget {
         ),
         CatalogItem(
           title: 'TextTheme',
-          description: 'Шрифт Nexa',
+          description: 'Onest — текст, Roboto Flex — заголовки',
           child: _Typography(),
         ),
         CatalogItem(
@@ -158,7 +158,6 @@ class _Swatch extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(AppDimens.radius12),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Text(
         name,

@@ -65,7 +65,6 @@ class AppAccuracyRing extends StatelessWidget {
           fontSize: size.fontSize,
           fontWeight: FontWeight.w800,
           color: textColor,
-          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );

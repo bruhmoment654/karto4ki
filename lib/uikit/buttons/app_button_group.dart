@@ -40,6 +40,10 @@ class AppButtonGroupItem {
 /// подпись по своему отступу (12 px; `padding` декорации группа не
 /// применяет). Поэтому у содержимого свой запас [_clipReserve]: сжатие съедает
 /// его, а не текст.
+///
+/// Подпись — `labelLarge` ([M3EScope.buttonLabelStyleOf]): у XS пакет берёт
+/// `labelSmall`, а стиль из декорации группа отбрасывает, поэтому он задан
+/// самому тексту.
 class AppButtonGroup extends StatelessWidget {
   final List<AppButtonGroupItem> items;
   final int selectedIndex;
@@ -56,13 +60,25 @@ class AppButtonGroup extends StatelessWidget {
 
   static const _spacing = 8.0;
 
+  /// Высота ступени XS. Задана явно: группа пакета построена на
+  /// `LayoutBuilder` и не отдаёт intrinsic-размеры, без неё `AlertDialog`
+  /// падает на измерении содержимого.
+  static const _height = 32.0;
+
   /// Сосед крайней кнопки теряет весь её прирост — по 7,5% её ширины с
-  /// каждой стороны. 8 px хватает, пока нажатая кнопка не шире ~105 px.
-  static const _clipReserve = 8.0;
+  /// каждой стороны. 4 px хватает, пока нажатая кнопка не шире ~55 px; у
+  /// более широкой подпись соседа на время нажатия ужимается многоточием.
+  /// Запас меньше не случайно: с 8 px четыре фильтра с подписями 14 px не
+  /// помещались на ширине 360 и ряд уезжал в прокрутку.
+  static const _clipReserve = 4.0;
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    final labelStyle = M3EScope.buttonLabelStyleOf(context);
+
+    return SizedBox(
+      height: _height + padding.vertical,
+      child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: padding,
       child: M3EScope(
@@ -77,15 +93,16 @@ class AppButtonGroup extends StatelessWidget {
           onSelectedIndexChanged: (index) {
             if (index != null) onSelectedChanged(index);
           },
-          actions: [for (final item in items) _actionOf(item)],
+          actions: [for (final item in items) _actionOf(item, labelStyle)],
         ),
+      ),
       ),
     );
   }
 
   /// Запас под сжатие — по внешним краям содержимого: слева у иконки,
   /// если она есть, справа у подписи. Между ними — штатный зазор пакета.
-  M3EButtonGroupAction _actionOf(AppButtonGroupItem item) {
+  M3EButtonGroupAction _actionOf(AppButtonGroupItem item, TextStyle labelStyle) {
     final icon = item.icon;
 
     return M3EButtonGroupAction(
@@ -100,7 +117,7 @@ class AppButtonGroup extends StatelessWidget {
           left: icon == null ? _clipReserve : 0,
           right: _clipReserve,
         ),
-        child: Text(item.label),
+        child: Text(item.label, style: labelStyle),
       ),
       semanticLabel: item.semanticLabel,
       enabled: item.isEnabled,

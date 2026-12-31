@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
-    show M3EButton, M3EButtonStyle, M3ELoadingIndicator, M3ESpring;
+    show
+        M3EButton,
+        M3EButtonDecoration,
+        M3EButtonSize,
+        M3EButtonStyle,
+        M3ELoadingIndicator,
+        M3ESpring;
 import 'package:quizzerg/uikit/m3e/m3e_scope.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -41,6 +47,9 @@ class AppEmptyState extends StatelessWidget {
     final secondaryLabel = this.secondaryLabel;
     final secondaryIcon = this.secondaryIcon;
     final onSecondaryPressed = this.onSecondaryPressed;
+    final buttonDecoration = M3EButtonDecoration.styleFrom(
+      textStyle: M3EScope.buttonLabelStyleOf(context),
+    );
 
     return Center(
       child: Padding(
@@ -74,6 +83,9 @@ class AppEmptyState extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   M3EButton(
+                    // Единственное главное действие пустого экрана — M (56).
+                    size: M3EButtonSize.md,
+                    decoration: buttonDecoration,
                     onPressed: onPrimaryPressed,
                     icon: Icon(primaryIcon),
                     label: Text(primaryLabel),
@@ -82,6 +94,7 @@ class AppEmptyState extends StatelessWidget {
                     const Height(8),
                     M3EButton(
                       style: M3EButtonStyle.text,
+                      decoration: buttonDecoration,
                       onPressed: onSecondaryPressed,
                       icon: secondaryIcon == null ? null : Icon(secondaryIcon),
                       label: Text(secondaryLabel),

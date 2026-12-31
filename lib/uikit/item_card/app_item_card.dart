@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
+import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// Переиспользуемая карточка элемента списка.
 ///
@@ -35,7 +38,7 @@ class AppItemCard extends StatelessWidget {
             height: 52,
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppDimens.radius12),
             ),
             child: Icon(
               icon,
@@ -43,7 +46,7 @@ class AppItemCard extends StatelessWidget {
               color: colorScheme.onPrimaryContainer,
             ),
           ),
-          const SizedBox(width: 12),
+          const Width(12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +61,7 @@ class AppItemCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                  const Height(2),
                   Text(
                     subtitle!,
                     style: textTheme.bodySmall?.copyWith(
@@ -69,7 +72,7 @@ class AppItemCard extends StatelessWidget {
                   ),
                 ],
                 if (caption != null) ...[
-                  const SizedBox(height: 2),
+                  const Height(2),
                   Text(
                     caption!,
                     style: textTheme.bodySmall?.copyWith(

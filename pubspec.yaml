@@ -91,6 +91,15 @@ flutter:
   uses-material-design: true
 
   fonts:
+    # Текст приложения. Variable, ось wght 100–900.
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest.ttf
+    # Заголовки (display / headline). Variable: wght, wdth, opsz.
+    - family: RobotoFlex
+      fonts:
+        - asset: assets/fonts/RobotoFlex.ttf
+    # Прежний шрифт. В теме не используется, оставлен на случай отката.
     - family: Nexa
       fonts:
         - asset: assets/fonts/NexaText-Regular.otf
@@ -99,9 +108,6 @@ flutter:
           weight: 700
         - asset: assets/fonts/Nexa-Black_0.otf
           weight: 900
-    - family: RobotoFlex
-      fonts:
-        - asset: assets/fonts/RobotoFlex.ttf
 
   assets:
     - assets/icons/

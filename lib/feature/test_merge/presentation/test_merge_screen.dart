@@ -70,7 +70,7 @@ class _TestMergeScreenState extends State<TestMergeScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.testsListDeleteDialogCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {

@@ -135,7 +135,6 @@ class _StateTile extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],

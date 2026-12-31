@@ -22,7 +22,7 @@ class SkeletonBox extends StatelessWidget {
 
   final BorderRadius? borderRadius;
 
-  /// Цвет заглушки. По умолчанию — приглушённый тон поверхности.
+  /// Цвет заглушки. По умолчанию `surfaceContainerHighest`.
   final Color? color;
 
   @override
@@ -34,7 +34,7 @@ class SkeletonBox extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: color ?? colorScheme.onSurfaceVariant.withValues(alpha: 0.14),
+          color: color ?? colorScheme.surfaceContainerHighest,
           borderRadius:
               borderRadius ?? BorderRadius.circular(AppDimens.radius8),
         ),

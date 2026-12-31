@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:quizzerg/feature/main/domain/entity/card_entity.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/question_card/question_card.dart';
 
 /// Swipe and snap-back animation duration.
-const _animationDuration = Duration(milliseconds: 300);
+const _animationDuration = AppMotion.fast;
 
 /// Screen width fraction required to trigger a swipe by position.
 const _swipePositionThresholdFraction = 0.3;
@@ -46,7 +47,7 @@ class SwipeableCardWrapper extends StatefulWidget {
     required this.onSwipeLeft,
     required this.onSwipeRight,
     this.enterFrom,
-    this.flipDuration = const Duration(milliseconds: 300),
+    this.flipDuration = AppMotion.fast,
     this.fontSize = 96,
     super.key,
   });
@@ -77,7 +78,7 @@ class _SwipeableCardWrapperState extends State<SwipeableCardWrapper>
     );
     _animation = _tween.animate(CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOut,
+      curve: AppMotion.emphasized,
     ));
     _listenable = Listenable.merge([_controller, _dragOffset]);
   }
@@ -134,6 +135,7 @@ class _SwipeableCardWrapperState extends State<SwipeableCardWrapper>
     _tween
       ..begin = _dragOffset.value / screenWidth
       ..end = target;
+    _syncDuration();
     _controller.forward(from: 0).then((_) {
       callback();
       _controller.reset();
@@ -149,9 +151,16 @@ class _SwipeableCardWrapperState extends State<SwipeableCardWrapper>
     _tween
       ..begin = _dragOffset.value / screenWidth
       ..end = Offset.zero;
+    _syncDuration();
     _controller.forward(from: 0).then((_) {
       _dragOffset.value = Offset.zero;
     });
+  }
+
+  /// reduced-motion: карточка улетает и возвращается без анимации.
+  void _syncDuration() {
+    _controller.duration =
+        AppMotion.reduced(context) ? Duration.zero : _animationDuration;
   }
 
   @override

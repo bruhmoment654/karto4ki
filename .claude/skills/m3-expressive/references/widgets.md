@@ -58,7 +58,7 @@
 | Кольцо-герой с содержимым в центре | `AnimatedCircularProgress` | `progress/animated_circular_progress.dart` |
 | Итог теста | `LiquidScoreRing` | `progress/liquid_score_ring.dart` |
 | Неделя стрика | `StreakWeekDays` | `progress/streak_week_days.dart` |
-| Диалог | `AppDialog` + `AppDialogAction`, показ через `DialogController` | `dialogs/` |
+| Диалог | `AppDialog` + `AppDialogAction(variant:)`: «Отмена» — `ghost`, подтверждение — `primary`, удаление и выход — `destructive`; подтверждение одной строкой — `AppDialog.confirm(isDestructive:)`. Показ через `DialogController` | `dialogs/` |
 | Шторка действий | `AppActionSheet` | `dialogs/app_action_sheet.dart` |
 | Снек | `SnackController`, `SlidingSnackBar` | `snackbars/` |
 
@@ -89,6 +89,8 @@
 
 - Пакет построен на `material_ui` — отдельной копии Material. Тему, `Material` и локализации приложения
   он не видит, поэтому каждый компонент пакета стоит в `M3EScope`: тот отдаёт роли схемы приложения и шрифт.
+- Подпись `M3EButton` пакет берёт мельче темы (XS — 11, S — 12). Каждой кнопке с подписью передавай
+  `decoration: M3EButtonDecoration.styleFrom(textStyle: M3EScope.buttonLabelStyleOf(context))`.
 - `M3EScope` подменяет `IconTheme` и `DefaultTextStyle`. Заворачивай в него только компонент пакета,
   а не экран, карточку или строку с текстом проекта.
 - Модальные компоненты пакета пушатся в корневой навигатор — за пределы `M3EScope` — и теряют тему.

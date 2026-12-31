@@ -37,7 +37,7 @@ class DefaultAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.expanded = false,
     super.key,
   }) : leading = IconButton(
-          icon: const Icon(Icons.chevron_left, size: 28),
+          icon: const Icon(Icons.chevron_left_rounded, size: 28),
           onPressed: onBackPressed,
         );
 

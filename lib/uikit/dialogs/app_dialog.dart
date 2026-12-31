@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog_action.dart';
 
 /// Базовый M3-диалог приложения.
 ///
-/// Фон `surfaceContainerHigh`, радиус 28, actions — `TextButton`
-/// (берутся из `dialogTheme`). Диалог всегда во всю ширину экрана за
-/// вычетом внешних полей 16.
+/// Фон `surfaceContainerHigh`, радиус 28 (из `dialogTheme`). Действия —
+/// [AppDialogAction]: «Отмена» текстовая, подтверждение залитое. Диалог
+/// всегда во всю ширину экрана за вычетом внешних полей 16.
 ///
 /// Заголовок и содержимое прокручиваются вместе: высокий диалог (или
 /// открытая клавиатура) не выталкивает содержимое за край. Пункты-`ListTile`
@@ -29,6 +30,9 @@ class AppDialog extends StatelessWidget {
 
   /// Показывает диалог подтверждения с кнопками «Отмена» и «Подтвердить».
   ///
+  /// «Отмена» — текстовая кнопка, подтверждение — залитая; при
+  /// [isDestructive] (удаление, выход) — на `errorContainer`.
+  ///
   /// Возвращает `true` при подтверждении, `false` при отмене.
   static Future<bool?> confirm({
     required BuildContext context,
@@ -36,6 +40,7 @@ class AppDialog extends StatelessWidget {
     required String message,
     required String cancelLabel,
     required String confirmLabel,
+    bool isDestructive = false,
   }) {
     return showDialog<bool>(
       context: context,
@@ -44,7 +49,13 @@ class AppDialog extends StatelessWidget {
         content: Text(message),
         actions: [
           AppDialogAction<bool>(label: cancelLabel, result: false),
-          AppDialogAction<bool>(label: confirmLabel, result: true),
+          AppDialogAction<bool>(
+            label: confirmLabel,
+            result: true,
+            variant: isDestructive
+                ? Karto4kiButtonVariant.destructive
+                : Karto4kiButtonVariant.primary,
+          ),
         ],
       ),
     );

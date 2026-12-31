@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/skeleton_gif/skeleton_gif.dart';
-import 'package:quizzerg/uikit/theme/app_theme.dart';
+import 'package:quizzerg/uikit/spacing/height.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// Переиспользуемый заголовок страницы.
 ///
@@ -43,23 +44,21 @@ class AppPageHeader extends StatelessWidget {
                   child: Text(
                     title,
                     style: textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: -0.5,
-                      color: colorScheme.foreground,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ),
                 _CollapsibleSubtitle(
                   subtitle: subtitle,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.mutedForeground,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
           if (action != null) ...[
-            const SizedBox(width: 16),
+            const Width(16),
             action!,
           ],
         ],
@@ -170,8 +169,8 @@ class _AppPageHeaderWithBack extends StatelessWidget {
                 IconButton(
                   onPressed: onBackPressed,
                   icon: Icon(
-                    Icons.chevron_left,
-                    color: foregroundColor ?? colorScheme.foreground,
+                    Icons.chevron_left_rounded,
+                    color: foregroundColor ?? colorScheme.onSurface,
                     size: 28,
                   ),
                 ),
@@ -191,19 +190,17 @@ class _AppPageHeaderWithBack extends StatelessWidget {
                   Text(
                     title,
                     style: textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: -0.5,
-                      color: foregroundColor ?? colorScheme.foreground,
+                      color: foregroundColor ?? colorScheme.onSurface,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (subtitle != null) ...[
-                    const SizedBox(height: 4),
+                    const Height(4),
                     Text(
                       subtitle!,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: subtitleColor ?? colorScheme.mutedForeground,
+                        color: subtitleColor ?? colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

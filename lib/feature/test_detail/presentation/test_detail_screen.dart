@@ -150,9 +150,6 @@ class _TestDetailScreenState extends State<TestDetailScreen>
       builder: (dialogContext) => AppDialog(
         title: Text(
           dialogContext.l10n.testDetailNewCardTitle,
-          style: Theme.of(
-            dialogContext,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -178,7 +175,7 @@ class _TestDetailScreenState extends State<TestDetailScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(dialogContext.l10n.commonCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final front = frontController.text.trim();
               final back = backController.text.trim();
@@ -205,9 +202,6 @@ class _TestDetailScreenState extends State<TestDetailScreen>
       builder: (dialogContext) => AppDialog(
         title: Text(
           dialogContext.l10n.testDetailEditCardTitle,
-          style: Theme.of(
-            dialogContext,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -231,7 +225,7 @@ class _TestDetailScreenState extends State<TestDetailScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(dialogContext.l10n.commonCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final front = frontController.text.trim();
               final back = backController.text.trim();
@@ -268,9 +262,6 @@ class _TestDetailScreenState extends State<TestDetailScreen>
       builder: (dialogContext) => AppDialog(
         title: Text(
           dialogContext.l10n.testDetailEditTestTitle,
-          style: Theme.of(
-            dialogContext,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -293,7 +284,7 @@ class _TestDetailScreenState extends State<TestDetailScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(dialogContext.l10n.commonCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {

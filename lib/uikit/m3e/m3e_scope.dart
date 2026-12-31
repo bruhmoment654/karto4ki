@@ -22,6 +22,26 @@ class M3EScope extends StatefulWidget {
 
   const M3EScope({required this.child, super.key});
 
+  /// Подпись кнопки M3E — `labelLarge` w600 темы приложения на любой ступени.
+  ///
+  /// Пакет берёт для XS `labelSmall` (11), для S — `labelMedium` (12), и
+  /// подпись выходит мельче, чем у соседних кнопок темы (14). Передавай
+  /// в `M3EButtonDecoration.styleFrom(textStyle: …)` каждой кнопки с
+  /// подписью; `M3EButtonGroup` стиль декорации отбрасывает — там он
+  /// задаётся самому `Text` подписи. Цвета в стиле нет: его задаёт кнопка.
+  static TextStyle buttonLabelStyleOf(BuildContext context) {
+    final base = app.Theme.of(context).textTheme.labelLarge;
+
+    return TextStyle(
+      fontFamily: base?.fontFamily,
+      fontSize: base?.fontSize,
+      height: base?.height,
+      letterSpacing: base?.letterSpacing,
+      fontWeight: FontWeight.w600,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
   @override
   State<M3EScope> createState() => _M3EScopeState();
 }

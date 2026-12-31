@@ -33,8 +33,11 @@ class BarSliderThumbShape extends SliderComponentShape {
     required double textScaleFactor,
     required Size sizeWithOverflow,
   }) {
-    final color =
-        sliderTheme.thumbColor ?? sliderTheme.activeTrackColor ?? Colors.black;
+    final color = _stateColor(
+      enableAnimation,
+      enabled: sliderTheme.thumbColor ?? sliderTheme.activeTrackColor,
+      disabled: sliderTheme.disabledThumbColor,
+    );
     _paintBar(context.canvas, center, width, height, color);
   }
 }
@@ -63,11 +66,30 @@ class BarRangeSliderThumbShape extends RangeSliderThumbShape {
     Thumb? thumb,
     bool isPressed = false,
   }) {
-    final color = sliderTheme?.thumbColor ??
-        sliderTheme?.activeTrackColor ??
-        Colors.black;
+    final color = _stateColor(
+      enableAnimation,
+      enabled: sliderTheme?.thumbColor ?? sliderTheme?.activeTrackColor,
+      disabled: sliderTheme?.disabledThumbColor,
+    );
     _paintBar(context.canvas, center, width, height, color);
   }
+}
+
+/// Цвет части слайдера по состоянию: у недоступного — приглушённый цвет
+/// темы, переход между состояниями ведёт [enableAnimation].
+Color _stateColor(
+  Animation<double> enableAnimation, {
+  required Color? enabled,
+  required Color? disabled,
+}) {
+  const fallback = Color(0xFF000000);
+  final enabledColor = enabled ?? fallback;
+
+  return ColorTween(
+        begin: disabled ?? enabledColor,
+        end: enabledColor,
+      ).evaluate(enableAnimation) ??
+      enabledColor;
 }
 
 void _paintBar(
@@ -117,8 +139,16 @@ class CutoutSliderTrackShape extends SliderTrackShape
       isEnabled: isEnabled,
       isDiscrete: isDiscrete,
     );
-    final active = sliderTheme.activeTrackColor ?? const Color(0xFF000000);
-    final inactive = sliderTheme.inactiveTrackColor ?? const Color(0xFF000000);
+    final active = _stateColor(
+      enableAnimation,
+      enabled: sliderTheme.activeTrackColor,
+      disabled: sliderTheme.disabledActiveTrackColor,
+    );
+    final inactive = _stateColor(
+      enableAnimation,
+      enabled: sliderTheme.inactiveTrackColor,
+      disabled: sliderTheme.disabledInactiveTrackColor,
+    );
     final canvas = context.canvas;
     final x = thumbCenter.dx;
 
@@ -167,8 +197,16 @@ class CutoutRangeSliderTrackShape extends RangeSliderTrackShape
       isEnabled: isEnabled,
       isDiscrete: isDiscrete,
     );
-    final active = sliderTheme.activeTrackColor ?? const Color(0xFF000000);
-    final inactive = sliderTheme.inactiveTrackColor ?? const Color(0xFF000000);
+    final active = _stateColor(
+      enableAnimation,
+      enabled: sliderTheme.activeTrackColor,
+      disabled: sliderTheme.disabledActiveTrackColor,
+    );
+    final inactive = _stateColor(
+      enableAnimation,
+      enabled: sliderTheme.inactiveTrackColor,
+      disabled: sliderTheme.disabledInactiveTrackColor,
+    );
     final canvas = context.canvas;
     final leftX = math.min(startThumbCenter.dx, endThumbCenter.dx);
     final rightX = math.max(startThumbCenter.dx, endThumbCenter.dx);

@@ -15,8 +15,10 @@ import 'package:quizzerg/feature/sync/presentation/sync_status_dialog.dart';
 import 'package:quizzerg/feature/test_execution/domain/bloc/active_session_bloc.dart';
 import 'package:quizzerg/feature/test_execution/domain/entity/active_test_session.dart';
 import 'package:quizzerg/l10n/app_localizations_x.dart';
+import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_action_sheet.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
+import 'package:quizzerg/uikit/dialogs/app_dialog_action.dart';
 import 'package:quizzerg/uikit/dialogs/dialog_controller.dart';
 import 'package:quizzerg/uikit/fields/karto4ki_text_field.dart';
 
@@ -186,7 +188,7 @@ class _GroupsListScreenState extends State<GroupsListScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupsListNewGroupCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {
@@ -220,7 +222,7 @@ class _GroupsListScreenState extends State<GroupsListScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupDetailEditTitleCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty && title != group.title) {
@@ -247,8 +249,6 @@ class _GroupsListScreenState extends State<GroupsListScreen>
     DialogController.showBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       builder: (_) => BlocProvider.value(
         value: mixupBloc,
         child: const GroupMixupSheet(),
@@ -270,15 +270,15 @@ class _GroupsListScreenState extends State<GroupsListScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupsListDeleteDialogCancel),
           ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: colorScheme.error),
+          AppDialogAction<void>(
+            label: context.l10n.groupsListDeleteDialogConfirm,
+            variant: Karto4kiButtonVariant.destructive,
             onPressed: () {
               context.read<GroupsListBloc>().add(
                     GroupsListEvent.groupDeleted(groupId: group.id),
                   );
               Navigator.of(dialogContext).pop();
             },
-            child: Text(context.l10n.groupsListDeleteDialogConfirm),
           ),
         ],
       ),

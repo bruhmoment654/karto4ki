@@ -78,6 +78,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       message: l10n.profileSignOutDialogMessage,
       cancelLabel: l10n.commonCancel,
       confirmLabel: l10n.profileSignOutDialogConfirm,
+      isDestructive: true,
     );
 
     if (isConfirmed ?? false) bloc.add(const AuthEvent.signOutRequested());

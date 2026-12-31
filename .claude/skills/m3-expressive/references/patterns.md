@@ -117,7 +117,7 @@ Row(
 
 | Что | Значение |
 |-----|----------|
-| Фон | `surfaceContainerHigh` внутри карточки `surfaceContainer`; главная — `primaryContainer` |
+| Фон | `surfaceContainerHigh` внутри карточки `surfaceContainer`; главная — `primaryContainer` (в тёмной теме она яркая, содержимое — только `onPrimaryContainer`) |
 | Радиус | 20 при отступе карточки 8; 12 при отступе 16 |
 | Отступ | 16 |
 | Значение | `titleLarge` w700; у главной — `headlineMedium` w800; цвет `onSurface` или `on…Container` |

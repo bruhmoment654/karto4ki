@@ -79,6 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       message: l10n.settingsHistoryClearDialogMessage,
       cancelLabel: l10n.commonCancel,
       confirmLabel: l10n.settingsHistoryClearDialogConfirm,
+      isDestructive: true,
     );
 
     if (isConfirmed ?? false) {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/feature/uikit_catalog/presentation/widgets/catalog_item.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
-import 'package:quizzerg/uikit/buttons/app_glow_button.dart';
 import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/snackbars/snack_controller.dart';
@@ -26,14 +25,6 @@ class ButtonsSection extends StatelessWidget {
           title: 'Karto4kiButton',
           description: 'С иконкой, загрузка, disabled, isExpanded',
           child: _ButtonStates(),
-        ),
-        CatalogItem(
-          title: 'AppGlowButton',
-          description: 'Кнопка со свечением',
-          child: AppGlowButton(
-            onPressed: () => SnackController.show(context, 'AppGlowButton'),
-            child: const Text('Светится'),
-          ),
         ),
         CatalogItem(
           title: 'AppFloatingActionButton',
@@ -102,7 +93,7 @@ class _ButtonStates extends StatelessWidget {
         Karto4kiButton(
           label: 'isExpanded',
           isExpanded: true,
-          variant: Karto4kiButtonVariant.outline,
+          variant: Karto4kiButtonVariant.secondary,
           onPressed: () {},
         ),
       ],

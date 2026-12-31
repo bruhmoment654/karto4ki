@@ -8,7 +8,9 @@ import 'package:quizzerg/feature/tests_list/presentation/tests_list_screen.dart'
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/appbar/karto4ki_app_bar.dart';
 import 'package:quizzerg/uikit/buttons/app_fab.dart';
+import 'package:quizzerg/uikit/buttons/karto4ki_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
+import 'package:quizzerg/uikit/dialogs/app_dialog_action.dart';
 import 'package:quizzerg/uikit/motion/staggered_appear.dart';
 import 'package:quizzerg/uikit/scaffold/app_scaffold.dart';
 
@@ -177,9 +179,10 @@ class _TestListItem extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(context.l10n.testsListDeleteDialogCancel),
               ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(context.l10n.testsListDeleteDialogConfirm),
+              AppDialogAction<bool>(
+                label: context.l10n.testsListDeleteDialogConfirm,
+                result: true,
+                variant: Karto4kiButtonVariant.destructive,
               ),
             ],
           ),

@@ -63,12 +63,12 @@ class _ContentCards extends StatelessWidget {
           const Height(8),
         ],
         ContentCard(
-          borderColor: colorScheme.primary,
-          borderWidth: 2,
-          child: const Text('borderColor + borderWidth'),
+          backgroundColor: colorScheme.primaryContainer,
+          child: Text(
+            'backgroundColor: primaryContainer',
+            style: TextStyle(color: colorScheme.onPrimaryContainer),
+          ),
         ),
-        const Height(8),
-        const ContentCard(elevation: 4, child: Text('elevation: 4')),
       ],
     );
   }

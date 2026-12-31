@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
-    show M3EButton, M3EButtonStyle;
+    show M3EButton, M3EButtonDecoration, M3EButtonStyle;
 import 'package:quizzerg/uikit/dialogs/dialog_controller.dart';
 import 'package:quizzerg/uikit/m3e/m3e_scope.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -73,8 +73,6 @@ class AppActionSheet<T> extends StatelessWidget {
     return DialogController.showBottomSheet<T>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       builder: (_) => AppActionSheet<T>(
         title: title,
         subtitle: subtitle,
@@ -93,18 +91,17 @@ class AppActionSheet<T> extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.paddingOf(context).bottom + 28,
+        bottom: MediaQuery.paddingOf(context).bottom + 24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              _horizontalPadding,
-              0,
-              _horizontalPadding,
-              14,
+            padding: const EdgeInsets.only(
+              left: _horizontalPadding,
+              right: _horizontalPadding,
+              bottom: 16,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,21 +128,16 @@ class AppActionSheet<T> extends StatelessWidget {
           ),
           if (buttons.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                _horizontalPadding,
-                0,
-                _horizontalPadding,
-                12,
+              padding: const EdgeInsets.only(
+                left: _horizontalPadding,
+                right: _horizontalPadding,
+                bottom: 12,
               ),
               child: _Buttons<T>(buttons: buttons),
             ),
           for (final item in regular) _ItemRow<T>(item: item),
           if (regular.isNotEmpty && destructive.isNotEmpty)
-            const Divider(
-              height: 17,
-              indent: _horizontalPadding,
-              endIndent: _horizontalPadding,
-            ),
+            const Height(8),
           for (final item in destructive) _ItemRow<T>(item: item),
         ],
       ),
@@ -160,6 +152,10 @@ class _Buttons<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final decoration = M3EButtonDecoration.styleFrom(
+      textStyle: M3EScope.buttonLabelStyleOf(context),
+    );
+
     return M3EScope(
       child: Row(
         children: [
@@ -170,6 +166,7 @@ class _Buttons<T> extends StatelessWidget {
                 style: button.isTonal
                     ? M3EButtonStyle.tonal
                     : M3EButtonStyle.filled,
+                decoration: decoration,
                 onPressed: () => Navigator.of(context).pop(button.value),
                 icon: Icon(button.icon),
                 label: Text(button.label),

@@ -16,7 +16,7 @@ class M3EContainmentSection extends StatelessWidget {
       children: [
         CatalogItem(
           title: 'M3ECard',
-          description: 'Варианты: elevated, filled, outlined',
+          description: 'Варианты: elevated, filled',
           child: _CardVariants(),
         ),
         CatalogItem(
@@ -51,11 +51,6 @@ class M3EContainmentSection extends StatelessWidget {
           child: _SegmentedListDemo(),
         ),
         CatalogItem(
-          title: 'M3EList',
-          description: 'variant: outlined',
-          child: _OutlinedListDemo(),
-        ),
-        CatalogItem(
           title: 'M3EDivider',
           description: 'Горизонтальный: full, inset, middle; вертикальный',
           child: _DividerDemo(),
@@ -72,7 +67,7 @@ class _CardVariants extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        for (final variant in M3ECardVariant.values) ...[
+        for (final variant in _cardVariants) ...[
           M3ECard(
             variant: variant,
             headline: variant.name,
@@ -92,7 +87,7 @@ class _MediaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return M3ECard(
-      variant: M3ECardVariant.outlined,
+      variant: M3ECardVariant.filled,
       vertical: true,
       mediaDecorative: true,
       media: const SizedBox(
@@ -235,24 +230,6 @@ class _SegmentedListDemoState extends State<_SegmentedListDemo> {
   }
 }
 
-class _OutlinedListDemo extends StatelessWidget {
-  const _OutlinedListDemo();
-
-  @override
-  Widget build(BuildContext context) {
-    return M3EList(
-      variant: M3ECardVariant.outlined,
-      itemCount: 3,
-      onTap: (_) {},
-      itemBuilder: (context, index) => M3EListItem(
-        headline: 'Колода ${index + 1}',
-        supportingText: '${(index + 1) * 25} карточек',
-        leading: const Icon(M3EIcons.style),
-      ),
-    );
-  }
-}
-
 class _DividerDemo extends StatelessWidget {
   const _DividerDemo();
 
@@ -318,3 +295,9 @@ abstract final class _Palette {
   static const sunset = [Color(0xFFBA68C8), Color(0xFFFF7043)];
   static const night = [Color(0xFF5C6BC0), Color(0xFF121858)];
 }
+
+/// Без `outlined`: обводок в дизайн-системе нет.
+final _cardVariants = [
+  for (final value in M3ECardVariant.values)
+    if (value != M3ECardVariant.outlined) value,
+];

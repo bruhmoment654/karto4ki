@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/feature/uikit_catalog/presentation/widgets/catalog_item.dart';
 import 'package:quizzerg/feature/uikit_catalog/presentation/widgets/catalog_replay.dart';
 import 'package:quizzerg/uikit/progress/animated_circular_progress.dart';
-import 'package:quizzerg/uikit/progress/animated_linear_progress.dart';
 import 'package:quizzerg/uikit/progress/app_linear_progress.dart';
 import 'package:quizzerg/uikit/progress/app_loading_indicator.dart';
 import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
@@ -28,11 +27,6 @@ class ProgressSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CatalogItem(
-          title: 'AnimatedLinearProgress',
-          description: 'Плавно догоняет значение из ValueListenable',
-          child: _LinearProgressDemo(),
-        ),
         const CatalogItem(
           title: 'AppLinearProgress',
           description: 'M3E linear: плоская и «змейка», оба режима',
@@ -164,48 +158,6 @@ class ProgressSection extends StatelessWidget {
             todayIndex: 6,
             dayLabels: const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
             semanticsLabel: 'Дней с прохождением на этой неделе: 6 из 7',
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _LinearProgressDemo extends StatefulWidget {
-  const _LinearProgressDemo();
-
-  @override
-  State<_LinearProgressDemo> createState() => _LinearProgressDemoState();
-}
-
-class _LinearProgressDemoState extends State<_LinearProgressDemo> {
-  final _progress = ValueNotifier<double>(0.3);
-
-  @override
-  void dispose() {
-    _progress.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
-
-    return Column(
-      children: [
-        AnimatedLinearProgress(
-          progress: _progress,
-          backgroundColor: colorScheme.surfaceContainerHighest,
-          valueColor: colors.info,
-        ),
-        const Height(8),
-        ValueListenableBuilder<double>(
-          valueListenable: _progress,
-          builder: (context, value, _) => AppSlider(
-            value: value,
-            divisions: 10,
-            onChanged: (value) => _progress.value = value,
           ),
         ),
       ],

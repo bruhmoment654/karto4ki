@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/content_card/content_card.dart';
 import 'package:quizzerg/uikit/content_card/content_card_type.dart';
+import 'package:quizzerg/uikit/motion/app_motion.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 
 class QuestionCard extends StatefulWidget {
@@ -151,7 +152,7 @@ class QuestionCardContent extends StatelessWidget {
     required this.showAnswer,
     required this.cardOffset,
     this.enableFlipAnimation = true,
-    this.flipDuration = const Duration(milliseconds: 300),
+    this.flipDuration = AppMotion.fast,
     this.isMixedIn = false,
     super.key,
     this.leftBadgeText,
@@ -176,7 +177,8 @@ class QuestionCardContent extends StatelessWidget {
         : ((dxAbs - showThreshold) / (maxDistance - showThreshold))
             .clamp(0.0, 1.0);
 
-    if (!enableFlipAnimation) {
+    // reduced-motion: карточка сразу показывает нужную сторону.
+    if (!enableFlipAnimation || AppMotion.reduced(context)) {
       final angle = showAnswer ? math.pi : 0.0;
       final isBackVisible = angle > math.pi / 2;
       final transform = Matrix4.identity()
@@ -221,7 +223,7 @@ class QuestionCardContent extends StatelessWidget {
         end: showAnswer ? math.pi : 0,
       ),
       duration: flipDuration,
-      curve: Curves.easeInOut,
+      curve: AppMotion.emphasized,
       builder: (context, angle, child) {
         final isBackVisible = angle > math.pi / 2;
         final transform = Matrix4.identity()
@@ -309,7 +311,8 @@ class _QuestionCardFace extends StatelessWidget {
           right: _contentHorizontalPadding,
           child: AnimatedOpacity(
             opacity: showBadge ? badgeOpacity : 0,
-            duration: const Duration(milliseconds: 150),
+            duration:
+                AppMotion.reduced(context) ? Duration.zero : AppMotion.fast,
             child: Center(child: _QuestionCardText(text: badgeText)),
           ),
         ),

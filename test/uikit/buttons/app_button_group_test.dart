@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart'
     show M3EButton;
 import 'package:quizzerg/uikit/buttons/app_button_group.dart';
+import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
 import 'package:quizzerg/uikit/theme/app_theme.dart';
 
 const _items = [
@@ -71,5 +72,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, 2);
+  });
+
+  testWidgets('группа в диалоге не падает на измерении содержимого', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: AppDialog(
+            title: const Text('Настройка'),
+            content: AppButtonGroup(
+              items: _items,
+              selectedIndex: 0,
+              onSelectedChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(_label('Все 10'), findsOneWidget);
   });
 }

@@ -131,11 +131,25 @@ Split button: зазор между частями 2; внутренний ра�
 
 ## Типографика
 
-Шрифт Nexa, шкала M3 из `Theme.of(context).textTheme`.
+Шкала M3 из `Theme.of(context).textTheme`, два шрифта:
+
+| Стили | Шрифт | Начертание |
+|-------|-------|------------|
+| `display*` (57 / 45 / 36) | Roboto Flex | `wdth` 50, `opsz` 144 / 120 / 96, w700 |
+| `headline*` (32 / 28 / 24) | Roboto Flex | `wdth` 62, `opsz` 96 / 72 / 60, w600 |
+| `title*`, `body*`, `label*`, кнопки | Onest | вес — `fontWeight` |
+
+- Оба шрифта variable. Вес — только `fontWeight` (`copyWith(fontWeight: …)`): ось `wght` Flutter ставит сам.
+  Ширина и оптический размер Roboto Flex — `fontVariations`, они уже в стилях темы.
+- Заголовку нужен размер вне шкалы — `appDisplayType(size:, wdth:, opsz:, weight:, height:)` из
+  [app_display_type.dart](mdc:lib/uikit/theme/app_display_type.dart): `opsz` бери близким к размеру (до 144),
+  `wdth` — 50 для экранного заголовка, 62 для строки мельче 32. `fontFamily` в фиче не пиши.
+- Roboto Flex — только для коротких заголовков и крупных чисел. Абзац, подпись, кнопка — Onest.
+- Акцент на заголовке — весом (`w800`) на том же стиле; `letterSpacing` заголовкам не задавай.
 
 | Что | Стиль | Вес, цвет |
 |-----|-------|-----------|
-| Заголовок экрана | `displaySmall` (36) | w500, межбуквенный −0.5 |
+| Заголовок экрана | `displaySmall` (36) | вес темы (w700) |
 | Заголовок пустого состояния | `headlineSmall` (24) | w600 |
 | Главное число блока | `headlineMedium` (28) и крупнее | w800, акцентный цвет |
 | Заголовок карточки, имя | `titleLarge` (22) | w600–w700 |

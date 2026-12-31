@@ -179,9 +179,10 @@ class _ShimmerBand extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment(dx - 0.5, 0),
           end: Alignment(dx + 0.5, 0),
-          colors: const [
+          colors: [
             Colors.transparent,
-            Colors.white24,
+            // Блик — тон фона экрана: виден и на светлой заливке монохрома.
+            Theme.of(context).colorScheme.surface.withValues(alpha: 0.24),
             Colors.transparent,
           ],
         ),

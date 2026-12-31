@@ -45,7 +45,7 @@ class AppToggleButtonGroup extends StatelessWidget {
     super.key,
   });
 
-  static const _spacing = 6.0;
+  static const _spacing = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +83,7 @@ class AppToggleButtonGroup extends StatelessWidget {
 
 class _AppToggleButton extends StatelessWidget {
   static const _height = 56.0;
-  static const _iconSize = 26.0;
+  static const _iconSize = 24.0;
 
   /// Скруглённый квадрат выбранной кнопки (shape-lg).
   static const _selectedRadius = 16.0;

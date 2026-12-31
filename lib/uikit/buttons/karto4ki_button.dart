@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:quizzerg/uikit/progress/app_wavy_circular_progress.dart';
+import 'package:quizzerg/uikit/spacing/width.dart';
 import 'package:quizzerg/uikit/theme/app_colors.dart';
 
 enum Karto4kiButtonVariant {
@@ -7,6 +9,9 @@ enum Karto4kiButtonVariant {
   secondary,
   accent,
   ghost,
+
+  /// Обводок в дизайн-системе нет: рисуется как [secondary].
+  @Deprecated('Обводок нет — используй secondary или ghost')
   outline,
   destructive,
   success,
@@ -17,7 +22,6 @@ enum Karto4kiButtonVariant {
 /// - primary → [FilledButton]
 /// - secondary → [FilledButton.tonal]
 /// - ghost → [TextButton]
-/// - outline → [OutlinedButton]
 /// - accent/destructive/success → Filled с tertiary/error/success-контейнером
 class Karto4kiButton extends StatelessWidget {
   final String label;
@@ -69,6 +73,8 @@ class Karto4kiButton extends StatelessWidget {
                 label: child,
               );
       case Karto4kiButtonVariant.secondary:
+      // ignore: deprecated_member_use_from_same_package
+      case Karto4kiButtonVariant.outline:
         return iconWidget == null
             ? FilledButton.tonal(onPressed: onPressed, child: child)
             : FilledButton.tonalIcon(
@@ -80,14 +86,6 @@ class Karto4kiButton extends StatelessWidget {
         return iconWidget == null
             ? TextButton(onPressed: onPressed, child: child)
             : TextButton.icon(
-                onPressed: onPressed,
-                icon: iconWidget,
-                label: child,
-              );
-      case Karto4kiButtonVariant.outline:
-        return iconWidget == null
-            ? OutlinedButton(onPressed: onPressed, child: child)
-            : OutlinedButton.icon(
                 onPressed: onPressed,
                 icon: iconWidget,
                 label: child,
@@ -159,12 +157,14 @@ class _ButtonContent extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(
-          width: 16,
-          height: 16,
-          child: CircularProgressIndicator(strokeWidth: 2),
+        AppWavyCircularProgress(
+          size: 20,
+          // Цвет подписи кнопки в её текущем состоянии.
+          color: DefaultTextStyle.of(context).style.color ??
+              Theme.of(context).colorScheme.onSurface,
+          trackColor: Colors.transparent,
         ),
-        const SizedBox(width: 8),
+        const Width(8),
         Text(label),
       ],
     );

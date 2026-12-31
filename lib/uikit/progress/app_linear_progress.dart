@@ -93,15 +93,32 @@ class _StartAnchoredWaveState extends State<_StartAnchoredWave>
   static const _minLength = 0.15;
   static const _maxLength = 0.85;
 
+  /// Один проход змейки туда или обратно.
+  static const _period = Duration(milliseconds: 1600);
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  )..repeat(reverse: true);
+    duration: _period,
+    // reduced-motion: змейка стоит на середине длины.
+    value: 0.5,
+  );
 
   late final Animation<double> _length = Tween<double>(
     begin: _minLength,
     end: _maxLength,
   ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduced(context)) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {

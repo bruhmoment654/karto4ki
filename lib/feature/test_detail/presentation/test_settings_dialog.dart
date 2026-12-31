@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:material_3_expressive/material_3_expressive.dart'
-    show M3EIconButton, M3EIconButtonSize, M3EIconButtonVariant;
-
 import 'package:quizzerg/l10n/app_localizations_x.dart';
 import 'package:quizzerg/uikit/buttons/app_button_group.dart';
+import 'package:quizzerg/uikit/buttons/app_icon_button.dart';
 import 'package:quizzerg/uikit/dialogs/app_dialog.dart';
-import 'package:quizzerg/uikit/m3e/m3e_scope.dart';
 import 'package:quizzerg/uikit/motion/app_animated_size.dart';
 import 'package:quizzerg/uikit/motion/app_animated_switcher.dart';
 import 'package:quizzerg/uikit/spacing/height.dart';
@@ -92,10 +89,7 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
     return ValueListenableBuilder<TestSettingsResult>(
       valueListenable: _settings,
       builder: (context, settings, child) => AppDialog(
-        title: Text(
-          l10n.testSettingsTitle,
-          style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
-        ),
+        title: Text(l10n.testSettingsTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +162,7 @@ class _TestSettingsDialogState extends State<TestSettingsDialog> {
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.commonCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.of(context).pop(settings),
             child: Text(l10n.testSettingsApply),
           ),
@@ -202,9 +196,9 @@ class _AnswerIndexSelector extends StatelessWidget {
           ),
         ),
         const Width(16),
-        _StepperButton(
+        AppIconButton(
+          size: M3EIconButtonSize.xs,
           icon: Icons.remove_rounded,
-          variant: M3EIconButtonVariant.tonal,
           tooltip: context.l10n.testSettingsAnswerVariantPrevious,
           onPressed: answerIndex > 0 ? () => onChanged(answerIndex - 1) : null,
         ),
@@ -217,7 +211,8 @@ class _AnswerIndexSelector extends StatelessWidget {
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
-        _StepperButton(
+        AppIconButton(
+          size: M3EIconButtonSize.xs,
           icon: Icons.add_rounded,
           variant: M3EIconButtonVariant.filled,
           tooltip: context.l10n.testSettingsAnswerVariantNext,
@@ -226,42 +221,6 @@ class _AnswerIndexSelector extends StatelessWidget {
               : null,
         ),
       ],
-    );
-  }
-}
-
-/// Кнопка шага: иконка-кнопка M3E ступени XS (контейнер 32, иконка 20).
-class _StepperButton extends StatelessWidget {
-  /// Область нажатия ступени XS.
-  static const _hitSize = 48.0;
-
-  final IconData icon;
-  final M3EIconButtonVariant variant;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  const _StepperButton({
-    required this.icon,
-    required this.variant,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // Размер задан явно: диалог меряет содержимое intrinsic-размерами, а
-    // кнопка пакета построена на LayoutBuilder и их не отдаёт.
-    return SizedBox.square(
-      dimension: _hitSize,
-      child: M3EScope(
-        child: M3EIconButton(
-          icon: Icon(icon),
-          variant: variant,
-          size: M3EIconButtonSize.xs,
-          tooltip: tooltip,
-          onPressed: onPressed,
-        ),
-      ),
     );
   }
 }

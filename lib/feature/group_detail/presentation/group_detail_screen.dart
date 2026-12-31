@@ -74,8 +74,6 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
     DialogController.showBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       builder: (sheetContext) => BlocProvider.value(
         value: mixupBloc,
         child: GroupMixupSheet(
@@ -169,7 +167,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupDetailNewTestCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {
@@ -300,7 +298,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.commonCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty && title != test.title) {
@@ -363,7 +361,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
               child: Text(this.context.l10n.groupDetailAddToGroupCancel),
             ),
             if (allGroups.length > 1)
-              TextButton(
+              FilledButton(
                 onPressed: () {
                   Navigator.of(dialogContext).pop();
                   bloc.add(GroupDetailEvent.testGroupsUpdated(
@@ -412,7 +410,7 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(context.l10n.groupDetailEditTitleCancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () {
               final title = titleController.text.trim();
               if (title.isNotEmpty) {

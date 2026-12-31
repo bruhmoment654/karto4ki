@@ -15,7 +15,7 @@ class M3EActionsSection extends StatelessWidget {
       children: [
         CatalogItem(
           title: 'M3EButton',
-          description: 'Стили: elevated, filled, tonal, outlined, text',
+          description: 'Стили: elevated, filled, tonal, text',
           child: _ButtonStyles(),
         ),
         CatalogItem(
@@ -30,7 +30,7 @@ class M3EActionsSection extends StatelessWidget {
         ),
         CatalogItem(
           title: 'M3EIconButton',
-          description: 'Варианты: standard, filled, tonal, outlined',
+          description: 'Варианты: standard, filled, tonal',
           child: _IconButtonVariants(),
         ),
         CatalogItem(
@@ -92,7 +92,7 @@ class _ButtonStyles extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final style in M3EButtonStyle.values)
+        for (final style in _buttonStyles)
           M3EButton(style: style, onPressed: () {}, child: Text(style.name)),
         M3EButton(
           icon: const Icon(M3EIcons.add),
@@ -141,12 +141,6 @@ class _ButtonSizes extends StatelessWidget {
               onPressed: () {},
               child: const Text('square'),
             ),
-            M3EButton(
-              shape: M3EButtonShape.square,
-              style: M3EButtonStyle.outlined,
-              onPressed: () {},
-              child: const Text('square'),
-            ),
           ],
         ),
       ],
@@ -165,7 +159,6 @@ class _ButtonTogglesState extends State<_ButtonToggles> {
   static const _styles = [
     M3EButtonStyle.filled,
     M3EButtonStyle.tonal,
-    M3EButtonStyle.outlined,
     M3EButtonStyle.elevated,
   ];
 
@@ -212,14 +205,14 @@ class _IconButtonVariants extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final variant in M3EIconButtonVariant.values)
+        for (final variant in _iconButtonVariants)
           M3EIconButton(
             variant: variant,
             tooltip: variant.name,
             icon: const Icon(M3EIcons.edit),
             onPressed: () {},
           ),
-        for (final variant in M3EIconButtonVariant.values)
+        for (final variant in _iconButtonVariants)
           M3EIconButton(variant: variant, icon: const Icon(M3EIcons.edit)),
       ],
     );
@@ -264,7 +257,7 @@ class _IconButtonSizes extends StatelessWidget {
             M3EIconButton(
               shape: M3EIconButtonShapeVariant.square,
               size: M3EIconButtonSize.md,
-              variant: M3EIconButtonVariant.outlined,
+              variant: M3EIconButtonVariant.tonal,
               icon: const Icon(M3EIcons.star),
               onPressed: () {},
             ),
@@ -291,7 +284,7 @@ class _IconButtonTogglesState extends State<_IconButtonToggles> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final variant in M3EIconButtonVariant.values)
+        for (final variant in _iconButtonVariants)
           M3EIconButton(
             variant: variant,
             icon: const Icon(M3EIcons.bookmark_border),
@@ -543,3 +536,15 @@ class _SegmentedDemoState extends State<_SegmentedDemo> {
     );
   }
 }
+
+/// Без `outlined`: обводок в дизайн-системе нет.
+final _buttonStyles = [
+  for (final value in M3EButtonStyle.values)
+    if (value != M3EButtonStyle.outlined) value,
+];
+
+/// Без `outlined`: обводок в дизайн-системе нет.
+final _iconButtonVariants = [
+  for (final value in M3EIconButtonVariant.values)
+    if (value != M3EIconButtonVariant.outlined) value,
+];

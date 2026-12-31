@@ -37,6 +37,12 @@ class MonochromePalette extends AppPalette {
       scheme.brightness,
       DynamicSchemeVariant.tonalSpot,
     );
+    // В тёмной теме шапка яркая, содержимое — тёмный тон акцента: то же
+    // правило, что у акцентных контейнеров цветного стиля.
+    final heroContainer =
+        isDark ? heroScheme.primaryFixed : heroScheme.primaryContainer;
+    final onHeroContainer =
+        isDark ? heroScheme.onPrimaryFixed : heroScheme.onPrimaryContainer;
     final neutral = isDark ? const Color(0xFFE3E3E5) : const Color(0xFF2A2A2C);
 
     return AppColors(
@@ -50,8 +56,8 @@ class MonochromePalette extends AppPalette {
       accuracyMid: scheme.onSurfaceVariant,
       accuracyLow: scheme.error,
       cardInk: scheme.primary,
-      heroContainer: heroScheme.primaryContainer,
-      onHeroContainer: heroScheme.onPrimaryContainer,
+      heroContainer: heroContainer,
+      onHeroContainer: onHeroContainer,
     );
   }
 
@@ -92,7 +98,8 @@ class MonochromePalette extends AppPalette {
     onPrimaryContainer: Color(0xFFEDEDED),
     secondary: Color(0xFFC6C6C8),
     onSecondary: Color(0xFF1A1A1B),
-    secondaryContainer: Color(0xFF3A3A3C),
+    // На шаг светлее surfaceContainerHighest: это фокус поля и выбранное.
+    secondaryContainer: Color(0xFF454547),
     onSecondaryContainer: Color(0xFFF2F2F2),
     tertiary: Color(0xFFD6D6D8),
     onTertiary: Color(0xFF1A1A1B),
@@ -127,11 +134,13 @@ class MonochromePalette extends AppPalette {
     brightness: Brightness.light,
     primary: Color(0xFF5B3FD0),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFF3F3F4),
+    // Заметно темнее фона: на нём стоит фигура пустого состояния.
+    primaryContainer: Color(0xFFE8E8EA),
     onPrimaryContainer: Color(0xFF1A1A1B),
     secondary: Color(0xFF5E5E62),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFEAEAEC),
+    // На шаг темнее surfaceContainerHighest: это фокус поля и выбранное.
+    secondaryContainer: Color(0xFFDCDCDE),
     onSecondaryContainer: Color(0xFF1A1A1B),
     tertiary: Color(0xFF4A4A4E),
     onTertiary: Color(0xFFFFFFFF),

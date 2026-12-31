@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:quizzerg/uikit/app_radii.dart';
 import 'package:quizzerg/uikit/motion/app_motion.dart';
+import 'package:quizzerg/uikit/pressable/shape_pressable.dart';
 import 'package:quizzerg/uikit/spacing/width.dart';
 
 /// Раскрывающийся блок: кликабельная шапка с шевроном и тело под ней.
@@ -15,10 +17,16 @@ class ExpandableSection extends StatefulWidget {
   final Widget child;
   final bool initiallyExpanded;
 
+  /// Отступы содержимого шапки внутри области нажатия.
+  final EdgeInsetsGeometry headerPadding;
+
+  static const _minHeaderHeight = 48.0;
+
   const ExpandableSection({
     required this.header,
     required this.child,
     this.initiallyExpanded = false,
+    this.headerPadding = const EdgeInsets.symmetric(vertical: 8),
     super.key,
   });
 
@@ -42,11 +50,14 @@ class _ExpandableSectionState extends State<ExpandableSection> {
         Semantics(
           button: true,
           expanded: _isExpanded,
-          child: InkWell(
+          child: ShapePressable(
             onTap: _toggle,
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+            borderRadius: BorderRadius.circular(AppDimens.radius12),
+            child: Container(
+              constraints: const BoxConstraints(
+                minHeight: ExpandableSection._minHeaderHeight,
+              ),
+              padding: widget.headerPadding,
               child: Row(
                 children: [
                   Expanded(child: widget.header),
@@ -56,7 +67,7 @@ class _ExpandableSectionState extends State<ExpandableSection> {
                     duration: duration,
                     curve: AppMotion.emphasized,
                     child: Icon(
-                      Icons.expand_more,
+                      Icons.expand_more_rounded,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
